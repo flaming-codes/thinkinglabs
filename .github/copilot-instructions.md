@@ -119,7 +119,7 @@ Use Astro's `Image` or `Picture` components from `astro:assets` for rendered sit
 A single server factory - `createThinkinglabsMcpServer({ repoRoot })` in `servers/thinkinglabs-mcp/server.ts` - backs two transports. Both expose the same fixed JSON views (`thinkinglabs://thoughts`, `thinkinglabs://claims/by-tag/{tag}`, `thinkinglabs://predictions/calibration`, etc.) and tools (`query_view`, `contact.precheck`, `contact.send`, `question.submit`, `subscribe_brain_diff`). The store prefers `dist/index.sqlite` and falls back to validated markdown under `content/`.
 
 - Stdio (`servers/thinkinglabs-mcp/cli.ts`, `pnpm mcp:thinkinglabs`) - local, no network. See `docs/agents/mcp-server.md`.
-- Streamable HTTP (`servers/thinkinglabs-mcp-http/`, `pnpm mcp:thinkinglabs:http`) - remote, no clone required. Stateless mode (fresh `McpServer` + `StreamableHTTPServerTransport` per POST), `enableJsonResponse: true`, raw `node:http` (no Express dep). DNS-rebinding protection via `MCP_HTTP_ALLOWED_HOSTS`/`MCP_HTTP_ALLOWED_ORIGINS`; CORS exposes `Mcp-Session-Id` and `MCP-Protocol-Version`; in-memory token-bucket rate limiter (default 30 burst / 1 RPS per IP, key from `req.socket.remoteAddress` unless `MCP_HTTP_TRUST_PROXY=1`); 1 MiB body cap; `GET /healthz` for LB probes; `GET`/`DELETE /mcp` return 405. See `docs/agents/mcp-http-server.md`.
+- Streamable HTTP (`servers/thinkinglabs-mcp-http/`, `pnpm mcp:thinkinglabs:http`) - available for local or self-hosted use. Stateless mode (fresh `McpServer` + `StreamableHTTPServerTransport` per POST), `enableJsonResponse: true`, raw `node:http` (no Express dep). DNS-rebinding protection via `MCP_HTTP_ALLOWED_HOSTS`/`MCP_HTTP_ALLOWED_ORIGINS`; CORS exposes `Mcp-Session-Id` and `MCP-Protocol-Version`; in-memory token-bucket rate limiter (default 30 burst / 1 RPS per IP, key from `req.socket.remoteAddress` unless `MCP_HTTP_TRUST_PROXY=1`); 1 MiB body cap; `GET /healthz` for LB probes; `GET`/`DELETE /mcp` return 405. See `docs/agents/mcp-http-server.md`.
 
 Behaviour changes that affect both transports go in the factory at `servers/thinkinglabs-mcp/server.ts`. Transport-specific concerns (rate limiting, CORS, body parsing) live in `servers/thinkinglabs-mcp-http/server.ts` only.
 
@@ -131,7 +131,7 @@ Production is a DigitalOcean App Platform **Static Site** component (see `.do/ap
 
 Cache control on DO Static Sites is platform-fixed: 24h on the CDN edge (purged on each deploy), 10s `max-age` in browsers. There is no `_headers` file, no per-path rule support, and no app-spec headers block - DO only exposes a global edge-cache on/off toggle. Per-handler `Cache-Control` headers in `src/lib/api.ts`, `src/pages/og/[...slug].png.ts`, etc. are therefore **design-intent documentation only** under the current host: they describe what we want, not what is delivered. If finer control is ever needed, front the origin with Cloudflare and configure Page/Transform Rules there - no code changes required.
 
-The MCP HTTP server (`pnpm mcp:thinkinglabs:http`) is a separate runtime concern and is not part of the static deployment. If/when it is hosted on DO, it goes in `app.yaml` as a `services:` entry alongside `static_sites:`.
+Agents fetch Markdown at explicit `.md` URLs, including `/index.md` and `/404.md`. The static host serves `404.html` for missing paths and does not perform `Accept` negotiation. The site links to local MCP setup under `/docs/mcp`. The separate MCP HTTP runtime (`pnpm mcp:thinkinglabs:http`) is available for local or self-hosted use.
 
 ## Path alias
 

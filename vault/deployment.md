@@ -5,7 +5,7 @@ desc: Static site deployment is separate from the optional MCP HTTP runtime.
 status: active
 owner: Tom Wild
 audience: [agents, engineering]
-last_verified: 2026-10-24
+last_verified: 2026-11-20
 ttl_days: 180
 layer: deployment
 tags: [deployment, static-site]
@@ -23,6 +23,8 @@ DigitalOcean Static Sites have fixed cache behavior here: 24h at the CDN edge,
 10s in browsers, and purge on deploy. Per-path headers are not supported in
 this host setup.
 
-The MCP HTTP server is a separate runtime concern and is not deployed by
-`.do/app.yaml`. If hosted on DigitalOcean, add it as a `services:` entry beside
-`static_sites:`, not as an Astro SSR route.
+The host serves Markdown at explicit file URLs, with `/index.md` for the home page.
+The custom HTML error document returns HTTP 404 and links to the static Markdown
+recovery guide at `/404.md`. The static host serves one representation per URL.
+The MCP HTTP server described in [[architecture.mcp]] runs separately for local
+or self-hosted use.

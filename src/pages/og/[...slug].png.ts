@@ -440,6 +440,8 @@ const STATIC_IMAGES: ReadonlyArray<StaticImage> = [
     heroSource: "src/assets/about/portrait-light.webp",
   },
   { path: "/agents", title: "For agents", kindKey: "inputs" },
+  { path: "/docs/api", title: "thinkinglabs API documentation", kindKey: "inputs" },
+  { path: "/docs/mcp", title: "thinkinglabs MCP server", kindKey: "inputs" },
   { path: "/contact", title: "Contact", kindKey: "questions" },
   { path: "/brain-diff", title: "Brain-diff", kindKey: "changed-my-mind" },
   {

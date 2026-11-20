@@ -1,43 +1,41 @@
 # thinkinglabs
 
-> Personal thinking surface. Markdown source-of-truth at https://github.com/flaming-codes/thinkinglabs. Every page below renders from `content/<kind>/`.
+> Public knowledge base for AI agents and software engineering. Source repository: https://github.com/flaming-codes/thinkinglabs.
 > Token counts use the approximate `chars/4` estimate. Detail Markdown and JSON payloads expose `agent_metadata.approx_token_count`.
+
+Use thinkinglabs to trace claims to evidence, compare predictions against outcomes, or look up past decisions.
+For a detail record, start with its collection listing. Detail pages are at `/<kind>/<slug>` and their Markdown siblings are at `/<kind>/<slug>.md`.
+
+## When to use thinkinglabs
+
+- [Read a page](/agents.md): Use its explicit Markdown URL, then follow its source links for citations.
+- [Fetch a collection](/docs/api.md): Use the JSON API to retrieve all records of a given kind.
+- [Search a public view](/docs/mcp.md): Run the MCP server from a local checkout and call `query_view` with a view name and optional text or tag filters.
 
 ## Pages
 
-- [Home](/): Site root and entry points. (Markdown: /index.md)
-- [Now](/now): What I'm currently focused on. (Markdown: /now.md)
-- [About](/about): About this site and the author. (Markdown: /about.md)
-- [For agents](/agents): MCP server, llms.txt, JSON APIs, and feed surfaces. (Markdown: /agents.md)
-- [Contact](/contact): Human-readable contact surface. (Markdown: /contact.md)
-- [Calibration](/predictions/calibration): Stated confidence vs realized accuracy. (Markdown: /predictions/calibration.md)
-- [Graph](/graph): Full-screen 3D rendering of the knowledge network. (Markdown: /graph.md)
+- [Home](/index.md): About the public knowledge base and how to use it.
+- [Now](/now.md): What I'm currently focused on.
+- [About](/about.md): About this site and the author.
+- [For agents](/agents.md): MCP server, llms.txt, JSON APIs, and feed surfaces.
+- [Contact](/contact.md): Human-readable contact surface.
+- [thinkinglabs API documentation](/docs/api.md): Public JSON collections and their response format.
+- [thinkinglabs MCP server](/docs/mcp.md): Run the local MCP server over stdio or Streamable HTTP.
+- [Calibration](/predictions/calibration.md): Stated confidence vs realized accuracy.
+- [Graph](/graph.md): Full-screen 3D rendering of the knowledge network.
 
 ## Listings
 
-- [Claims](/claims): Atomic structured claims with confidence and evidence. (Markdown: /claims.md)
-- [Thoughts](/thoughts): Long-form prose, by recency. (Markdown: /thoughts.md)
-- [Inputs](/inputs): External material that shaped thinking. (Markdown: /inputs.md)
-- [Observations](/observations): Short first-party notes about what seems to be happening. (Markdown: /observations.md)
-- [Projects](/projects): Active and dormant work, grouped by status. (Markdown: /projects.md)
-- [Predictions](/predictions): Falsifiable predictions, pending and resolved. (Markdown: /predictions.md)
-- [Changed my mind](/changed-my-mind): Belief revisions, by date. (Markdown: /changed-my-mind.md)
-- [Decisions](/decisions): ADR-style public decisions. (Markdown: /decisions.md)
-- [Questions](/questions): Open questions I'm stuck on. (Markdown: /questions.md)
-- [Posts](/posts): Long-form evergreen posts with per-section freshness. (Markdown: /posts.md)
-
-## Detail patterns
-
-- [Claim detail](/claims/<slug>): Single claim page with confidence history. (Markdown: /claims/<slug>.md)
-- [Input detail](/inputs/<slug>): Single input page. (Markdown: /inputs/<slug>.md)
-- [Observation detail](/observations/<slug>): Single observation page. (Markdown: /observations/<slug>.md)
-- [Thought detail](/thoughts/<slug>): Single thought page. (Markdown: /thoughts/<slug>.md)
-- [Project detail](/projects/<slug>): Single project page. (Markdown: /projects/<slug>.md)
-- [Prediction detail](/predictions/<slug>): Single prediction page. (Markdown: /predictions/<slug>.md)
-- [Changed-my-mind detail](/changed-my-mind/<slug>): Single belief-revision page. (Markdown: /changed-my-mind/<slug>.md)
-- [Decision detail](/decisions/<slug>): Single decision page. (Markdown: /decisions/<slug>.md)
-- [Question detail](/questions/<slug>): Single question page. (Markdown: /questions/<slug>.md)
-- [Post detail](/posts/<slug>): Single post page. (Markdown: /posts/<slug>.md)
+- [Claims](/claims.md): Atomic structured claims with confidence and evidence.
+- [Thoughts](/thoughts.md): Long-form prose, by recency.
+- [Inputs](/inputs.md): External material that shaped thinking.
+- [Observations](/observations.md): Short first-party notes about what seems to be happening.
+- [Projects](/projects.md): Active and dormant work, grouped by status.
+- [Predictions](/predictions.md): Falsifiable predictions, pending and resolved.
+- [Changed my mind](/changed-my-mind.md): Belief revisions, by date.
+- [Decisions](/decisions.md): ADR-style public decisions.
+- [Questions](/questions.md): Open questions I'm stuck on.
+- [Posts](/posts.md): Long-form evergreen posts with per-section freshness.
 
 ## JSON APIs
 
@@ -60,8 +58,6 @@
 - [llms-full.txt](/llms-full.txt): Comprehensive single-context full-text ingestion corpus for AI models. (Auth: none)
 - [skill.md](/skill.md): Capability signaling for agents integrating with the public corpus. (Auth: none)
 - [agent-permissions.json](/agent-permissions.json): Automated-access policy, preferred entrypoints, and rate-limit guidance. (Auth: none)
-- [MCP server card (.well-known/mcp.json)](/.well-known/mcp.json): Machine-readable MCP server card and endpoint discovery. (Auth: none)
-- [Remote MCP endpoint](https://mcp.thinkinglabs.run/mcp): Streamable HTTP MCP server in stateless mode; exposes public resources and tools without cloning the repo. (Auth: none)
 
 ## Feeds
 

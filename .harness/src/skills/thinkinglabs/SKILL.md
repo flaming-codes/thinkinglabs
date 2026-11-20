@@ -9,17 +9,17 @@ Thinkinglabs is a public markdown-canonical thinking surface. Use this skill whe
 
 ## What I Can Accomplish
 
-- Discover public pages, detail routes, JSON APIs, feeds, and MCP endpoints from `/llms.txt`.
-- Read clean page-shaped Markdown by appending `.md` to canonical public URLs.
-- Query public collections through `/api/<kind>.json` or the `query_view` MCP tool.
-- Traverse public resources through the remote MCP endpoint at `https://mcp.thinkinglabs.run/mcp`.
+- Discover public pages, Markdown, JSON APIs, feeds, and local MCP setup from `/llms.txt`.
+- Read clean page-shaped Markdown by appending `.md` to canonical public URLs with Markdown variants. Use `/index.md` for the homepage.
+- Query public collections through `/api/<kind>.json` or the `query_view` tool on a local MCP installation.
+- Run the local MCP server from an installed checkout with `pnpm mcp:thinkinglabs`.
 - Precheck contact intent with `contact.precheck` before preparing a human email handoff.
-- Submit structured answers to public questions with the `question.submit` MCP tool.
+- Submit structured answers to public questions through a local MCP installation with `question.submit`.
 
 ## Required Inputs
 
 - A target task, topic, tag, object slug, or public view name.
-- For MCP use, a client that supports Streamable HTTP MCP.
+- For MCP use, an installed checkout and a client that supports stdio or local Streamable HTTP.
 - For question submissions, the question slug and a substantive answer body.
 
 ## Constraints
@@ -34,7 +34,8 @@ Thinkinglabs is a public markdown-canonical thinking surface. Use this skill whe
 ## Key Documentation
 
 - [`/llms.txt`](/llms.txt): Agent-readable public surface index.
-- [`/agents`](/agents): MCP resources, tools, JSON APIs, feeds, and connection examples.
+- [`/agents`](/agents): When to use the public corpus and an overview of its machine-readable surfaces.
+- [`/docs/api`](/docs/api) and [`/docs/mcp`](/docs/mcp): JSON API reference and MCP connection guide.
 - [`/agent-permissions.json`](/agent-permissions.json): Automated-access policy and preferred entrypoints.
 - [`AGENTS.md`](https://github.com/flaming-codes/thinkinglabs/blob/main/AGENTS.md): Repository operating instructions.
-- [`docs/agents/mcp-http-server.md`](https://github.com/flaming-codes/thinkinglabs/blob/main/docs/agents/mcp-http-server.md): Remote MCP transport contract.
+- [`docs/agents/mcp-http-server.md`](https://github.com/flaming-codes/thinkinglabs/blob/main/docs/agents/mcp-http-server.md): Standalone MCP HTTP setup.

@@ -1,6 +1,6 @@
 # Remote MCP HTTP server
 
-`servers/thinkinglabs-mcp-http/` exposes the same MCP server as `servers/thinkinglabs-mcp/` over HTTP, so an agent can connect without cloning the repo.
+`servers/thinkinglabs-mcp-http/` exposes the same MCP server as `servers/thinkinglabs-mcp/` over HTTP from a local or self-hosted runtime. The production DigitalOcean Static Site serves prerendered files.
 
 The transport is the spec'd **Streamable HTTP** transport in **stateless** mode — every POST gets a fresh `McpServer` and `StreamableHTTPServerTransport`, so the process scales horizontally and works on serverless platforms. GET and DELETE return `405 method not allowed`; sessions are not used.
 
@@ -28,12 +28,12 @@ All knobs are optional. Read from `process.env` via the validated schema in `src
 
 CLI flags `--repo-root <path>`, `--host <addr>`, and `--port <n>` override the corresponding env vars.
 
-## Public deployment
+## Self-hosted deployment
 
 ```sh
 MCP_HTTP_HOST=0.0.0.0 \
 MCP_HTTP_PORT=8787 \
-MCP_HTTP_ALLOWED_HOSTS=mcp.thinkinglabs.run,thinkinglabs.run \
+MCP_HTTP_ALLOWED_HOSTS=mcp.example.com \
 MCP_HTTP_ALLOWED_ORIGINS=https://thinkinglabs.run,https://claude.ai,https://chatgpt.com \
 MCP_HTTP_TRUST_PROXY=1 \
 pnpm mcp:thinkinglabs:http
@@ -62,18 +62,6 @@ A per-key in-memory token bucket limits abuse. Defaults: `capacity=30`, `refillP
 
 Any MCP-aware client that supports a remote URL works. Examples:
 
-**Claude Desktop / Claude Code config:**
-
-```json
-{
-  "mcpServers": {
-    "thinkinglabs-remote": {
-      "url": "https://mcp.thinkinglabs.run/mcp"
-    }
-  }
-}
-```
-
 **Programmatic (TypeScript SDK):**
 
 ```ts
@@ -81,12 +69,10 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 
 const client = new Client({ name: "demo", version: "0.0.1" });
-await client.connect(
-  new StreamableHTTPClientTransport(new URL("https://mcp.thinkinglabs.run/mcp")),
-);
+await client.connect(new StreamableHTTPClientTransport(new URL("http://127.0.0.1:8787/mcp")));
 ```
 
-There is no `.well-known/` discovery for unauth'd MCP endpoints; publish the URL alongside `llms.txt`.
+Configure your client with the URL of the instance you started. After initialization, use `tools/list` or `resources/list` to discover its capabilities.
 
 ## Why stateless
 

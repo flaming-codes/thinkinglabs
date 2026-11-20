@@ -2,6 +2,7 @@ import { getCollection } from "astro:content";
 import type { APIRoute } from "astro";
 import { KIND_REGISTRY, LISTING_KINDS } from "../lib/registry.ts";
 import { canonicalUrl } from "../lib/structured-data.ts";
+import { DEVELOPER_DOCS } from "../lib/developer-docs.ts";
 import type { Kind } from "../schemas/index.ts";
 
 /** Emit sitemap.xml during the static build so local deploys include crawler discovery. */
@@ -21,6 +22,7 @@ const STATIC_HTML_PATHS = [
   "/brain-diff",
   "/graph",
   "/predictions/calibration",
+  ...DEVELOPER_DOCS.map(({ route }) => route),
 ] as const;
 
 /** Build a sitemap from fixed HTML pages, public listing pages, and present content entries. */

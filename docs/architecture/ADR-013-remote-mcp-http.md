@@ -14,7 +14,7 @@ The MCP spec has also moved on. The HTTP+SSE transport from protocol version `20
 
 ## Decision
 
-Add a **remote** MCP entrypoint at `servers/thinkinglabs-mcp-http/` (parallel to the existing stdio one at `servers/thinkinglabs-mcp/`). Both wrap the **same** `createThinkinglabsMcpServer({ repoRoot })` factory in `servers/thinkinglabs-mcp/server.ts`, so resources, tools, and store-fallback semantics never drift. The HTTP entrypoint is published at `https://mcp.thinkinglabs.run/mcp` and listed in `src/lib/surfaces.ts` (and therefore `public/llms.txt`) alongside the existing surfaces.
+Add a **remote** MCP entrypoint at `servers/thinkinglabs-mcp-http/` (parallel to the existing stdio one at `servers/thinkinglabs-mcp/`). Both wrap the **same** `createThinkinglabsMcpServer({ repoRoot })` factory in `servers/thinkinglabs-mcp/server.ts`, so resources, tools, and store-fallback semantics never drift. The HTTP entrypoint is available for local and self-hosted use. The production static site publishes a local setup guide under `/docs/mcp`.
 
 Concretely:
 
@@ -28,7 +28,7 @@ The HTTP transport is **public-only**, just like the stdio one. Authentication i
 
 ## Consequences
 
-External agents can connect to the corpus over a single HTTPS URL with no setup. The two transports share resources and tools, so a behaviour change touches one factory and lights up everywhere. Stateless mode means the HTTP server is trivially horizontally scalable and works on serverless platforms (Node Lambda, Vercel functions, Cloudflare Workers with a small adapter) without sticky sessions.
+A self-hosted instance can serve agents over HTTPS. The DigitalOcean Static Site serves the Markdown and JSON corpus directly. The two transports share resources and tools, so a behaviour change touches one factory and lights up everywhere. Stateless mode means the HTTP server is trivially horizontally scalable and works on serverless platforms (Node Lambda, Vercel functions, Cloudflare Workers with a small adapter) without sticky sessions.
 
 The downside is that the HTTP path takes on operational concerns — rate limiting, CORS, DNS-rebinding protection, deployment topology — that the stdio path could ignore. Those live in `servers/thinkinglabs-mcp-http/server.ts` and never bleed into the factory. The split is documented in [`docs/agents/mcp-http-server.md`](../agents/mcp-http-server.md).
 

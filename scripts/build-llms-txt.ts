@@ -21,15 +21,30 @@ function main(): void {
   const lines: string[] = [
     `# ${SITE_NAME}`,
     "",
-    `> Personal thinking surface. Markdown source-of-truth at ${GITHUB_URL}. Every page below renders from \`content/<kind>/\`.`,
+    `> Public knowledge base for AI agents and software engineering. Source repository: ${GITHUB_URL}.`,
     `> Token counts use the approximate \`chars/4\` estimate. Detail Markdown and JSON payloads expose \`agent_metadata.approx_token_count\`.`,
     "",
   ];
+  lines.push(
+    "Use thinkinglabs to trace claims to evidence, compare predictions against outcomes, or look up past decisions.",
+    "For a detail record, start with its collection listing. Detail pages are at `/<kind>/<slug>` and their Markdown siblings are at `/<kind>/<slug>.md`.",
+    "",
+    "## When to use thinkinglabs",
+    "",
+    "- [Read a page](/agents.md): Use its explicit Markdown URL, then follow its source links for citations.",
+    "- [Fetch a collection](/docs/api.md): Use the JSON API to retrieve all records of a given kind.",
+    "- [Search a public view](/docs/mcp.md): Run the MCP server from a local checkout and call `query_view` with a view name and optional text or tag filters.",
+    "",
+  );
   for (const key of SECTION_ORDER) {
     const items = sections.get(key);
-    if (!items || items.length === 0) continue;
+    if (key === "detail" || !items || items.length === 0) continue;
     lines.push(`## ${SECTION_TITLES[key]}`, "");
-    for (const s of items) lines.push(`- [${s.title}](${s.url}): ${surfaceDescription(s)}`);
+    for (const s of items) {
+      const url =
+        s.section === "page" || s.section === "listing" ? markdownUrlForRoute(s.url) : s.url;
+      lines.push(`- [${s.title}](${url}): ${surfaceDescription(s)}`);
+    }
     lines.push("");
   }
   const out = resolve(process.cwd(), "public/llms.txt");
@@ -44,9 +59,6 @@ function main(): void {
 
 function surfaceDescription(surface: (typeof SURFACES)[number]): string {
   const hints: string[] = [];
-  if (surface.url.startsWith("/") && ["page", "listing", "detail"].includes(surface.section)) {
-    hints.push(`Markdown: ${markdownUrlForRoute(surface.url)}`);
-  }
   if (surface.section === "api") hints.push("Format: JSON");
   if (surface.section === "data" || surface.section === "feed") hints.push("Auth: none");
   return hints.length === 0

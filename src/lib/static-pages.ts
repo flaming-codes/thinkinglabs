@@ -1,17 +1,30 @@
+import { DEVELOPER_DOCS, developerDocMarkdown } from "./developer-docs.ts";
+import { HOME_DESCRIPTION, HOME_SECTIONS, HOME_TITLE } from "./home.ts";
+
+/** Best-fit jobs for agents querying the public corpus. */
+export const AGENT_USE_CASES =
+  "Use thinkinglabs when you need to trace a claim to its evidence, compare a prediction with what happened, or understand how a decision changed.";
+
+const AGENT_GUIDANCE = [
+  `${AGENT_USE_CASES} Start with [llms.txt](/llms.txt) to find the right collection or page.`,
+  "For a known page with a Markdown version, append `.md` to its URL. Use `/index.md` for the homepage. For a full collection, fetch its JSON endpoint. If you have a local checkout, [run the MCP server](/docs/mcp.md) and call `query_view` to filter by text or tags. Follow the returned links to cite the original records.",
+] as const;
+
 /** Canonical static markdown page definitions and bodies shared between routes and full-text generators. */
 export const STATIC_MARKDOWN_PAGES = [
   {
     route: "/",
     markdownSlug: "index",
-    title: "thinkinglabs",
-    description: "Site root and entry points.",
+    title: `thinkinglabs | ${HOME_TITLE}`,
+    description: HOME_DESCRIPTION,
     body: [
       "# thinkinglabs",
-      "",
-      "thinkinglabs is a public working surface generated from a markdown repository.",
-      "",
-      "The HTML site, JSON APIs, feeds, MCP resources, and `.md` page variants are derived from the same validated source tree.",
-    ].join("\n"),
+      ...HOME_SECTIONS.flatMap(({ heading, paragraphs, links }) => [
+        `## ${heading}`,
+        ...paragraphs,
+        links.map(({ label, href }) => `- [${label}](${href})`).join("\n"),
+      ]),
+    ].join("\n\n"),
   },
   {
     route: "/about",
@@ -36,9 +49,16 @@ export const STATIC_MARKDOWN_PAGES = [
     body: [
       "# For agents",
       "",
-      "Agent-readable surfaces include `/llms.txt`, `/api/<kind>.json`, public feed files, MCP resources, and `.md` page variants.",
+      "Agent-readable surfaces include `/llms.txt`, `/api/<kind>.json`, public feeds, and `.md` page variants. The MCP server is available from a local checkout.",
       "",
-      "Use `.md` variants when the target is a page-shaped representation and JSON or MCP when the target is structured query access.",
+      "## When to use thinkinglabs",
+      "",
+      AGENT_GUIDANCE.join("\n\n"),
+      "",
+      "## Developer documentation",
+      "",
+      "- [thinkinglabs API docs](/docs/api.md)",
+      "- [thinkinglabs MCP server](/docs/mcp.md)",
     ].join("\n"),
   },
   {
@@ -93,7 +113,7 @@ export const STATIC_MARKDOWN_PAGES = [
     body: [
       "# Privacy",
       "",
-      "thinkinglabs is a static site generated from a public markdown repository. The deployed site does not need a production Node runtime.",
+      "thinkinglabs is a static site generated from a public markdown repository. The published pages are prerendered from the repository.",
     ].join("\n"),
   },
   {
@@ -107,4 +127,11 @@ export const STATIC_MARKDOWN_PAGES = [
       "The calibration page compares stated confidence against realized prediction outcomes.",
     ].join("\n"),
   },
+  ...DEVELOPER_DOCS.map((doc) => ({
+    route: doc.route,
+    markdownSlug: doc.route.slice(1),
+    title: doc.title,
+    description: doc.description,
+    body: developerDocMarkdown(doc),
+  })),
 ] as const;

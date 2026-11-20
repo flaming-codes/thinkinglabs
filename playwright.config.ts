@@ -1,6 +1,9 @@
 import { defineConfig, devices } from "@playwright/test";
 
-/** Playwright config — runs against `astro preview` over the built site. */
+const port = Number(process.env["PLAYWRIGHT_SITE_PORT"] ?? 4321);
+const baseURL = `http://127.0.0.1:${port}`;
+
+/** Playwright config — runs Astro preview against the built site. */
 export default defineConfig({
   testDir: "./tests/e2e",
   testMatch: "*.spec.ts",
@@ -9,7 +12,7 @@ export default defineConfig({
   retries: process.env["CI"] ? 2 : 0,
   reporter: process.env["CI"] ? [["github"], ["html", { open: "never" }]] : [["list"]],
   use: {
-    baseURL: "http://127.0.0.1:4321",
+    baseURL,
     trace: "on-first-retry",
   },
   projects: [
@@ -19,8 +22,8 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: "pnpm preview --host 127.0.0.1 --port 4321 --ignore-lock",
-    url: "http://127.0.0.1:4321",
+    command: `pnpm preview --host 127.0.0.1 --port ${port} --ignore-lock`,
+    url: baseURL,
     reuseExistingServer: !process.env["CI"],
     timeout: 120_000,
   },

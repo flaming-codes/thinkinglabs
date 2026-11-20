@@ -5,7 +5,7 @@ desc: Astro pages and machine-readable surfaces render from typed content collec
 status: active
 owner: Tom Wild
 audience: [agents, engineering]
-last_verified: 2026-10-25
+last_verified: 2026-11-20
 ttl_days: 180
 layer: content
 code_refs:
@@ -39,7 +39,7 @@ and MCP resources are projections of source content and registries. The rendered
 does not read `dist/index.sqlite`.
 
 New public pages or data surfaces should be represented in `SURFACES` when they
-need to appear in navigation, `llms.txt`, or agent-facing inventories.
+need to appear in navigation, `llms.txt`, or agent-facing inventories. The home and agent guide link to the public API and MCP developer docs. Public Markdown siblings are served at explicit `.md` URLs under [[deployment]].
 
 Agent-facing derived metadata is centralized in `src/lib/agent-metadata.ts`.
 Do not hand-author token counts in frontmatter. JSON APIs, Markdown detail

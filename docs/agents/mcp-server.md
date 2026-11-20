@@ -2,7 +2,7 @@
 
 `servers/thinkinglabs-mcp/` exposes the public personal repo as a stdio MCP server using `@modelcontextprotocol/sdk`.
 
-> **Looking for the remote endpoint?** The same server factory is also exposed over Streamable HTTP at `servers/thinkinglabs-mcp-http/` (run with `pnpm mcp:thinkinglabs:http`, deployed at `https://mcp.thinkinglabs.run/mcp`). Resources, tools, and store-fallback semantics are identical to the stdio variant. See [`mcp-http-server.md`](./mcp-http-server.md). Architectural rationale for the split is in [`../architecture/ADR-013-remote-mcp-http.md`](../architecture/ADR-013-remote-mcp-http.md).
+> **Prefer a local HTTP connection?** Start the standalone transport with `pnpm mcp:thinkinglabs:http` and connect to `http://127.0.0.1:8787/mcp`. Both transports share the same server factory and corpus. See the [HTTP setup guide](./mcp-http-server.md).
 
 Run locally with:
 

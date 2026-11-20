@@ -18,8 +18,8 @@ describe("robots.txt route", () => {
     expect(body).toContain("Sitemap: https://thinkinglabs.run/sitemap.xml");
     expect(body).toContain("LLMs: https://thinkinglabs.run/llms.txt");
     expect(body).toContain("LLMs-Full: https://thinkinglabs.run/llms-full.txt");
-    expect(body).toContain("MCP: https://mcp.thinkinglabs.run/mcp");
-    expect(body).toContain("MCP-Server-Card: https://thinkinglabs.run/.well-known/mcp.json");
+    expect(body).not.toMatch(/^MCP:/m);
+    expect(body).not.toMatch(/^MCP-Server-Card:/m);
     expect(body).toContain("Skill: https://thinkinglabs.run/skill.md");
     expect(body).toContain("Agent-Permissions: https://thinkinglabs.run/agent-permissions.json");
   });
@@ -28,6 +28,10 @@ describe("robots.txt route", () => {
     const res = await (getPermissions as any)({ site: new URL("https://thinkinglabs.run") });
     expect(res.status).toBe(200);
     const json = JSON.parse(await res.text());
-    expect(json.automated_access.train_models).toBe(true);
+    expect(json.automated_access).toMatchObject({
+      train_models: true,
+      use_mcp_endpoint: false,
+      submit_questions: false,
+    });
   });
 });

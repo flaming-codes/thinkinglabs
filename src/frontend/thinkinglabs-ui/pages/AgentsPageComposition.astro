@@ -2,6 +2,7 @@
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import AppShell from "../components/AppShell.astro";
+import { AGENT_USE_CASES } from "../../../lib/static-pages.ts";
 import { GITHUB_URL } from "../../../lib/site.ts";
 
 interface Resource {
@@ -49,7 +50,7 @@ const tools: Tool[] = [
   { name: "contact.precheck", title: "Precheck contact intent", description: "Check a proposed inquiry against the public contact policy before sending." },
   { name: "contact.send", title: "Prepare contact handoff", description: "Validate a message and return the public email handoff. The server does not send mail." },
   { name: "subscribe_brain_diff", title: "Subscribe to brain diff", description: "Return public feed URLs and optionally recent deterministic entries from git history." },
-  { name: "question.submit", title: "Submit answer to open question", description: "Write a structured reader answer into the submissions queue for later triage." },
+  { name: "question.submit", title: "Submit answer to open question", description: "Write a structured reader answer into the local submissions queue for later triage." },
 ];
 
 const apis: { url: string; description: string }[] = [
@@ -91,19 +92,18 @@ const feeds: { url: string; description: string }[] = [
     <div class="tl-eyebrow">/agents</div>
     <h1>For agents.</h1>
     <p class="tl-page-sub">
-        A markdown corpus exposed as machine-readable surfaces — an index, a remote MCP endpoint,
-        JSON APIs, and feeds — so language models, scrapers, and your own scripts can read this site
-        without parsing HTML or cloning the repo.
+        A public corpus with readable Markdown, JSON APIs, and feeds. Read those files directly or
+        run the MCP server from a local checkout to filter and query the corpus.
     </p>
   </section>
 
   <section class="tl-agents-thesis">
-    <div class="tl-eyebrow">Why bother</div>
+    <h2>When to use thinkinglabs</h2>
+    <p>{AGENT_USE_CASES}</p>
     <p>
-      The site is a by-product of a markdown repo, not the other way round. If an agent wants the
-      same view a human gets, it should not have to scrape a layout. Every page below has a
-      structured analogue, regenerated on every build, addressable by URI, and stable enough to
-      pin against.
+      Start with <a class="tl-agents-link" href="/llms.txt">llms.txt</a> or see the
+      <a class="tl-agents-link" href="/docs/api">thinkinglabs API documentation</a> and
+      <a class="tl-agents-link" href="/docs/mcp">thinkinglabs MCP server guide</a>.
     </p>
   </section>
 
@@ -169,21 +169,14 @@ const feeds: { url: string; description: string }[] = [
         Built on
         <a class="tl-agents-link" href="https://modelcontextprotocol.io">Model Context Protocol</a>
         and <code>@modelcontextprotocol/sdk</code>. The same factory backs a stdio entrypoint
-        (<code>servers/thinkinglabs-mcp/</code>) and a remote
+        (<code>servers/thinkinglabs-mcp/</code>) and a standalone
         <strong>Streamable HTTP</strong> entrypoint (<code>servers/thinkinglabs-mcp-http/</code>),
-        so the resources, tools, and store-fallback semantics are identical regardless of how you
-        connect. Schema version <code>0.1.0</code>; public-only; auth disabled.
+        so both share the same public query and resource behavior. Question submissions are available
+        in local installs. Schema version <code>0.1.0</code>; public-only; auth disabled.
       </p>
     </div>
 
     <div class="tl-agents-list">
-      <article class="tl-agents-row">
-        <code class="tl-agents-uri">https://mcp.thinkinglabs.run/mcp</code>
-        <p>
-          Remote endpoint. Streamable HTTP transport in stateless mode — every POST is one JSON
-          request, one JSON response. No clone required.
-        </p>
-      </article>
       <article class="tl-agents-row">
         <code class="tl-agents-uri">pnpm mcp:thinkinglabs -- --repo-root &lt;path&gt;</code>
         <p>Local stdio entrypoint. Reads from your checkout; useful when iterating on the corpus.</p>
@@ -301,37 +294,14 @@ const feeds: { url: string; description: string }[] = [
     <header class="tl-about-section-head is-compact">
       <div class="tl-eyebrow">06 / connect</div>
       <h2>
-        Wire it up
-        <br />
-        without cloning.
+        Run MCP locally.
       </h2>
     </header>
     <div class="tl-agents-prose">
       <p>
-        For most agents, the remote URL is enough. Hand it to any MCP-aware client and the
-        handshake takes care of everything. The local stdio entrypoint is here for cases where you
-        want to point the server at a different checkout.
+        Clone the repository and install dependencies to run either transport. See the
+        <a class="tl-agents-link" href="/docs/mcp">MCP server guide</a> for setup.
       </p>
-    </div>
-    <div class="tl-agents-code-block">
-      <div class="tl-eyebrow">Remote — Claude Desktop / Claude Code</div>
-      <pre><code>{`{
-  "mcpServers": {
-    "thinkinglabs": {
-      "url": "https://mcp.thinkinglabs.run/mcp"
-    }
-  }
-}`}</code></pre>
-    </div>
-    <div class="tl-agents-code-block">
-      <div class="tl-eyebrow">Remote — programmatic (TypeScript SDK)</div>
-      <pre><code>{`import { Client } from "@modelcontextprotocol/sdk/client/index.js";
-import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
-
-const client = new Client({ name: "demo", version: "0.0.1" });
-await client.connect(
-  new StreamableHTTPClientTransport(new URL("https://mcp.thinkinglabs.run/mcp"))
-);`}</code></pre>
     </div>
     <div class="tl-agents-code-block">
       <div class="tl-eyebrow">Local — stdio against your own checkout</div>

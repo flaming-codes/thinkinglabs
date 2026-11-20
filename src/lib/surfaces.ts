@@ -65,7 +65,12 @@ const API_ORDERED: ReadonlyArray<Kind> = [
 
 /** Static (non-per-kind) page surfaces; ordering reflects rendering order in `llms.txt` and top nav. */
 const STATIC_PAGES: ReadonlyArray<Surface> = [
-  { title: "Home", url: "/", description: "Site root and entry points.", section: "page" },
+  {
+    title: "Home",
+    url: "/",
+    description: "About the public knowledge base and how to use it.",
+    section: "page",
+  },
   { title: "Now", url: "/now", description: "What I'm currently focused on.", section: "page" },
   {
     title: "About",
@@ -89,6 +94,18 @@ const STATIC_PAGES: ReadonlyArray<Surface> = [
 
 /** Standalone (non-listing, non-detail) page surfaces appended after kind sections. */
 const EXTRA_PAGES: ReadonlyArray<Surface> = [
+  {
+    title: "thinkinglabs API documentation",
+    url: "/docs/api",
+    description: "Public JSON collections and their response format.",
+    section: "page",
+  },
+  {
+    title: "thinkinglabs MCP server",
+    url: "/docs/mcp",
+    description: "Run the local MCP server over stdio or Streamable HTTP.",
+    section: "page",
+  },
   {
     title: "Calibration",
     url: "/predictions/calibration",
@@ -139,19 +156,6 @@ const TAIL_SURFACES: ReadonlyArray<Surface> = [
     title: "agent-permissions.json",
     url: "/agent-permissions.json",
     description: "Automated-access policy, preferred entrypoints, and rate-limit guidance.",
-    section: "data",
-  },
-  {
-    title: "MCP server card (.well-known/mcp.json)",
-    url: "/.well-known/mcp.json",
-    description: "Machine-readable MCP server card and endpoint discovery.",
-    section: "data",
-  },
-  {
-    title: "Remote MCP endpoint",
-    url: "https://mcp.thinkinglabs.run/mcp",
-    description:
-      "Streamable HTTP MCP server in stateless mode; exposes public resources and tools without cloning the repo.",
     section: "data",
   },
   {
@@ -287,5 +291,7 @@ void _sectionOrderCoverage;
 
 /** Subset shown in the top navigation; keeps nav focused on landings, not detail patterns. */
 export const NAV_SURFACES: ReadonlyArray<Surface> = SURFACES.filter(
-  (s) => s.section === "listing" || (s.section === "page" && s.url !== "/"),
+  (s) =>
+    s.section === "listing" ||
+    (s.section === "page" && s.url !== "/" && !s.url.startsWith("/docs/")),
 );

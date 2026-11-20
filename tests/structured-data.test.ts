@@ -77,6 +77,7 @@ describe("buildPageGraph", () => {
     expect(page).toBeDefined();
 
     expect(website?.["@id"]).toBe("https://example.com/#website");
+    expect(website?.keywords).toContain("public knowledge base");
     expect(website?.potentialAction).toEqual({
       "@type": "SearchAction",
       target: {
@@ -86,6 +87,7 @@ describe("buildPageGraph", () => {
       query: "required name=search_term_string",
     });
     expect(person?.["@id"]).toBe("https://example.com/#person");
+    expect(person?.description).toMatch(/Tom.*author of thinkinglabs/);
     expect(person?.jobTitle).toBe("Systems Architect & Engineering Leader");
     expect(person?.sameAs).toEqual(["https://github.com/flaming-codes"]);
     expect(page?.url).toBe("https://example.com/about");

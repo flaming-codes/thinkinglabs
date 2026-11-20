@@ -185,7 +185,7 @@ Playwright coverage lives in `tests/e2e/` and runs through `pnpm test:e2e` or `p
 
 The site is deployed as a DigitalOcean App Platform **Static Site** component. DO runs `pnpm build`, uploads `dist/`, and serves it from their global CDN with HTTPS - no Node runtime in production. The app spec lives in `.do/app.yaml`. `astro preview` is dev/Playwright-only, not a production server.
 
-Cache headers are fixed by DO (24h edge, 10s browser, purged on deploy) and cannot be customized per path. If finer cache control is ever needed, layer Cloudflare in front of the origin and use Page Rules there.
+DigitalOcean serves the Markdown files at their explicit URLs, including `/index.md` for the homepage. Missing routes use the HTML error document with HTTP 404 and link to `/404.md` for the Markdown guide. The static deployment does not negotiate by `Accept` or run a public MCP server. See [local MCP setup](docs/agents/mcp-server.md).
 
 ## Deeper docs
 

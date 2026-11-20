@@ -6,3 +6,6 @@ export const CONTACT_EMAIL = "tom@flaming.codes";
 
 /** Canonical GitHub repository URL; used in footer links and llms.txt. */
 export const GITHUB_URL = "https://github.com/flaming-codes/thinkinglabs";
+
+/** Public GitHub profile for the author and source repository owner. */
+export const GITHUB_PROFILE_URL = "https://github.com/flaming-codes";

@@ -43,9 +43,7 @@ const jsonLd = buildPageGraph({ site, url: canonical, title: titleMeta, descript
     {robots ? <meta name="robots" content={robots} /> : null}
     <link rel="canonical" href={canonical} />
     {markdownAlternate ? <link rel="alternate" type="text/markdown" href={markdownAlternate} /> : null}
-    <link rel="mcp" href="https://mcp.thinkinglabs.run/mcp" />
-    <link rel="service-desc" type="application/json" href={new URL("/.well-known/mcp.json", site).href} />
-    <link rel="help" type="text/markdown" title="LLMs.txt" href={new URL("/llms.txt", site).href} />
+    <link rel="describedby" type="text/plain" title="LLMs.txt" href={new URL("/llms.txt", site).href} />
     <link rel="help" type="text/markdown" title="LLMs-Full.txt" href={new URL("/llms-full.txt", site).href} />
     {feeds.map((feed) => <link rel="alternate" type={feed.type} title={feed.title} href={feed.href} />)}
     <meta property="og:type" content={ogType} />

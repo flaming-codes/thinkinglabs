@@ -39,8 +39,6 @@ export const GET: APIRoute = ({ site }) => {
       `Sitemap: ${sitemapUrl(base)}`,
       `LLMs: ${new URL("/llms.txt", base).href}`,
       `LLMs-Full: ${new URL("/llms-full.txt", base).href}`,
-      "MCP: https://mcp.thinkinglabs.run/mcp",
-      `MCP-Server-Card: ${new URL("/.well-known/mcp.json", base).href}`,
       `Skill: ${new URL("/skill.md", base).href}`,
       `Agent-Permissions: ${new URL("/agent-permissions.json", base).href}`,
       "",

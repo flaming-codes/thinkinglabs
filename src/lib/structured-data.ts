@@ -1,3 +1,4 @@
+import { HOME_DESCRIPTION, HOME_KEYWORDS } from "./home.ts";
 import type {
   BlogPosting,
   BreadcrumbList,
@@ -503,6 +504,8 @@ function websiteNode(site: string): WebSite {
     "@id": websiteId(site),
     url: site,
     name: SITE_NAME,
+    description: HOME_DESCRIPTION,
+    keywords: HOME_KEYWORDS,
     inLanguage: LANGUAGE,
     author: ref(personId(site)),
     publisher: ref(personId(site)),
@@ -522,6 +525,8 @@ function personNode(site: string): Person {
     "@type": "Person",
     "@id": personId(site),
     name: AUTHOR_NAME,
+    description:
+      "Tom is an engineering leader and the author of thinkinglabs. He writes about AI agents, software engineering, and knowledge systems.",
     url: canonicalUrl("/about", site),
     jobTitle: "Systems Architect & Engineering Leader",
     knowsAbout: [

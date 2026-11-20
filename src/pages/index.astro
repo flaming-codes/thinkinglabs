@@ -4,12 +4,13 @@ import homeHeroImage from "../assets/index.webp";
 import ThinkinglabsUiPage from "../layouts/ThinkinglabsUiPage.astro";
 import PageShell from "../frontend/thinkinglabs-ui/components/PageShell.astro";
 import SiteNav from "../frontend/thinkinglabs-ui/components/SiteNav.astro";
+import { HOME_DESCRIPTION, HOME_SECTIONS, HOME_TITLE } from "../lib/home.ts";
 import { PRIMARY_SITE_LINKS } from "../frontend/thinkinglabs-ui/lib/site-links";
 ---
 
 <ThinkinglabsUiPage
-  title="thinkinglabs"
-  description="Personal thinking surface and structured public operating layer."
+  title={HOME_TITLE}
+  description={HOME_DESCRIPTION}
   allowScroll
 >
   <PageShell class="pb-0!">
@@ -64,6 +65,19 @@ import { PRIMARY_SITE_LINKS } from "../frontend/thinkinglabs-ui/lib/site-links";
           }
         </ul>
       </nav>
+    </div>
+    <div class="relative ml-auto flex w-full flex-col gap-10 bg-(--tl-bg) px-4 pt-10 pb-24 text-(--tl-ink) md:w-1/2 md:px-8">
+      {HOME_SECTIONS.map((section) => (
+        <section class="flex max-w-prose flex-col gap-4 text-base">
+          <h2 class="text-lg font-semibold">{section.heading}</h2>
+          {section.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+          <ul class="flex flex-wrap gap-x-5 gap-y-2">
+            {section.links.map(({ label, href }) => (
+              <li><a class="tl-token-link" href={href}>{label}</a></li>
+            ))}
+          </ul>
+        </section>
+      ))}
     </div>
   </PageShell>
 </ThinkinglabsUiPage>

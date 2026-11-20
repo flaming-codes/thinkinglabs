@@ -6,16 +6,31 @@
 
 ## Core Surfaces & Static Pages
 
-### thinkinglabs
+### thinkinglabs | Public knowledge base for AI and software engineering
 
 - **URL**: / (Markdown: /index.md)
-- **Description**: Site root and entry points.
+- **Description**: Tom’s public knowledge base for AI agents, software engineering, and the decisions behind his work.
 
 # thinkinglabs
 
-thinkinglabs is a public working surface generated from a markdown repository.
+## What’s in the public knowledge base
 
-The HTML site, JSON APIs, feeds, MCP resources, and `.md` page variants are derived from the same validated source tree.
+thinkinglabs is where I record what I’m learning about AI agents, software engineering, and how teams work with both. The public knowledge base connects notes from projects and reading with the claims, decisions, and predictions they inform.
+
+Claims include confidence estimates and links to their evidence. Predictions record what I expected to happen and how it turned out. Decisions and changed-my-mind entries trace what I chose, what I later revised, and what led me to reconsider.
+
+- [Read the claims](/claims)
+- [See prediction calibration](/predictions/calibration)
+
+## Read and query the corpus
+
+Start with the agent guide to find readable Markdown, JSON collections, and update feeds. Use the thinkinglabs API to fetch a full collection, or run the local thinkinglabs MCP server to filter a public view and retrieve the records that support it.
+
+- [Agent guide](/agents)
+- [thinkinglabs API docs](/docs/api)
+- [thinkinglabs MCP server](/docs/mcp)
+- [GitHub profile](https://github.com/flaming-codes)
+- [Source repository](https://github.com/flaming-codes/thinkinglabs)
 
 ---
 
@@ -41,9 +56,18 @@ Detail variants preserve the source markdown body. Listing and static variants a
 
 # For agents
 
-Agent-readable surfaces include `/llms.txt`, `/api/<kind>.json`, public feed files, MCP resources, and `.md` page variants.
+Agent-readable surfaces include `/llms.txt`, `/api/<kind>.json`, public feeds, and `.md` page variants. The MCP server is available from a local checkout.
 
-Use `.md` variants when the target is a page-shaped representation and JSON or MCP when the target is structured query access.
+## When to use thinkinglabs
+
+Use thinkinglabs when you need to trace a claim to its evidence, compare a prediction with what happened, or understand how a decision changed. Start with [llms.txt](/llms.txt) to find the right collection or page.
+
+For a known page with a Markdown version, append `.md` to its URL. Use `/index.md` for the homepage. For a full collection, fetch its JSON endpoint. If you have a local checkout, [run the MCP server](/docs/mcp.md) and call `query_view` to filter by text or tags. Follow the returned links to cite the original records.
+
+## Developer documentation
+
+- [thinkinglabs API docs](/docs/api.md)
+- [thinkinglabs MCP server](/docs/mcp.md)
 
 ---
 
@@ -98,7 +122,7 @@ The now page summarizes current focus from public projects and recent inputs.
 
 # Privacy
 
-thinkinglabs is a static site generated from a public markdown repository. The deployed site does not need a production Node runtime.
+thinkinglabs is a static site generated from a public markdown repository. The published pages are prerendered from the repository.
 
 ---
 
@@ -110,6 +134,87 @@ thinkinglabs is a static site generated from a public markdown repository. The d
 # Prediction calibration
 
 The calibration page compares stated confidence against realized prediction outcomes.
+
+---
+
+### thinkinglabs API documentation
+
+- **URL**: /docs/api (Markdown: /docs/api.md)
+- **Description**: Read claims, predictions, decisions, and other collections from the public thinkinglabs JSON API.
+
+# thinkinglabs API documentation
+
+Read claims, predictions, decisions, and other collections from the public thinkinglabs JSON API.
+
+## Fetch a collection
+
+Send an HTTP GET request to a collection endpoint. The API is public and requires no credentials. Each endpoint returns the whole collection as a JSON array.
+
+```sh
+curl -fsS https://thinkinglabs.run/api/claims.json
+```
+
+## Response fields
+
+Each record has an id (the entry slug), data (validated frontmatter), body (source Markdown), and agent_metadata (links to the rendered page, Markdown, and source, plus an approximate token count). Fields inside data vary by collection.
+
+Follow agent_metadata.html_url when citing a record. For text or tag filtering, use query_view in a local MCP installation.
+
+- [thinkinglabs MCP server](/docs/mcp)
+- [Content schemas](https://github.com/flaming-codes/thinkinglabs/tree/main/src/schemas)
+
+## Collection endpoints
+
+- [/api/claims.json](/api/claims.json): All claims as JSON.
+- [/api/thoughts.json](/api/thoughts.json): All thoughts as JSON.
+- [/api/inputs.json](/api/inputs.json): All inputs as JSON.
+- [/api/observations.json](/api/observations.json): All observations as JSON.
+- [/api/projects.json](/api/projects.json): All projects as JSON.
+- [/api/predictions.json](/api/predictions.json): All predictions as JSON.
+- [/api/changed-my-mind.json](/api/changed-my-mind.json): All belief revisions as JSON.
+- [/api/decisions.json](/api/decisions.json): All decisions as JSON.
+- [/api/questions.json](/api/questions.json): All open questions as JSON.
+- [/api/posts.json](/api/posts.json): All posts as JSON.
+
+---
+
+### thinkinglabs MCP server
+
+- **URL**: /docs/mcp (Markdown: /docs/mcp.md)
+- **Description**: Run the thinkinglabs MCP server from a local checkout to search claims, predictions, and decisions.
+
+# thinkinglabs MCP server
+
+Run the thinkinglabs MCP server from a local checkout to search claims, predictions, and decisions.
+
+## Run the local stdio server
+
+Install the repository dependencies with pnpm install. Configure your MCP client to launch the command below from the checkout.
+
+```sh
+pnpm mcp:thinkinglabs
+```
+
+- [Source and example client configuration](https://github.com/flaming-codes/thinkinglabs/blob/main/docs/agents/mcp-server.md)
+
+## Query the corpus
+
+Call query_view with view set to "claims" and a limit. Add q for a text search or tags to narrow the results. Read thinkinglabs://predictions/calibration to compare confidence with resolved outcomes.
+
+For a complete collection without a checkout, use the public JSON API.
+
+- [thinkinglabs API documentation](/docs/api)
+- [Tools and resources](/agents)
+
+## Run locally over Streamable HTTP
+
+Start the standalone HTTP transport and point your client to http://127.0.0.1:8787/mcp.
+
+```sh
+pnpm mcp:thinkinglabs:http
+```
+
+- [Standalone HTTP configuration](https://github.com/flaming-codes/thinkinglabs/blob/main/docs/agents/mcp-http-server.md)
 
 ---
 
