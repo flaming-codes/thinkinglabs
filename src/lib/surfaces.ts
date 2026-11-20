@@ -123,6 +123,12 @@ const EXTRA_PAGES: ReadonlyArray<Surface> = [
 /** Static data and feed surfaces appended after the per-kind sections. */
 const TAIL_SURFACES: ReadonlyArray<Surface> = [
   {
+    title: "OpenAPI description",
+    url: "/openapi.json",
+    description: "Operations and response schemas for the public collection API.",
+    section: "data",
+  },
+  {
     title: "Prediction calibration embed JSON",
     url: "/api/embed/prediction-calibration-logger.json",
     description: "Static payload for the local calibration embedded tool.",

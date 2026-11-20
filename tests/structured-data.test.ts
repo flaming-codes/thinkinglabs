@@ -89,7 +89,10 @@ describe("buildPageGraph", () => {
     expect(person?.["@id"]).toBe("https://example.com/#person");
     expect(person?.description).toMatch(/Tom.*author of thinkinglabs/);
     expect(person?.jobTitle).toBe("Systems Architect & Engineering Leader");
-    expect(person?.sameAs).toEqual(["https://github.com/flaming-codes"]);
+    expect(person?.sameAs).toEqual([
+      "https://github.com/flaming-codes",
+      "https://www.linkedin.com/in/tom-sch%C3%B6nmann-487b97164/",
+    ]);
     expect(page?.url).toBe("https://example.com/about");
     expect(page?.name).toBe("About");
     expect(page?.description).toBe("Who I am.");

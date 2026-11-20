@@ -31,6 +31,7 @@ const API_DOC = {
         "Send an HTTP GET request to a collection endpoint. The API is public and requires no credentials. Each endpoint returns the whole collection as a JSON array.",
       ],
       example: { language: "sh", source: "curl -fsS https://thinkinglabs.run/api/claims.json" },
+      links: [{ label: "OpenAPI description", href: "/openapi.json" }],
     },
     {
       heading: "Response fields",

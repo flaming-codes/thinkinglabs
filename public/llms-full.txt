@@ -154,6 +154,8 @@ Send an HTTP GET request to a collection endpoint. The API is public and require
 curl -fsS https://thinkinglabs.run/api/claims.json
 ```
 
+- [OpenAPI description](/openapi.json)
+
 ## Response fields
 
 Each record has an id (the entry slug), data (validated frontmatter), body (source Markdown), and agent_metadata (links to the rendered page, Markdown, and source, plus an approximate token count). Fields inside data vary by collection.

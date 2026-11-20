@@ -1,4 +1,6 @@
 import { expect, test } from "@playwright/test";
+import { KINDS } from "../../src/schemas/kinds.ts";
+import { KIND_REGISTRY } from "../../src/lib/registry.ts";
 
 test("serves meaningful homepage content and developer links without JavaScript", async ({
   browser,
@@ -106,4 +108,37 @@ test("documents local MCP without advertising public MCP endpoints", async ({ pa
   for (const path of ["/.well-known/mcp.json", "/.well-known/mcp/server-card.json", "/mcp"]) {
     expect((await request.get(path)).status()).toBe(404);
   }
+});
+
+test("publishes an OpenAPI description of the reachable public collections", async ({
+  request,
+}) => {
+  const response = await request.get("/openapi.json");
+  expect(response.ok()).toBe(true);
+  const spec = await response.json();
+  expect(spec.openapi).toBe("3.1.0");
+
+  const publicPaths = KINDS.filter((kind) => KIND_REGISTRY[kind].api).map(
+    (kind) => `/api/${kind}.json`,
+  );
+  expect(Object.keys(spec.paths)).toEqual(publicPaths);
+  const operationIds = new Set<string>();
+  for (const path of publicPaths) {
+    const operation = spec.paths[path].get;
+    expect(operation.operationId).toMatch(/^list_/);
+    operationIds.add(operation.operationId);
+    expect(operation.responses["200"].content["application/json"].schema).toMatchObject({
+      type: "array",
+      items: {
+        required: ["id", "data", "body", "agent_metadata"],
+        properties: { data: { type: "object" } },
+      },
+    });
+    const collection = await request.get(path);
+    expect(collection.ok()).toBe(true);
+    expect(await collection.json()).toBeInstanceOf(Array);
+  }
+  expect(operationIds.size).toBe(publicPaths.length);
+  expect(await (await request.get("/docs/api.md")).text()).toContain("](/openapi.json)");
+  expect(await (await request.get("/llms.txt")).text()).toContain("](/openapi.json)");
 });

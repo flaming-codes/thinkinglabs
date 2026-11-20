@@ -38,6 +38,10 @@ Astro pages, JSON APIs, Markdown route variants, feeds, `llms.txt`, `llms-full.t
 and MCP resources are projections of source content and registries. The rendered site
 does not read `dist/index.sqlite`.
 
+The static `/openapi.json` describes the read-only JSON collection exports.
+It derives operations from `KIND_REGISTRY` and response frontmatter from the
+same Zod output schemas as the collections.
+
 New public pages or data surfaces should be represented in `SURFACES` when they
 need to appear in navigation, `llms.txt`, or agent-facing inventories. The home and agent guide link to the public API and MCP developer docs. Public Markdown siblings are served at explicit `.md` URLs under [[deployment]].
 

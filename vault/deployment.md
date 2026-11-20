@@ -26,5 +26,18 @@ this host setup.
 The host serves Markdown at explicit file URLs, with `/index.md` for the home page.
 The custom HTML error document returns HTTP 404 and links to the static Markdown
 recovery guide at `/404.md`. The static host serves one representation per URL.
+
+`wrangler.jsonc` configures an optional Cloudflare Worker that serves the
+prerendered Markdown for requests to `/` and for origin 404s when clients prefer
+`text/markdown`. It returns `Vary: Accept` on both representations and preserves
+the HTTP 404 status. The static DigitalOcean deployment remains the origin.
+
+Activating the Worker requires an active Cloudflare zone for `thinkinglabs.run`
+and a custom-domain binding for the Worker. Set the Worker's `SITE_ORIGIN` to the
+app's default HTTPS `.ondigitalocean.app` ingress. DigitalOcean's external-CDN
+setup requires the CDN to manage the public TLS certificate. Validate HTML,
+Markdown, and 404 responses on a test hostname before moving the apex.
+The DigitalOcean deploy from `main` does not activate the Worker.
+
 The MCP HTTP server described in [[architecture.mcp]] runs separately for local
 or self-hosted use.

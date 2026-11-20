@@ -53,6 +53,7 @@ For a detail record, start with its collection listing. Detail pages are at `/<k
 
 ## Data files
 
+- [OpenAPI description](/openapi.json): Operations and response schemas for the public collection API. (Auth: none)
 - [Contact JSON](/contact.json): Structured contact surface. (Auth: none)
 - [llms.txt](/llms.txt): Agent-readable surface index. (Auth: none)
 - [llms-full.txt](/llms-full.txt): Comprehensive single-context full-text ingestion corpus for AI models. (Auth: none)

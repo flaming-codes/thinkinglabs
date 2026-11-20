@@ -27,7 +27,7 @@ import type { Prediction } from "../schemas/prediction.ts";
 import type { Project } from "../schemas/project.ts";
 import type { Question } from "../schemas/question.ts";
 import type { Thought } from "../schemas/thought.ts";
-import { SITE_NAME } from "./site.ts";
+import { GITHUB_PROFILE_URL, SITE_NAME } from "./site.ts";
 
 /** Page-specific Schema.org nodes passed from routes into the shared page graph builder. */
 export interface StructuredData {
@@ -536,7 +536,7 @@ function personNode(site: string): Person {
       "Software Engineering",
       "Knowledge Systems",
     ],
-    sameAs: ["https://github.com/flaming-codes"],
+    sameAs: [GITHUB_PROFILE_URL, "https://www.linkedin.com/in/tom-sch%C3%B6nmann-487b97164/"],
   } satisfies Person;
 }
 
