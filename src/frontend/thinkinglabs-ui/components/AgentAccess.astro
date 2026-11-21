@@ -115,8 +115,10 @@ const { access } = Astro.props;
     cursor: pointer;
   }
 
-  .tl-agent-access a:hover,
-  .tl-agent-access button:hover {
-    color: color-mix(in srgb, var(--tl-ink) 90%, transparent);
+  @media (hover: hover) {
+    .tl-agent-access a:hover,
+    .tl-agent-access button:hover {
+      color: color-mix(in srgb, var(--tl-ink) 90%, transparent);
+    }
   }
 </style>

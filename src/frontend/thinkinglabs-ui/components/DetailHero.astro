@@ -15,7 +15,7 @@ interface Props {
 const { title, heroImage, heroAlt } = Astro.props;
 ---
 
-<div class="tl-hero-frame relative h-dvh p-2">
+<div class="tl-hero-frame relative h-svh p-2">
   <Image
     src={heroImage}
     alt={heroAlt ?? title}
@@ -42,7 +42,7 @@ const { title, heroImage, heroAlt } = Astro.props;
   /* The hero declares the `--tl-hero` view-timeline on its media and exposes
      it to the fixed nav badge (a descendant of this frame) via timeline-scope.
      The badge's reveal animation lives in SiteNav; this side only publishes
-     the timeline. Chromium-only today; @supports degrades gracefully. */
+     the timeline. @supports skips it where scroll-driven animations are unavailable. */
   @supports (animation-timeline: view()) {
     .tl-hero-frame {
       timeline-scope: --tl-hero;

@@ -13,7 +13,7 @@ interface Props {
 const { class: className } = Astro.props;
 ---
 
-<main id="main-content" tabindex="-1" class:list={["font-sans flex flex-col gap-y-2 pb-2", className]}>
+<main id="main-content" tabindex="-1" class:list={["font-sans flex flex-col gap-y-2 pb-2 pl-(--tl-safe-left) pr-(--tl-safe-right)", className]}>
   <slot />
 </main>
 

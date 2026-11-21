@@ -113,7 +113,17 @@ function deltaTone(entry: DiffEntry): "up" | "down" | "neutral" {
   }
 
   .tl-quote-foot {
-    padding-bottom: 18vh;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px 24px;
+    width: var(--tl-center);
+    margin-inline: auto;
+    padding: 32px 0 18vh;
+    color: var(--tl-muted);
+    font-size: var(--tl-type-mono-xs);
+    letter-spacing: 0.08em;
+    overflow-wrap: anywhere;
   }
 
   @media (max-width: 767px) {

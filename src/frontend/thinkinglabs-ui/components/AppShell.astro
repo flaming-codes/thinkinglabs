@@ -108,9 +108,13 @@ const showSelectedHud = activeNav !== "Index" && !hideSelectedHud;
     margin: 0;
   }
 
-  .tl-shell :global(a:hover),
-  .tl-shell :global(button:hover) {
-    opacity: 0.68;
+  /* Hover-capable pointers only: iOS keeps :hover applied after a tap, which
+     would leave tapped links and buttons stuck at reduced opacity. */
+  @media (hover: hover) {
+    .tl-shell :global(a:hover),
+    .tl-shell :global(button:hover) {
+      opacity: 0.68;
+    }
   }
 
   .tl-scroll {
@@ -136,6 +140,7 @@ const showSelectedHud = activeNav !== "Index" && !hideSelectedHud;
 
   .tl-scroll-content {
     min-height: var(--tl-viewport-height);
+    padding-bottom: var(--tl-safe-bottom);
   }
 
   .tl-selected-hud {
@@ -382,16 +387,16 @@ const showSelectedHud = activeNav !== "Index" && !hideSelectedHud;
     padding-bottom: 18vh;
   }
 
-  @media (max-width: 767px) {
+  /* The HUD lives in the left gutter beside the centred column. Below the lg
+     breakpoint that gutter is too narrow, so the HUD would sit on top of the
+     page copy; drop it there. */
+  @media (max-width: 63.999rem) {
     .tl-selected-hud {
-      top: 50%;
-      gap: var(--tl-space-2);
+      display: none;
     }
+  }
 
-    .tl-selected-value {
-      font-size: clamp(18px, 5vw, 24px);
-    }
-
+  @media (max-width: 767px) {
     .tl-shell :global(.tl-page-head),
     .tl-shell :global(.tl-home-index),
     .tl-shell :global(.tl-home-thesis-row),

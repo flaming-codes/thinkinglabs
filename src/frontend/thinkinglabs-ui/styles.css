@@ -802,16 +802,23 @@ a {
   text-underline-offset: 3px;
 }
 
-.tl-token-prose a:hover,
-.tl-token-link:hover {
-  text-decoration-color: var(--tl-ink);
+/* Hover effects are limited to hover-capable pointers: iOS Safari keeps :hover
+   applied to whatever was last tapped, leaving links dimmed after navigation. */
+@media (hover: hover) {
+  .tl-token-prose a:hover,
+  .tl-token-link:hover {
+    text-decoration-color: var(--tl-ink);
+  }
+
+  .tl-hover-link:hover {
+    opacity: var(--tl-hover-link-opacity, 0.7);
+  }
 }
 
 .tl-hover-link {
   transition: opacity 160ms ease;
 }
 
-.tl-hover-link:hover,
 .tl-hover-link:focus-visible {
   opacity: var(--tl-hover-link-opacity, 0.7);
 }

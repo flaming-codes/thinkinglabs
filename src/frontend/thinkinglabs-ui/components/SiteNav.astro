@@ -20,7 +20,7 @@ const { links = PRIMARY_SITE_LINKS, revealBadge = true } = Astro.props;
   with the badge it animates.
 */}
 <aside
-  class="tl-nav-badge fixed rounded-full overflow-hidden aspect-square top-2 left-2 lg:left-auto z-20"
+  class="tl-nav-badge fixed rounded-full overflow-hidden aspect-square z-20"
   data-reveal-badge={revealBadge ? "true" : "false"}
 >
   <input id="tl-nav" type="checkbox" class="tl-nav-toggle peer sr-only" data-tl-nav-checkbox />
@@ -36,7 +36,7 @@ const { links = PRIMARY_SITE_LINKS, revealBadge = true } = Astro.props;
   </label>
 
   <div
-    class="tl-nav-panel invisible fixed inset-0 z-50 flex flex-col p-2 opacity-0 transition-opacity duration-200 ease-out peer-checked:visible peer-checked:opacity-100"
+    class="tl-nav-panel invisible fixed inset-0 z-50 flex flex-col opacity-0 transition-opacity duration-200 ease-out peer-checked:visible peer-checked:opacity-100"
     data-tl-nav-panel
   >
     <div class="flex flex-col gap-10 lg:items-end">
@@ -176,11 +176,51 @@ const { links = PRIMARY_SITE_LINKS, revealBadge = true } = Astro.props;
 
      Driven entirely by a scroll-driven view-timeline (no JS): the timeline
      is declared on the hero image and exposed to this fixed badge via
-     timeline-scope on DetailHero's shared frame. Chromium-only today;
-     @supports keeps the badge transparent as a graceful fallback in
-     Safari/Firefox. */
+     timeline-scope on DetailHero's shared frame. @supports keeps the badge
+     transparent where scroll-driven animations are unavailable.
+
+     Below lg the badge has no disc: the white logo is blended with
+     `difference`, so it reads white over the photo and flips to ink over
+     the page once the hero scrolls away, on every page and in every
+     browser (including Safari before scroll-driven animation support).
+
+     Offsets include the safe-area insets so the badge clears the notch /
+     Dynamic Island in landscape and standalone (viewport-fit=cover). */
   .tl-nav-badge {
+    top: calc(0.5rem + var(--tl-safe-top));
+    left: calc(0.5rem + var(--tl-safe-left));
     background-color: transparent;
+  }
+
+  @media (max-width: 63.999rem) {
+    .tl-nav-badge:not(:has(.tl-nav-toggle:checked)) {
+      mix-blend-mode: difference;
+    }
+  }
+
+  /* Freeze the page behind the open full-screen menu so a swipe on the panel
+     does not scroll the document underneath (notably on iOS). */
+  :global(body[data-tl-allow-scroll="true"]:has(.tl-nav-toggle:checked)) {
+    overflow: hidden;
+  }
+
+  .tl-nav-panel {
+    padding: calc(0.5rem + var(--tl-safe-top)) calc(0.5rem + var(--tl-safe-right))
+      calc(0.5rem + var(--tl-safe-bottom)) calc(0.5rem + var(--tl-safe-left));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  /* Comfortable tap targets for the stacked links on touch screens. */
+  @media (pointer: coarse) {
+    .tl-nav-panel nav a {
+      display: inline-block;
+      padding-block: 0.375rem;
+    }
+
+    .tl-nav-close-button {
+      min-height: 2.75rem;
+    }
   }
 
   /* The toggle checkbox is sr-only, so keyboard focus is otherwise invisible.
@@ -216,9 +256,14 @@ const { links = PRIMARY_SITE_LINKS, revealBadge = true } = Astro.props;
     letter-spacing: 0;
   }
 
-  .tl-nav-close-button:hover,
   .tl-nav-close-button:focus-visible {
     opacity: 0.65;
+  }
+
+  @media (hover: hover) {
+    .tl-nav-close-button:hover {
+      opacity: 0.65;
+    }
   }
 
   .tl-nav-close-button:focus-visible {
@@ -271,22 +316,7 @@ const { links = PRIMARY_SITE_LINKS, revealBadge = true } = Astro.props;
     }
   }
 
-  @keyframes tl-nav-logo-reveal {
-    from {
-      color: var(--tl-media-ink);
-    }
-    to {
-      color: var(--tl-ink);
-    }
-  }
-
   @supports (animation-timeline: view()) {
-    .tl-nav-badge[data-reveal-badge="true"] :global(.tl-nav-logo) {
-      animation: tl-nav-logo-reveal linear both;
-      animation-timeline: --tl-hero;
-      animation-range: exit;
-    }
-
     /* Only fill the badge to a solid disc on desktop, where it sits top-right
        on the page background. On smaller and tablet screens the badge sits in
        the top-left corner over the hero, so it stays the bare SVG with no
@@ -304,13 +334,13 @@ const { links = PRIMARY_SITE_LINKS, revealBadge = true } = Astro.props;
 
   @media (min-width: 64rem) {
     .tl-nav-badge {
-      top: calc(0.5rem - 1.5px);
-      right: calc(0.5rem - 7.5px);
+      top: calc(0.5rem - 1.5px + var(--tl-safe-top));
+      right: calc(0.5rem - 7.5px + var(--tl-safe-right));
+      left: auto;
     }
 
     .tl-nav-badge :global(.tl-nav-logo) {
       color: var(--tl-ink);
-      animation: none;
     }
   }
 </style>

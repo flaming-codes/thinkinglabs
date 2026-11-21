@@ -26,7 +26,7 @@ import { PRIMARY_SITE_LINKS } from "../frontend/thinkinglabs-ui/lib/site-links";
       lets clicks reach the column underneath.
     */
     }
-    <div class="fixed inset-0 p-2 pointer-events-none">
+    <div class="fixed inset-y-0 left-(--tl-safe-left) right-(--tl-safe-right) p-2 pointer-events-none">
       <Picture
         src={homeHeroImage}
         formats={["avif", "webp"]}
@@ -45,10 +45,10 @@ import { PRIMARY_SITE_LINKS } from "../frontend/thinkinglabs-ui/lib/site-links";
     </div>
 
     <div
-      class="relative ml-auto flex h-dvh w-full flex-col justify-end p-2 text-xs text-white md:w-1/2 md:bg-none md:text-inherit"
+      class="relative ml-auto flex h-svh w-full flex-col justify-end p-2 pb-[calc(0.5rem+var(--tl-safe-bottom))] text-xs text-white md:w-1/2 md:bg-none md:text-inherit"
     >
       <p
-        class="absolute right-2 top-1/2 hidden max-w-xs -translate-y-1/2 opacity-60 md:block"
+        class="absolute right-2 top-1/2 hidden max-w-xs -translate-y-1/2 opacity-60 md:[@media(min-height:36rem)]:block"
       >
         Personal thinking surface and structured public operating layer.
       </p>
@@ -57,7 +57,7 @@ import { PRIMARY_SITE_LINKS } from "../frontend/thinkinglabs-ui/lib/site-links";
           {
             PRIMARY_SITE_LINKS.map((entry) => (
               <li>
-                <a class="tl-hover-link is-soft" href={entry.href}>
+                <a class="tl-hover-link is-soft pointer-coarse:inline-block pointer-coarse:py-1" href={entry.href}>
                   {entry.label}
                 </a>
               </li>

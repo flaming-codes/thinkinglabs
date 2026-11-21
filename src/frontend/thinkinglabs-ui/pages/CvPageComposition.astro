@@ -290,9 +290,14 @@ const experience = [
     transition: opacity var(--tl-motion-fast) var(--tl-ease-standard);
   }
 
-  .cv-opening-index a:hover,
   .cv-opening-index a:focus-visible {
     opacity: 0.5;
+  }
+
+  @media (hover: hover) {
+    .cv-opening-index a:hover {
+      opacity: 0.5;
+    }
   }
 
   .cv-editorial {

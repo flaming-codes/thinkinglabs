@@ -101,8 +101,8 @@ const feeds: { url: string; description: string }[] = [
     <h2>When to use thinkinglabs</h2>
     <p>{AGENT_USE_CASES}</p>
     <p>
-      Start with <a class="tl-agents-link" href="/llms.txt">llms.txt</a> or see the
-      <a class="tl-agents-link" href="/docs/api">thinkinglabs API documentation</a> and
+      Start with <a class="tl-agents-link" href="/llms.txt">llms.txt</a> or see the{" "}
+      <a class="tl-agents-link" href="/docs/api">thinkinglabs API documentation</a> and{" "}
       <a class="tl-agents-link" href="/docs/mcp">thinkinglabs MCP server guide</a>.
     </p>
   </section>
@@ -166,10 +166,10 @@ const feeds: { url: string; description: string }[] = [
     </header>
     <div class="tl-agents-prose">
       <p>
-        Built on
-        <a class="tl-agents-link" href="https://modelcontextprotocol.io">Model Context Protocol</a>
+        Built on{" "}
+        <a class="tl-agents-link" href="https://modelcontextprotocol.io">Model Context Protocol</a>{" "}
         and <code>@modelcontextprotocol/sdk</code>. The same factory backs a stdio entrypoint
-        (<code>servers/thinkinglabs-mcp/</code>) and a standalone
+        (<code>servers/thinkinglabs-mcp/</code>) and a standalone{" "}
         <strong>Streamable HTTP</strong> entrypoint (<code>servers/thinkinglabs-mcp-http/</code>),
         so both share the same public query and resource behavior. Question submissions are available
         in local installs. Schema version <code>0.1.0</code>; public-only; auth disabled.
@@ -250,7 +250,7 @@ const feeds: { url: string; description: string }[] = [
     </header>
     <div class="tl-agents-prose">
       <p>
-        Every listed kind also has a flat JSON dump at
+        Every listed kind also has a flat JSON dump at{" "}
         <code>/api/&lt;kind&gt;.json</code>. Useful when you want the full set in one round-trip
         instead of paging an MCP view.
       </p>
@@ -299,7 +299,7 @@ const feeds: { url: string; description: string }[] = [
     </header>
     <div class="tl-agents-prose">
       <p>
-        Clone the repository and install dependencies to run either transport. See the
+        Clone the repository and install dependencies to run either transport. See the{" "}
         <a class="tl-agents-link" href="/docs/mcp">MCP server guide</a> for setup.
       </p>
     </div>
@@ -312,7 +312,7 @@ pnpm mcp:thinkinglabs -- --repo-root .`}</code></pre>
     </div>
     <div class="tl-agents-prose">
       <p class="is-muted">
-        For agents that just need a starting URL, point them at
+        For agents that just need a starting URL, point them at{" "}
         <a class="tl-agents-link" href="/llms.txt">/llms.txt</a> and let them fan out from there.
       </p>
     </div>
@@ -320,8 +320,14 @@ pnpm mcp:thinkinglabs -- --repo-root .`}</code></pre>
 </AppShell>
 
 <style>
+  /* Every block sits in the shared centred column; without this the section
+     heads, prose and code block run edge to edge on phones. */
   .tl-agents-thesis,
-  .tl-agents-list {
+  .tl-agents-list,
+  .tl-agents-prose,
+  .tl-agents-subhead,
+  .tl-agents-code-block,
+  .tl-about-section-head {
     width: var(--tl-center);
     margin-inline: auto;
   }
@@ -333,9 +339,19 @@ pnpm mcp:thinkinglabs -- --repo-root .`}</code></pre>
   }
 
   .tl-agents-prose {
+    padding-top: 24px;
     color: var(--tl-prose-ink);
     font-size: 17px;
     line-height: 1.78;
+    overflow-wrap: break-word;
+  }
+
+  .tl-agents-prose p + p {
+    margin-top: 16px;
+  }
+
+  .tl-agents-prose code {
+    overflow-wrap: anywhere;
   }
 
   .tl-about-section-head,
@@ -359,7 +375,7 @@ pnpm mcp:thinkinglabs -- --repo-root .`}</code></pre>
   .tl-agents-row {
     position: relative;
     display: grid;
-    grid-template-columns: 56px minmax(0, 1fr) auto;
+    grid-template-columns: minmax(10rem, 15rem) minmax(0, 1fr);
     gap: 22px;
     align-items: baseline;
     padding: 30px 0;
@@ -375,25 +391,42 @@ pnpm mcp:thinkinglabs -- --repo-root .`}</code></pre>
   }
 
   .tl-agents-code-block {
+    display: grid;
+    gap: 14px;
+    min-width: 0;
+    margin-block: 24px;
     background: var(--tl-panel);
     box-shadow: var(--tl-shadow);
     padding: clamp(1.1rem, 3vw, 2rem);
   }
 
+  /* Shell commands keep their line breaks; long lines scroll inside the block
+     instead of widening the page. */
+  .tl-agents-code-block pre {
+    margin: 0;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
   .tl-agents-uri {
     font-family: var(--tl-font);
     font-size: 0.88em;
+    overflow-wrap: anywhere;
   }
 
   @media (max-width: 767px) {
-    .tl-agents-thesis,
-    .tl-agents-list {
-      width: min(100% - 40px, 43.75rem);
-    }
-
     .tl-agents-row {
       grid-template-columns: 1fr;
       gap: 12px;
+    }
+
+    .tl-about-section-head {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 14px;
     }
   }
 </style>

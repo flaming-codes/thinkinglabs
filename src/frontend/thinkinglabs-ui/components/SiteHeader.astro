@@ -242,9 +242,13 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, "/");
 
     root.addEventListener(
       "focusin",
-      () => {
+      (event) => {
         clearTimers();
-        if (!isOpen()) setOpen(true);
+        // Keyboard focus only: a tap focuses the toggle in Chromium-based
+        // browsers, and opening here would let the click that follows close
+        // the panel again straight away.
+        const target = event.target as HTMLElement | null;
+        if (!isOpen() && target?.matches(":focus-visible")) setOpen(true);
       },
       { signal }
     );
@@ -439,9 +443,11 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, "/");
     }
   }
 
+  /* Sits above the nav panel (z-index 3) so the toggle stays tappable as the
+     close control once the panel covers the top of the screen on touch. */
   .tl-header-bar {
     position: relative;
-    z-index: 2;
+    z-index: 4;
     display: flex;
     align-items: flex-start;
     justify-content: center;
@@ -470,6 +476,11 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, "/");
 
   .tl-header[data-tl-nav-open="true"] .tl-brand-link :global(.tl-wordmark) {
     opacity: 0;
+  }
+
+  /* Hidden while open; let taps reach the panel's own wordmark link beneath. */
+  .tl-header[data-tl-nav-open="true"] .tl-brand-link {
+    pointer-events: none;
   }
 
   .tl-nav-toggle {
@@ -564,8 +575,30 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, "/");
       content: none;
     }
 
+    /* Open: the dot becomes a close mark so the panel has a visible way out. */
     .tl-header[data-tl-nav-open="true"] .tl-nav-toggle-icon {
-      background: currentColor;
+      width: 18px;
+      height: 1.5px;
+      margin-top: -0.75px;
+      border-radius: 0;
+      background: transparent;
+    }
+
+    .tl-header[data-tl-nav-open="true"] .tl-nav-toggle-icon::before,
+    .tl-header[data-tl-nav-open="true"] .tl-nav-toggle-icon::after {
+      top: 0;
+      width: 18px;
+      height: 1.5px;
+      border-radius: 0;
+      content: "";
+    }
+
+    .tl-header[data-tl-nav-open="true"] .tl-nav-toggle-icon::before {
+      transform: translateX(-50%) rotate(45deg);
+    }
+
+    .tl-header[data-tl-nav-open="true"] .tl-nav-toggle-icon::after {
+      transform: translateX(-50%) rotate(-45deg);
     }
   }
 

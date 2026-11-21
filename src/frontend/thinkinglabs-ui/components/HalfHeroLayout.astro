@@ -55,7 +55,7 @@ const heroImage = (heroSlug ? heroes.get(`${heroSlug}-hero`)?.image : undefined)
 <PageShell class="pb-2!">
   <SiteNav revealBadge={false} />
 
-  <div class="relative h-[55vh] w-full p-2 pointer-events-none md:fixed md:inset-0 md:h-auto md:w-auto">
+  <div class="relative h-[55vh] w-full p-2 pointer-events-none md:fixed md:inset-y-0 md:left-(--tl-safe-left) md:right-(--tl-safe-right) md:h-auto md:w-auto">
     {
       heroImage ? (
         <Image
@@ -78,8 +78,8 @@ const heroImage = (heroSlug ? heroes.get(`${heroSlug}-hero`)?.image : undefined)
     </h1>
   </div>
 
-  <div class="relative flex w-full flex-col px-2 text-xs md:ml-auto md:min-h-dvh md:w-1/2 md:items-end">
-    <div class="flex max-w-xs flex-col justify-center gap-6 py-12 md:h-dvh md:py-0">
+  <div class="relative flex w-full flex-col px-2 text-xs md:ml-auto md:min-h-svh md:w-1/2 md:items-end">
+    <div class="flex max-w-xs flex-col justify-center gap-6 py-12 md:h-svh md:py-0">
       <slot name="deck" />
     </div>
     <div class="flex w-full max-w-md flex-col gap-16 self-start pb-16">

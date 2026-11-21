@@ -7,35 +7,49 @@ interface Props {
 
 const { bins } = Astro.props;
 const resolved = bins.filter((bin) => bin.hit !== null);
-const width = 1360;
-const height = 360;
-const pad = 40;
-const innerWidth = width - pad * 2;
-const innerHeight = height - pad * 2;
 
-const x = (value: number) => pad + value * innerWidth;
-const y = (value: number) => pad + (1 - value) * innerHeight;
+// Geometry is sized for the shared ~44rem content column and scales down with
+// the viewBox on narrow screens; the paddings leave room for axis labels at the
+// larger mobile label size set below.
+const width = 640;
+const height = 420;
+const padTop = 20;
+const padRight = 30;
+const padBottom = 72;
+const padLeft = 92;
+const innerWidth = width - padLeft - padRight;
+const innerHeight = height - padTop - padBottom;
+
+const x = (value: number) => padLeft + value * innerWidth;
+const y = (value: number) => padTop + (1 - value) * innerHeight;
 const points = resolved.map((bin) => `${x(bin.stated)},${y(bin.hit ?? 0)}`).join(" ");
 const ticks = [0, 0.25, 0.5, 0.75, 1];
 ---
 
-<svg width={width} height={height} class="tl-calibration-chart" aria-label="Calibration chart">
+<svg
+  viewBox={`0 0 ${width} ${height}`}
+  width={width}
+  height={height}
+  class="tl-calibration-chart"
+  role="img"
+  aria-label="Calibration chart: stated confidence against realised accuracy"
+>
   {
     ticks.map((tick) => (
       <g>
-        <line x1={x(tick)} y1={pad} x2={x(tick)} y2={height - pad} class="tl-calibration-grid" />
-        <line x1={pad} y1={y(tick)} x2={width - pad} y2={y(tick)} class="tl-calibration-grid" />
-        <text x={x(tick)} y={height - pad + 18} class="tl-calibration-axis" text-anchor="middle">
+        <line x1={x(tick)} y1={padTop} x2={x(tick)} y2={height - padBottom} class="tl-calibration-grid" />
+        <line x1={padLeft} y1={y(tick)} x2={width - padRight} y2={y(tick)} class="tl-calibration-grid" />
+        <text x={x(tick)} y={height - padBottom + 30} class="tl-calibration-axis" text-anchor="middle">
           {tick.toFixed(2)}
         </text>
-        <text x={pad - 10} y={y(tick) + 4} class="tl-calibration-axis" text-anchor="end">
+        <text x={padLeft - 12} y={y(tick)} class="tl-calibration-axis" text-anchor="end" dominant-baseline="middle">
           {tick.toFixed(2)}
         </text>
       </g>
     ))
   }
   <line x1={x(0)} y1={y(0)} x2={x(1)} y2={y(1)} class="tl-calibration-diagonal" />
-  <polyline fill="none" class="tl-calibration-line" points={points}></polyline>
+  {resolved.length > 1 && <polyline fill="none" class="tl-calibration-line" points={points} />}
   {
     resolved.map((bin) => (
       <g>
@@ -44,10 +58,89 @@ const ticks = [0, 0.25, 0.5, 0.75, 1];
       </g>
     ))
   }
-  <text x={width / 2} y={height - 4} class="tl-calibration-axis-label" text-anchor="middle">
+  <text x={padLeft + innerWidth / 2} y={height - 10} class="tl-calibration-axis-label" text-anchor="middle">
     STATED CONFIDENCE →
   </text>
-  <text x={14} y={height / 2} class="tl-calibration-axis-label" text-anchor="middle" transform={`rotate(-90, 14, ${height / 2})`}>
+  <text
+    x={16}
+    y={padTop + innerHeight / 2}
+    class="tl-calibration-axis-label"
+    text-anchor="middle"
+    dominant-baseline="middle"
+    transform={`rotate(-90, 16, ${padTop + innerHeight / 2})`}
+  >
     ← REALISED ACCURACY
   </text>
 </svg>
+
+<style>
+  .tl-calibration-chart {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    margin-top: 20px;
+    overflow: visible;
+  }
+
+  .tl-calibration-grid,
+  .tl-calibration-diagonal,
+  .tl-calibration-line,
+  .tl-calibration-bubble {
+    vector-effect: non-scaling-stroke;
+  }
+
+  .tl-calibration-grid {
+    stroke: var(--tl-line);
+    stroke-width: 1;
+  }
+
+  .tl-calibration-axis,
+  .tl-calibration-axis-label {
+    fill: var(--tl-muted);
+    font-family: var(--tl-font);
+    font-size: 13px;
+    letter-spacing: 0.08em;
+  }
+
+  .tl-calibration-axis-label {
+    font-size: 11px;
+    font-weight: var(--tl-type-metadata-weight);
+    letter-spacing: 0.18em;
+  }
+
+  .tl-calibration-diagonal {
+    stroke: var(--tl-ink);
+    stroke-width: 1;
+    stroke-dasharray: 3 4;
+  }
+
+  .tl-calibration-line {
+    stroke: var(--tl-ink);
+    stroke-width: 1.6;
+  }
+
+  .tl-calibration-bubble {
+    fill: var(--tl-bg);
+    stroke: var(--tl-ink);
+    stroke-width: 1.4;
+  }
+
+  .tl-calibration-dot {
+    fill: var(--tl-ink);
+  }
+
+  /* On phones the chart renders at roughly half its viewBox width, so label
+     sizes (in viewBox units) are doubled to stay legible. */
+  @media (max-width: 767px) {
+    .tl-calibration-axis {
+      font-size: 24px;
+      letter-spacing: 0.02em;
+    }
+
+    .tl-calibration-axis-label {
+      font-size: 19px;
+      letter-spacing: 0.12em;
+    }
+  }
+</style>

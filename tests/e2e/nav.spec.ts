@@ -26,4 +26,19 @@ test.describe("site index navigation", () => {
       await expect(heading, `heading on ${href}`).toBeVisible();
     }
   });
+
+  test("keyboard focus into the AppShell header opens the nav panel", async ({ page }) => {
+    await page.goto("/agents");
+    const header = page.locator("[data-tl-nav]");
+    await expect(header).not.toHaveAttribute("data-tl-nav-open", "true");
+
+    // Skip link first, then the header's brand link.
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Tab");
+    await expect(page.locator(".tl-brand-link")).toBeFocused();
+    await expect(header).toHaveAttribute("data-tl-nav-open", "true");
+
+    await page.keyboard.press("Escape");
+    await expect(header).not.toHaveAttribute("data-tl-nav-open", "true");
+  });
 });

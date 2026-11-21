@@ -5,7 +5,7 @@ desc: Astro pages and machine-readable surfaces render from typed content collec
 status: active
 owner: Tom Wild
 audience: [agents, engineering]
-last_verified: 2026-11-20
+last_verified: 2026-11-21
 ttl_days: 180
 layer: content
 code_refs:
@@ -72,3 +72,6 @@ Its opening borrows the landing page's half-screen image/counter-column grammar;
 the Trajectory and Practice chapters use the About page's fixed-title and narrow
 reading-column rhythm. Each screen chapter becomes one A4 page in print, and the
 print action removes site navigation and screen controls.
+
+Phone and iOS Safari layout rules (safe areas, `svh`, touch hover, nav
+behavior) live in [[content.mobile]].
