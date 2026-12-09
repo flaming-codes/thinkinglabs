@@ -49,43 +49,43 @@
     "prepare": "vp config"
   },
   "dependencies": {
-    "@ai-sdk/openai": "^4.0.102",
-    "@fontsource/golos-text": "^5.3.0",
+    "@ai-sdk/openai": "^4.0.132",
+    "@fontsource/golos-text": "^5.3.1",
     "@modelcontextprotocol/sdk": "^1.32.2",
     "@resvg/resvg-js": "^2.6.2",
-    "ai": "^7.0.153",
-    "astro": "^7.4.2",
-    "better-sqlite3": "^13.0.3",
-    "d3-force-3d": "^3.0.6",
+    "ai": "^7.1.3",
+    "astro": "^7.4.14",
+    "better-sqlite3": "^13.2.0",
+    "d3-force-3d": "^3.0.8",
     "gray-matter": "^4.0.3",
-    "satori": "^0.63.2",
-    "sharp": "^0.35.5",
-    "three": "^0.186.1",
+    "satori": "^0.64.3",
+    "sharp": "^0.35.6",
+    "three": "^0.187.0",
     "unist-util-visit": "^5.2.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
-    "@astrojs/markdown-remark": "7.3.4",
-    "@madebywild/agent-harness-framework": "^2.1.0",
-    "@madebywild/semantic-layer": "2.1.0",
-    "@playwright/test": "^1.64.1",
-    "@tailwindcss/vite": "^4.3.3",
+    "@astrojs/markdown-remark": "7.3.10",
+    "@madebywild/agent-harness-framework": "^3.0.1",
+    "@madebywild/semantic-layer": "3.0.0",
+    "@playwright/test": "^1.65.2",
+    "@tailwindcss/vite": "^4.3.5",
     "@types/better-sqlite3": "^9.6.0",
     "@types/hast": "^3.0.5",
     "@types/mdast": "^4.0.4",
-    "@types/node": "^26.6.5",
-    "@types/three": "^0.186.0",
-    "node-gyp": "^13.1.0",
+    "@types/node": "^26.6.11",
+    "@types/three": "^0.187.0",
+    "node-gyp": "^13.2.0",
     "remark-parse": "^11.0.0",
-    "rimraf": "^6.1.3",
+    "rimraf": "^6.1.4",
     "schema-dts": "^2.1.0",
-    "tailwindcss": "^4.3.3",
+    "tailwindcss": "^4.3.5",
     "tsx": "^4.23.15",
     "typescript": "^6.0.3",
     "unified": "^11.0.5",
-    "vite-plus": "1.4.0",
-    "webmcp-types": "^0.1.10"
+    "vite-plus": "1.10.0",
+    "webmcp-types": "^0.2.1"
   },
   "engines": {
     "node": ">=22.19.0"
@@ -93,14 +93,10 @@
   "packageManager": "pnpm@10.33.2+sha512.a90faf6feeab71ad6c6e57f94e0fe1a12f5dcc22cd754db40ae9593eb6a3e0b6b12e3540218bb37ae083404b1f2ce6db2a4121e979829b4aff94b99f49da1cf8",
   "pnpm": {
     "onlyBuiltDependencies": [
-      "better-sqlite3",
       "esbuild",
       "onnxruntime-node",
       "protobufjs",
       "sharp"
-    ],
-    "patchedDependencies": {
-      "astro@7.4.2": "patches/astro@7.4.2.patch"
-    }
+    ]
   }
 }

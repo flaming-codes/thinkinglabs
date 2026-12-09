@@ -65,16 +65,48 @@
       "type": "skill"
     }
   ],
-  "generatedAt": "2026-11-20T07:24:54.193Z",
-  "manifestFingerprint": "04c014699692101e9f88d473149042f2290215d39f83006147374cb533509f26",
+  "generatedAt": "2026-12-09T15:35:16.685Z",
+  "manifestFingerprint": "4d6804ed5a3e07d3b0d6c4c3402079fd4f4c45970b48a7fd7d7977cc200bc57f",
   "outputs": [
+    {
+      "contentSha256": "6950a4460a5f58be279aed495c6e8cdf26843f2d60a593babb27fe7177721e42",
+      "ownerEntityIds": [
+        "linkedin-post"
+      ],
+      "path": ".agents/skills/linkedin-post/SKILL.md",
+      "providers": [
+        "codex"
+      ]
+    },
+    {
+      "contentSha256": "fc25fc2b549f55e99881edfa1323458630a853af8e9756868170910a151d7daf",
+      "ownerEntityIds": [
+        "thinkinglabs"
+      ],
+      "path": ".agents/skills/thinkinglabs/SKILL.md",
+      "providers": [
+        "codex"
+      ]
+    },
+    {
+      "contentSha256": "48a4669a90d59b810ba270b9102c92107f880a11280bbdbf0aa12631feebddde",
+      "ownerEntityIds": [
+        "writing-content"
+      ],
+      "path": ".agents/skills/writing-content/SKILL.md",
+      "providers": [
+        "codex"
+      ]
+    },
     {
       "contentSha256": "8681d43c99ae7c2ca0604d6ef3acf1051a579816a9fd55999505d05a575030ab",
       "ownerEntityIds": [
         "claude"
       ],
       "path": ".claude/settings.json",
-      "provider": "claude"
+      "providers": [
+        "claude"
+      ]
     },
     {
       "contentSha256": "6950a4460a5f58be279aed495c6e8cdf26843f2d60a593babb27fe7177721e42",
@@ -82,7 +114,9 @@
         "linkedin-post"
       ],
       "path": ".claude/skills/linkedin-post/SKILL.md",
-      "provider": "claude"
+      "providers": [
+        "claude"
+      ]
     },
     {
       "contentSha256": "fc25fc2b549f55e99881edfa1323458630a853af8e9756868170910a151d7daf",
@@ -90,7 +124,9 @@
         "thinkinglabs"
       ],
       "path": ".claude/skills/thinkinglabs/SKILL.md",
-      "provider": "claude"
+      "providers": [
+        "claude"
+      ]
     },
     {
       "contentSha256": "48a4669a90d59b810ba270b9102c92107f880a11280bbdbf0aa12631feebddde",
@@ -98,7 +134,9 @@
         "writing-content"
       ],
       "path": ".claude/skills/writing-content/SKILL.md",
-      "provider": "claude"
+      "providers": [
+        "claude"
+      ]
     },
     {
       "contentSha256": "7c260e94f67461c7199d385c259fad1b9165371572a06d99a12e5926f9fb1168",
@@ -106,31 +144,9 @@
         "codex"
       ],
       "path": ".codex/config.toml",
-      "provider": "codex"
-    },
-    {
-      "contentSha256": "6950a4460a5f58be279aed495c6e8cdf26843f2d60a593babb27fe7177721e42",
-      "ownerEntityIds": [
-        "linkedin-post"
-      ],
-      "path": ".codex/skills/linkedin-post/SKILL.md",
-      "provider": "codex"
-    },
-    {
-      "contentSha256": "fc25fc2b549f55e99881edfa1323458630a853af8e9756868170910a151d7daf",
-      "ownerEntityIds": [
-        "thinkinglabs"
-      ],
-      "path": ".codex/skills/thinkinglabs/SKILL.md",
-      "provider": "codex"
-    },
-    {
-      "contentSha256": "48a4669a90d59b810ba270b9102c92107f880a11280bbdbf0aa12631feebddde",
-      "ownerEntityIds": [
-        "writing-content"
-      ],
-      "path": ".codex/skills/writing-content/SKILL.md",
-      "provider": "codex"
+      "providers": [
+        "codex"
+      ]
     },
     {
       "contentSha256": "f3139c57fe020e89f255fbc147c32004ddf328cf57b46e455d1e4d1d08e66a6d",
@@ -138,7 +154,9 @@
         "system"
       ],
       "path": ".github/copilot-instructions.md",
-      "provider": "copilot"
+      "providers": [
+        "copilot"
+      ]
     },
     {
       "contentSha256": "6950a4460a5f58be279aed495c6e8cdf26843f2d60a593babb27fe7177721e42",
@@ -146,7 +164,9 @@
         "linkedin-post"
       ],
       "path": ".github/skills/linkedin-post/SKILL.md",
-      "provider": "copilot"
+      "providers": [
+        "copilot"
+      ]
     },
     {
       "contentSha256": "fc25fc2b549f55e99881edfa1323458630a853af8e9756868170910a151d7daf",
@@ -154,7 +174,9 @@
         "thinkinglabs"
       ],
       "path": ".github/skills/thinkinglabs/SKILL.md",
-      "provider": "copilot"
+      "providers": [
+        "copilot"
+      ]
     },
     {
       "contentSha256": "48a4669a90d59b810ba270b9102c92107f880a11280bbdbf0aa12631feebddde",
@@ -162,7 +184,9 @@
         "writing-content"
       ],
       "path": ".github/skills/writing-content/SKILL.md",
-      "provider": "copilot"
+      "providers": [
+        "copilot"
+      ]
     },
     {
       "contentSha256": "e45b9bda4cdf4802417fd065ac9e72e966d204fc8bf6f4b09a652984fb6b6911",
@@ -170,7 +194,9 @@
         "copilot"
       ],
       "path": ".vscode/settings.json",
-      "provider": "copilot"
+      "providers": [
+        "copilot"
+      ]
     },
     {
       "contentSha256": "f3139c57fe020e89f255fbc147c32004ddf328cf57b46e455d1e4d1d08e66a6d",
@@ -178,7 +204,9 @@
         "system"
       ],
       "path": "AGENTS.md",
-      "provider": "codex"
+      "providers": [
+        "codex"
+      ]
     },
     {
       "contentSha256": "f3139c57fe020e89f255fbc147c32004ddf328cf57b46e455d1e4d1d08e66a6d",
@@ -186,8 +214,10 @@
         "system"
       ],
       "path": "CLAUDE.md",
-      "provider": "claude"
+      "providers": [
+        "claude"
+      ]
     }
   ],
-  "version": 1
+  "version": 2
 }

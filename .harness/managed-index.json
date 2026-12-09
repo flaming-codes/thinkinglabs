@@ -1,13 +1,13 @@
 {
   "managedOutputPaths": [
+    ".agents/skills/linkedin-post/SKILL.md",
+    ".agents/skills/thinkinglabs/SKILL.md",
+    ".agents/skills/writing-content/SKILL.md",
     ".claude/settings.json",
     ".claude/skills/linkedin-post/SKILL.md",
     ".claude/skills/thinkinglabs/SKILL.md",
     ".claude/skills/writing-content/SKILL.md",
     ".codex/config.toml",
-    ".codex/skills/linkedin-post/SKILL.md",
-    ".codex/skills/thinkinglabs/SKILL.md",
-    ".codex/skills/writing-content/SKILL.md",
     ".github/copilot-instructions.md",
     ".github/skills/linkedin-post/SKILL.md",
     ".github/skills/thinkinglabs/SKILL.md",

@@ -1,11 +1,11 @@
 allowBuilds:
-  better-sqlite3: true
+  # 13.x ships prebuilt binaries; pnpm otherwise infers an unnecessary node-gyp build.
+  better-sqlite3: false
   esbuild: true
   onnxruntime-node: true
   protobufjs: true
   sharp: true
 onlyBuiltDependencies:
-  - better-sqlite3
   - esbuild
   - onnxruntime-node
   - protobufjs

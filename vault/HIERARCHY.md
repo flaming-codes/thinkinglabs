@@ -22,4 +22,4 @@ Sizes are rough token estimates (chars/4). For large notes, prefer
 - **deployment** - Deployment model. Static site deployment is separate from the optional MCP HTTP runtime. (~420 tok)
 - **meta** - Semantic layer metadata. Operating rules for maintaining the semantic-layer vault. (~197 tok)
   - **meta.agent-conventions** - Agent conventions. How agents should read and maintain the semantic layer. (~135 tok)
-- **tooling** - Tooling. Vite+, pnpm, and validation commands used in this repository. (~302 tok)
+- **tooling** - Tooling. Vite+, pnpm, and validation commands used in this repository. (~345 tok)
