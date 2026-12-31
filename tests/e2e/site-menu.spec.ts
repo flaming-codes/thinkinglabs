@@ -34,6 +34,16 @@ test.describe("site menu", () => {
     expect(background).toBe("rgb(255, 255, 255)");
   });
 
+  test("leads home", async ({ page }) => {
+    await page.goto("/thoughts");
+    await page.getByRole("button", { name: "Menu", exact: true }).click();
+    await page
+      .getByRole("dialog", { name: "Site menu" })
+      .getByRole("link", { name: "home", exact: true })
+      .click();
+    await expect(page).toHaveURL(/\/$/);
+  });
+
   test("marks the section the page belongs to", async ({ page }) => {
     await page.goto("/posts/prompting-disciplines");
     await page.getByRole("button", { name: "Menu", exact: true }).click();

@@ -30,7 +30,8 @@ Every page is paper on the left and one photo behind fluted glass on the right.
 The page heading starts on the paper and passes through the edge of the glass.
 `reeded.css` hangs all columns off three lines: page margin, `--tl-text-left`
 (titles and running text) and `--tl-pane-left` (edge of the glass). Reading text
-stays at `--tl-measure` (35rem, 17px); facts get the column left of it.
+stays at `--tl-measure` (35rem, 17px); facts get the column left of it. On the
+landing page the title and the edge both stand in the middle of the screen.
 
 ## Two versions of the glass
 

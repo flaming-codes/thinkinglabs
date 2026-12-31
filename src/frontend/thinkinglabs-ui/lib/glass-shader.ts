@@ -254,11 +254,6 @@ export function createGlassPasses(u: GlassUniforms): { behind: THREE.Mesh; finis
       const lifted = mix(color, vec3(1), lift);
       color.assign(mix(color, mix(dimmed, lifted, u.ink), halo));
       color.assign(mix(color, mix(vec3(1), vec3(0.004, 0.005, 0.007), u.ink), title));
-      /* The cut edge of the glass catches light and throws a thin line behind it. */
-      const inside = g.x.sub(u.edge);
-      const rim = vec3(0.86, 0.93, 0.95).mul(u.gain);
-      color.assign(mix(color, rim, exp(inside.div(-1.6)).mul(0.75)));
-      color.mulAssign(exp(inside.sub(5).abs().div(-2)).mul(0.25).oneMinus());
       out.assign(color);
     });
     return vec4(out, 1);

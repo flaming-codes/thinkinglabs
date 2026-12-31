@@ -1,5 +1,4 @@
 ---
-import BrandLogo from "./BrandLogo.astro";
 import { PRIMARY_SITE_LINKS, SECONDARY_SITE_LINKS } from "../lib/site-links";
 import type { SiteNavLink } from "../lib/site-links";
 
@@ -15,14 +14,11 @@ const current = (href: string) =>
 ---
 
 {/*
-  Site header: the logo leads home, the button opens the menu. The button carries its own solid
+  Site header: one button that opens the menu, whose first entry leads home. The button carries its own solid
   background so that it reads the same over any photo. The menu is a native popover, so it opens,
   closes on Escape and hands focus back without any script.
 */}
 <header class="tl-site-header">
-  <a class="tl-home-link" href="/" aria-label="thinkinglabs home">
-    <BrandLogo />
-  </a>
   <button type="button" class="tl-menu-button" popovertarget="tl-menu" data-tl-menu-button data-solid>
     Menu
   </button>
@@ -38,6 +34,9 @@ const current = (href: string) =>
     </button>
     <nav aria-label="Site navigation">
       <ul class="tl-menu-main" role="list">
+        <li>
+          <a href="/" aria-current={current("/")}>home</a>
+        </li>
         {
           links.map((link) => (
             <li>
@@ -70,7 +69,7 @@ const current = (href: string) =>
     menu.addEventListener("beforetoggle", (event) => {
       const open = (event as ToggleEvent).newState === "open";
       for (const element of document.querySelectorAll<HTMLElement>(
-        "#main-content, .tl-skip-link, .tl-home-link, [data-tl-menu-button]",
+        "#main-content, .tl-skip-link, [data-tl-menu-button]",
       )) {
         element.inert = open;
       }
@@ -79,21 +78,6 @@ const current = (href: string) =>
 </script>
 
 <style>
-  .tl-home-link {
-    position: absolute;
-    z-index: 3;
-    top: calc(var(--tl-page-top) - 4px);
-    left: calc(var(--tl-page-margin) - 6px);
-    display: grid;
-    place-items: center;
-    width: 48px;
-    height: 48px;
-  }
-
-  .tl-home-link :global(.tl-wordmark) {
-    width: 36px;
-  }
-
   .tl-menu-button {
     position: fixed;
     z-index: 4;
