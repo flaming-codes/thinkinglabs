@@ -43,7 +43,8 @@ fallback) and sets `data-glass="live"` on `<html>`. It draws only while somethin
 moves. With reduced motion there is no parallax and changes are instant.
 
 The heading is always real text. The live version clips it at the edge and
-draws the rest into the glass, so it must stay readable there: white or ink is
+draws the rest into the glass (`data-glass-title` bends with the flutes; small
+print marked `data-glass-note`, such as the landing tagline, is drawn straight), so it must stay readable there: white or ink is
 chosen per photo (`sceneIsBright`), and the photo is dimmed or lifted right
 behind the letters. The plain version uses `--tl-title-veil` for the same job.
 Keep at least 3:1 when changing either.

@@ -35,7 +35,11 @@ const follow = (rate: number, dt: number) => 1 - Math.exp(-dt * rate);
 export async function mountReededGlass(root: HTMLElement, config: GlassConfig): Promise<void> {
   const canvas = root.querySelector("canvas");
   const pane = root.querySelector<HTMLElement>("[data-glass-pane]");
-  const title = document.querySelector<HTMLElement>("[data-glass-title]");
+  /* Text that crosses the edge: the title bends with the flutes, small print stays straight to be readable. */
+  const texts = Array.from(
+    document.querySelectorAll<HTMLElement>("[data-glass-title], [data-glass-note]"),
+    (element) => ({ element, bends: element.hasAttribute("data-glass-title"), right: 0 }),
+  );
   if (!canvas || !pane) return;
 
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
@@ -62,7 +66,6 @@ export async function mountReededGlass(root: HTMLElement, config: GlassConfig): 
   let height = 0;
   let thin = 0;
   let edge = 0;
-  let titleRight = 0;
   let opens = false;
   let fixed = false;
   let scroll = 0;
@@ -81,36 +84,38 @@ export async function mountReededGlass(root: HTMLElement, config: GlassConfig): 
   const pointer = new THREE.Vector2(0.5, 0.5);
   let present = 0;
 
-  /** Copy the title into a texture, letter by letter at its measured place, for the part under the glass. */
-  const drawTitle = () => {
+  /** Copy the text into a texture, letter by letter at its measured place, for the part under the glass. */
+  const drawTexts = () => {
     const context = titleCanvas.getContext("2d");
-    if (!title || !context) return;
+    if (!texts.length || !context) return;
     const scale = Math.min(2.5, 3600 / width);
     titleCanvas.width = Math.round(width * scale);
     titleCanvas.height = Math.round(height * scale);
     context.setTransform(scale, 0, 0, scale, 0, 0);
     context.fillStyle = "black";
     context.fillRect(0, 0, width, height);
-    context.fillStyle = "white";
-    const style = getComputedStyle(title);
-    context.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
-    const ascent = context.measureText("x").fontBoundingBoxAscent;
     const top = canvas.getBoundingClientRect().top + (fixed ? -scrollY : 0);
     const range = document.createRange();
-    const walker = document.createTreeWalker(title, NodeFilter.SHOW_TEXT);
-    while (walker.nextNode()) {
-      const text = walker.currentNode;
-      const letters = text.textContent ?? "";
-      for (let i = 0; i < letters.length; i++) {
-        const letter = letters.charAt(i);
-        if (!letter.trim()) continue;
-        range.setStart(text, i);
-        range.setEnd(text, i + 1);
-        const box = range.getClientRects()[0];
-        if (box) context.fillText(letter, box.left, box.top - top + ascent);
+    for (const item of texts) {
+      const style = getComputedStyle(item.element);
+      context.fillStyle = item.bends ? "red" : "lime";
+      context.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+      const ascent = context.measureText("x").fontBoundingBoxAscent;
+      const walker = document.createTreeWalker(item.element, NodeFilter.SHOW_TEXT);
+      while (walker.nextNode()) {
+        const text = walker.currentNode;
+        const letters = text.textContent ?? "";
+        for (let i = 0; i < letters.length; i++) {
+          const letter = letters.charAt(i);
+          if (!letter.trim()) continue;
+          range.setStart(text, i);
+          range.setEnd(text, i + 1);
+          const box = range.getClientRects()[0];
+          if (box) context.fillText(letter, box.left, box.top - top + ascent);
+        }
       }
+      item.right = item.element.getBoundingClientRect().right;
     }
-    titleRight = title.getBoundingClientRect().right;
     titleTexture.dispose();
     titleTexture.needsUpdate = true;
   };
@@ -137,7 +142,7 @@ export async function mountReededGlass(root: HTMLElement, config: GlassConfig): 
     u.flute.value = phone ? 16 : 24;
     u.paper.value.setStyle(getComputedStyle(document.body).backgroundColor);
     u.gain.value = Number.parseFloat(style.getPropertyValue("--tl-glass-gain")) || 1;
-    drawTitle();
+    drawTexts();
     wake();
   };
 
@@ -183,7 +188,7 @@ export async function mountReededGlass(root: HTMLElement, config: GlassConfig): 
     failed = true;
     stop();
     root.classList.remove("is-live");
-    if (title) title.style.clipPath = "";
+    for (const { element } of texts) element.style.clipPath = "";
     document.documentElement.removeAttribute("data-glass");
     console.warn("Reeded glass is off:", error);
   };
@@ -235,8 +240,9 @@ export async function mountReededGlass(root: HTMLElement, config: GlassConfig): 
       renderer.setRenderTarget(null);
       renderer.render(finish, camera);
     }
-    if (title && live)
-      title.style.clipPath = `inset(-20% ${Math.max(-40, titleRight - edge)}px -20% -20%)`;
+    if (live)
+      for (const { element, right } of texts)
+        element.style.clipPath = `inset(-20% ${Math.max(-40, right - edge)}px -20% -20%)`;
 
     /* Pipelines may still be compiling during the first frames, so keep the plain image until then. */
     if (!live) {
@@ -269,7 +275,7 @@ export async function mountReededGlass(root: HTMLElement, config: GlassConfig): 
   measure();
 
   new ResizeObserver(measure).observe(canvas);
-  if (title) new ResizeObserver(measure).observe(title);
+  for (const { element } of texts) new ResizeObserver(measure).observe(element);
   addEventListener("scroll", wake, { passive: true });
   addEventListener("pageshow", wake);
   for (const query of [calm, dark]) query.addEventListener("change", measure);

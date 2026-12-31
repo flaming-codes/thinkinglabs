@@ -49,7 +49,7 @@ export function createGlassUniforms(scene: LoadedScene, titleTexture: THREE.Text
   const blank = new THREE.Texture();
   return {
     slot: createSlot(scene),
-    /** Title, white on black, at its place on the page. */
+    /** Text at its place on the page: the title in red, small print in green. */
     title: texture(titleTexture),
     /** Last finished frame, and the frame before the current change of scene. */
     current: texture(blank),
@@ -241,11 +241,22 @@ export function createGlassPasses(u: GlassUniforms): { behind: THREE.Mesh; finis
       const color = seen.rgb.toVar();
       const titleX = mix(g.x, g.centre, g.power).add(bend(g.t, g.power).mul(u.flute).mul(0.3));
       const titleY = p.y.sub(u.scrollY.div(u.size.y));
-      const title = u.title.sample(vec2(titleX.div(u.size.x), titleY)).r.mul(step(0, titleY));
+      const bent = u.title.sample(vec2(titleX.div(u.size.x), titleY)).r;
+      /* Light is mixed linearly here, which fattens white letters and thins dark ones. Even that out. */
+      const print = u.title.sample(vec2(p.x, titleY)).g;
+      const straight = mix(
+        print.mul(print),
+        print.oneMinus().mul(print.oneMinus()).oneMinus(),
+        u.ink,
+      );
+      const letters = max(bent, straight).mul(step(0, titleY));
       /* Where the photo is too close to the letters it steps back softly around them. */
       const place = vec2(titleX.div(u.size.x), titleY.clamp(0, 1));
-      const [near, wide, far] = HALO_LEVELS.map(
-        (level) => u.title.sample(place).level(float(level)).r,
+      const [near, wide, far] = HALO_LEVELS.map((level) =>
+        u.title
+          .sample(place)
+          .level(float(level))
+          .dot(vec4(1, 1, 0, 0)),
       );
       const halo = exp(near!.add(wide!).add(far!).mul(-12)).oneMinus();
       const light = max(seen.a, color.dot(vec3(...LUMINANCE)).mul(0.75));
@@ -253,7 +264,7 @@ export function createGlassPasses(u: GlassUniforms): { behind: THREE.Mesh; finis
       const lift = float(DARKEST_UNDER_INK).sub(light).div(light.oneMinus().max(0.001)).max(0);
       const lifted = mix(color, vec3(1), lift);
       color.assign(mix(color, mix(dimmed, lifted, u.ink), halo));
-      color.assign(mix(color, mix(vec3(1), vec3(0.004, 0.005, 0.007), u.ink), title));
+      color.assign(mix(color, mix(vec3(1), vec3(0.004, 0.005, 0.007), u.ink), letters));
       out.assign(color);
     });
     return vec4(out, 1);

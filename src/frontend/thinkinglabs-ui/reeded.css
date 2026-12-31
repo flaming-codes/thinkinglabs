@@ -861,31 +861,59 @@
   --tl-title-half: calc(var(--tl-landing-size) * 0.53);
 
   display: grid;
-  grid-template: calc(50svh - var(--tl-title-half)) calc(2 * var(--tl-title-half)) minmax(
-      calc(50svh - var(--tl-title-half)),
-      auto
-    ) / minmax(0, 1fr);
-  align-items: first baseline;
+  grid-template: calc(50svh - var(--tl-title-half)) calc(
+      2 * var(--tl-title-half)
+    ) auto 1fr / minmax(0, 1fr);
+  min-height: 100svh;
   padding-left: var(--tl-page-margin);
-}
-
-.tl-landing .tl-kicker {
-  grid-area: 2 / 1;
-  max-width: min(17rem, 50vw - var(--tl-page-margin) - 7.5rem);
 }
 
 .tl-landing .tl-title {
   --tl-title-cross: 50%;
 
-  grid-area: 2 / 1;
-  font-size: var(--tl-landing-size);
+  grid-row: 2;
+  align-self: start;
   margin-left: calc(50vw - var(--tl-page-margin));
   transform: translateX(-50%);
+  font-size: var(--tl-landing-size);
   white-space: nowrap;
 }
 
+/* Crosses the edge like the title: quiet on the paper, in the title's color over the photo. */
+.tl-tagline {
+  grid-row: 3;
+  width: max-content;
+  max-width: 17rem;
+  margin: 0.9rem 0 0 calc(50vw - var(--tl-page-margin));
+  transform: translateX(-50%);
+  background: linear-gradient(90deg, var(--tl-muted) 50%, var(--tl-title-over) 0);
+  background-clip: text;
+  color: transparent;
+  font-size: 15px;
+  line-height: 1.5;
+  text-align: center;
+  text-wrap: balance;
+}
+
+:root[data-glass="live"] .tl-tagline {
+  background: none;
+  color: var(--tl-muted);
+}
+
+@media (forced-colors: active), (prefers-contrast: more) {
+  .tl-landing .tl-title {
+    margin-top: -0.25em;
+  }
+
+  .tl-tagline {
+    padding: 0.4em 0.8em;
+    background: var(--tl-bg);
+    color: var(--tl-ink);
+  }
+}
+
 .tl-landing nav {
-  grid-area: 3 / 1;
+  grid-row: 4;
   align-self: end;
   justify-self: start;
   padding: 1.5rem 0 calc(1.75rem + var(--tl-safe-bottom));
@@ -895,18 +923,18 @@
   display: grid;
   grid-template-rows: repeat(6, auto);
   grid-auto-flow: column;
-  gap: 0 clamp(1.5rem, 3vw, 3rem);
+  gap: 0 clamp(2.5rem, 5vw, 5rem);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
+/* The rows open up with the height of the screen; no link gets lower than 24px. */
 .tl-landing nav a {
   display: inline-block;
-  padding: 4px 0;
-  font-size: 17px;
-  line-height: 1.35;
-  letter-spacing: -0.01em;
+  padding: clamp(3px, 0.85svh, 8px) 0;
+  font-size: 14px;
+  line-height: 19px;
   text-decoration: none;
 }
 
@@ -920,9 +948,14 @@
   }
 }
 
+/* On phones the links need the height below the title. Their rows share out what is there. */
 @media (max-width: 47.999rem) {
-  .tl-landing .tl-kicker {
+  .tl-tagline {
     display: none;
+  }
+
+  .tl-landing nav {
+    padding-block: 0.75rem calc(0.75rem + var(--tl-safe-bottom));
   }
 
   .tl-landing ul {
@@ -931,19 +964,7 @@
   }
 
   .tl-landing nav a {
-    padding: 2px 0;
-  }
-}
-
-/* Short phones: all links still fit under the centered title. */
-@media (max-width: 47.999rem) and (max-height: 46rem) {
-  .tl-landing nav {
-    padding-block: 0.5rem calc(0.5rem + var(--tl-safe-bottom));
-  }
-
-  .tl-landing nav a {
-    padding: 1.25px 0;
-    font-size: 16px;
+    padding-block: clamp(2.5px, (50svh - 18rem - var(--tl-safe-bottom)) / 24, 7px);
   }
 }
 
