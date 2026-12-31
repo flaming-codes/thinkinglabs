@@ -21,15 +21,15 @@ test.describe("detail pages", () => {
     ).toBeVisible();
     await expect(page.locator(".detail-prose")).not.toHaveCSS("max-width", "none");
 
-    const detailStyles = await page.locator(".tl-hero-frame").evaluate((node) => {
+    const detailStyles = await page.locator("[data-glass-pane]").evaluate((node) => {
       const hero = getComputedStyle(node);
       const article = getComputedStyle(document.querySelector(".detail-prose")!);
-      const firstParagraph = getComputedStyle(document.querySelector(".detail-prose p")!);
+      const nextParagraph = getComputedStyle(document.querySelector(".detail-prose p + p")!);
 
       return {
         heroHeight: hero.height,
         proseMaxWidth: article.maxWidth,
-        paragraphMarginTop: firstParagraph.marginTop,
+        paragraphMarginTop: nextParagraph.marginTop,
       };
     });
 

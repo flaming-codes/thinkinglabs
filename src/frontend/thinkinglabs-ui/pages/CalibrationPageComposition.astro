@@ -1,8 +1,8 @@
 ---
-import AppShell from "../components/AppShell.astro";
+import heroImage from "../../../assets/predictions-hero.webp";
 import CalibrationChart from "../components/CalibrationChart.astro";
+import DetailPage from "../components/DetailPage.astro";
 import MetricTile from "../components/MetricTile.astro";
-import StatusTag from "../components/StatusTag.astro";
 import type { CalibrationData } from "../types";
 
 interface Props {
@@ -10,100 +10,99 @@ interface Props {
 }
 
 const { calibration } = Astro.props;
+
+const outcomeLabel = (outcome: boolean | null) =>
+  outcome === null ? "Pending" : outcome ? "True" : "False";
 ---
 
-<AppShell activeNav="Calibration">
-  <section class="tl-page-head">
-    <div class="tl-eyebrow">/predictions/calibration</div>
-    <div class="tl-page-head-grid">
-      <h1>Kept score.</h1>
-      <p>
-        Stated confidence on the x-axis, realised accuracy on the y-axis. The 45° line is perfect
-        calibration. Bubble size represents bucket count.
-      </p>
+<DetailPage
+  title="Kept score."
+  deck="Stated confidence on the x-axis, realised accuracy on the y-axis. The 45° line is perfect calibration. Bubble size represents bucket count."
+  heroImage={heroImage}
+  body="wide"
+>
+  <section class="tl-row">
+    <header>
+      <h2>Stated vs realised.</h2>
+      <p>n = {calibration.resolved} resolved</p>
+    </header>
+    <div>
+      <div class="tl-metric-grid">
+        <MetricTile label="Brier" value={calibration.brier.toFixed(2)} hint="lower is better" />
+        <MetricTile label="Log loss" value={calibration.log.toFixed(2)} hint="natural log" />
+        <MetricTile label="Resolved" value={String(calibration.resolved)} hint={`of ${calibration.count} total`} />
+        <MetricTile label="Pending" value={String(calibration.pending)} hint="not yet due" />
+      </div>
+      <CalibrationChart bins={calibration.bins} />
     </div>
   </section>
 
-  <section class="tl-metric-grid">
-    <MetricTile label="Brier" value={calibration.brier.toFixed(2)} hint="lower is better" />
-    <MetricTile label="Log loss" value={calibration.log.toFixed(2)} hint="natural log" />
-    <MetricTile label="Resolved" value={String(calibration.resolved)} hint={`of ${calibration.count} total`} />
-    <MetricTile label="Pending" value={String(calibration.pending)} hint="not yet due" />
-  </section>
-
-  <section class="tl-chart-shell">
-    <header class="tl-split-header is-tight">
-      <h2>Stated vs realised.</h2>
-      <div class="tl-mono">n = {calibration.resolved} resolved</div>
-    </header>
-    <CalibrationChart bins={calibration.bins} />
-  </section>
-
-  <section class="embedded-tool" data-embedded-tool="local-prediction-calibration-logger">
-    <header class="tl-split-header is-tight">
-      <h2>Local calibration log.</h2>
-      <div class="tl-mono" data-local-summary aria-live="polite">No local entries stored.</div>
-    </header>
-    <form class="tl-embed-form" data-local-calibration-form>
-      <label>
-        Confidence
-        <input name="confidence" type="number" min="0" max="100" step="1" value="50" />
-      </label>
-      <label>
-        Resolved
-        <select name="resolved">
-          <option value="true">True</option>
-          <option value="false">False</option>
-        </select>
-      </label>
-      <button type="submit" data-record disabled>Record</button>
-    </form>
-    <table class="embedded-tool__fallback">
-      <thead>
-        <tr>
-          <th scope="col">Metric</th>
-          <th scope="col">Value</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td>Resolved predictions</td>
-          <td>{calibration.resolved}</td>
-        </tr>
-        <tr>
-          <td>Pending predictions</td>
-          <td>{calibration.pending}</td>
-        </tr>
-        <tr>
-          <td>Brier score</td>
-          <td>{calibration.brier.toFixed(2)}</td>
-        </tr>
-      </tbody>
-    </table>
-    <noscript>Local logging requires JavaScript; the static calibration table remains available.</noscript>
-  </section>
-
-  <section class="tl-calibration-recent">
-    <header class="tl-split-header is-tight">
+  <section class="tl-row">
+    <header>
       <h2>Recent predictions.</h2>
-      <div class="tl-mono">{calibration.recent.length} of {calibration.count}</div>
+      <p>{calibration.recent.length} of {calibration.count}</p>
     </header>
-
-    {calibration.recent.map((entry) => (
-      <article class="tl-calibration-row">
-        <div class="tl-claim-conf-big">{entry.stated.toFixed(2)}</div>
-        <h3>{entry.href ? <a href={entry.href}>{entry.title}</a> : entry.title}</h3>
-        <div class="tl-mono">{entry.outcome === null ? `due ${entry.due}` : `resolved ${entry.resolved}`}</div>
-        <StatusTag
-          label={
-            entry.outcome === true ? "✓ true" : entry.outcome === false ? "✗ false" : "○ pending"
-          }
-          tone={entry.outcome === true ? "positive" : entry.outcome === false ? "negative" : "default"}
-        />
-      </article>
-    ))}
+    <ul class="tl-lines" role="list">
+      {
+        calibration.recent.map((entry) => (
+          <li class="tl-calibration-row">
+            <span class="tl-calibration-stated">{entry.stated.toFixed(2)}</span>
+            <span>{entry.href ? <a href={entry.href}>{entry.title}</a> : entry.title}</span>
+            <span class="is-sub">
+              {outcomeLabel(entry.outcome)}, {entry.outcome === null ? `due ${entry.due}` : `resolved ${entry.resolved}`}
+            </span>
+          </li>
+        ))
+      }
+    </ul>
   </section>
-</AppShell>
+
+  <section class="tl-row embedded-tool" data-embedded-tool="local-prediction-calibration-logger">
+    <header>
+      <h2>Local calibration log.</h2>
+      <p data-local-summary aria-live="polite">No local entries stored.</p>
+    </header>
+    <div>
+      <form class="tl-embed-form" data-local-calibration-form>
+        <label class="tl-field">
+          Confidence in percent
+          <input name="confidence" type="number" min="0" max="100" step="1" value="50" />
+        </label>
+        <label class="tl-field">
+          Resolved
+          <select name="resolved">
+            <option value="true">True</option>
+            <option value="false">False</option>
+          </select>
+        </label>
+        <button type="submit" class="tl-button" data-record disabled>Record</button>
+      </form>
+      <table class="embedded-tool__fallback">
+        <thead>
+          <tr>
+            <th scope="col">Metric</th>
+            <th scope="col">Value</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Resolved predictions</td>
+            <td>{calibration.resolved}</td>
+          </tr>
+          <tr>
+            <td>Pending predictions</td>
+            <td>{calibration.pending}</td>
+          </tr>
+          <tr>
+            <td>Brier score</td>
+            <td>{calibration.brier.toFixed(2)}</td>
+          </tr>
+        </tbody>
+      </table>
+      <noscript>Local logging requires JavaScript; the static calibration table remains available.</noscript>
+    </div>
+  </section>
+</DetailPage>
 
 <script>
   import { onPageReady } from "../lib/page-lifecycle";
@@ -163,53 +162,30 @@ const { calibration } = Astro.props;
 </script>
 
 <style>
-  .tl-metric-grid,
-  .tl-chart-shell,
-  .embedded-tool,
-  .tl-calibration-recent {
-    width: var(--tl-center);
-    margin-inline: auto;
-  }
-
-  .tl-calibration-recent {
-    padding-bottom: 18vh;
-  }
-
-  .embedded-tool {
+  .tl-metric-grid {
     display: grid;
-    gap: 20px;
-    margin-top: 24px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 3rem;
+  }
+
+  .tl-calibration-row {
+    display: grid;
+    grid-template-columns: 3.5rem minmax(0, 1fr) 12.5rem;
+    gap: 0.25rem 1.25rem;
+  }
+
+  .tl-calibration-stated {
+    font-variant-numeric: tabular-nums;
   }
 
   .tl-embed-form {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    gap: 12px 16px;
-  }
-
-  .tl-embed-form label {
     display: grid;
-    gap: 6px;
-    color: var(--tl-muted);
-    font-size: var(--tl-type-caption);
-  }
-
-  /* 16px keeps iOS Safari from zooming the page when a field gains focus. */
-  .tl-embed-form input,
-  .tl-embed-form select,
-  .tl-embed-form button {
-    min-height: 44px;
-    padding: 0 12px;
-    border: 1px solid var(--tl-line);
-    border-radius: var(--tl-radius-sm);
-    background: var(--tl-bg);
-    color: var(--tl-ink);
-    font-size: 16px;
-  }
-
-  .tl-embed-form input {
-    width: 6.5rem;
+    grid-template-columns: repeat(2, minmax(0, 11rem)) auto;
+    align-items: end;
+    justify-content: start;
+    gap: 1rem;
+    margin-bottom: 2.5rem;
   }
 
   /* WebKit ignores height on native selects; draw a plain chevron instead. */
@@ -226,87 +202,44 @@ const { calibration } = Astro.props;
     background-size: 5px 5px;
   }
 
-  .tl-embed-form button {
-    border-color: var(--tl-ink);
-    background: var(--tl-ink);
-    color: var(--tl-bg);
-    cursor: pointer;
-  }
-
-  .tl-embed-form button:disabled {
-    opacity: 0.4;
-    cursor: default;
-  }
-
   .embedded-tool__fallback {
     width: 100%;
     border-collapse: collapse;
-    font-size: var(--tl-type-body-sm);
+    font-size: 15px;
   }
 
-  .embedded-tool__fallback th,
-  .embedded-tool__fallback td {
-    padding: 10px 0;
+  .embedded-tool__fallback :is(th, td) {
+    padding: 0.75rem 0;
     border-bottom: 1px solid var(--tl-line);
     text-align: left;
   }
 
   .embedded-tool__fallback th {
     color: var(--tl-muted);
-    font-size: var(--tl-type-metadata-size);
-    font-weight: var(--tl-type-metadata-weight);
-    letter-spacing: var(--tl-type-metadata-track-loose);
-    text-transform: uppercase;
+    font-size: 14px;
+    font-weight: 400;
   }
 
-  .embedded-tool__fallback td:last-child,
-  .embedded-tool__fallback th:last-child {
+  .embedded-tool__fallback :is(td, th):last-child {
     text-align: right;
+    font-variant-numeric: tabular-nums;
   }
 
-  .tl-metric-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 24px;
-    padding: 8vh 0;
-  }
+  @media (max-width: 47.999rem) {
+    .tl-metric-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
 
-  .tl-chart-shell,
-  .embedded-tool {
-    background: var(--tl-panel);
-    box-shadow: var(--tl-shadow);
-    padding: clamp(1.1rem, 3vw, 2rem);
-  }
-
-  .tl-chart-shell h2 {
-    font-size: clamp(25px, 3vw, 38px);
-    font-weight: 600;
-    line-height: 1.02;
-    letter-spacing: -0.03em;
-  }
-
-  .tl-calibration-row {
-    position: relative;
-    display: grid;
-    grid-template-columns: 56px minmax(0, 1fr) auto;
-    gap: 22px;
-    align-items: baseline;
-    padding: 30px 0;
-    border-bottom: 1px solid var(--tl-line);
-  }
-
-  .tl-claim-conf-big {
-    font-size: clamp(32px, 5vw, 70px);
-    font-weight: 650;
-    line-height: 0.9;
-    letter-spacing: -0.05em;
-  }
-
-  @media (max-width: 767px) {
-    .tl-metric-grid,
     .tl-calibration-row {
-      grid-template-columns: 1fr;
-      gap: 12px;
+      grid-template-columns: 3rem minmax(0, 1fr);
+    }
+
+    .tl-calibration-row .is-sub {
+      grid-column: 2;
+    }
+
+    .tl-embed-form {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 </style>

@@ -11,17 +11,17 @@ interface Props {
 const { access } = Astro.props;
 ---
 
-<dl class="tl-agent-access" data-tl-agent-access>
-  <div class="tl-agent-access-row">
-    <dt>Agent context</dt>
-    <dd>
+<dl class="tl-facts" data-tl-agent-access>
+  <div>
+    <dt>For agents</dt>
+    <dd class="tl-agent-access">
       <a href={access.markdownHref}>Markdown</a>
       <button type="button" data-copy-for-ai={access.markdownHref} aria-live="polite">
         Copy for AI
       </button>
       {
         access.tokenEstimate !== undefined && (
-          <span class="tl-agent-access-meta">~{access.tokenEstimate.toLocaleString()} tokens</span>
+          <span class="is-sub">~{access.tokenEstimate.toLocaleString()} tokens</span>
         )
       }
     </dd>
@@ -68,57 +68,29 @@ const { access } = Astro.props;
 
 <style>
   .tl-agent-access {
-    display: flex;
-    flex-direction: column;
-    gap: 0.4rem;
-    margin: 0;
-    padding-top: 0.05rem;
-    color: var(--tl-muted);
-    font-size: var(--tl-type-caption);
-    line-height: 1.35;
+    display: grid;
+    justify-items: start;
   }
 
-  .tl-agent-access-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.25rem 0.45rem;
-    align-items: baseline;
-  }
-
-  .tl-agent-access dt {
-    color: color-mix(in srgb, var(--tl-muted) 78%, transparent);
-  }
-
-  .tl-agent-access dd {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.25rem 0.45rem;
-    margin: 0;
-    color: color-mix(in srgb, var(--tl-ink) 68%, transparent);
-  }
-
-  .tl-agent-access-meta {
-    color: color-mix(in srgb, var(--tl-muted) 65%, transparent);
-  }
-
-  .tl-agent-access a,
-  .tl-agent-access button {
-    color: inherit;
-    font: inherit;
-    text-decoration: none;
-  }
-
-  .tl-agent-access button {
+  .tl-agent-access :is(a, button) {
+    display: inline-block;
+    min-height: 24px;
     padding: 0;
     border: 0;
-    background: transparent;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    text-decoration: underline;
+    text-decoration-color: var(--tl-link-underline);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
     cursor: pointer;
   }
 
   @media (hover: hover) {
-    .tl-agent-access a:hover,
-    .tl-agent-access button:hover {
-      color: color-mix(in srgb, var(--tl-ink) 90%, transparent);
+    .tl-agent-access :is(a, button):hover {
+      text-decoration-color: currentColor;
     }
   }
 </style>

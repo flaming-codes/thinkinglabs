@@ -1,6 +1,7 @@
 ---
 import type { GetStaticPaths } from "astro";
-import AppShell from "../../frontend/thinkinglabs-ui/components/AppShell.astro";
+import heroImage from "../../assets/thoughts/agent-harnesses-are-state-machines.webp";
+import DetailPage from "../../frontend/thinkinglabs-ui/components/DetailPage.astro";
 import ThinkinglabsUiPage from "../../layouts/ThinkinglabsUiPage.astro";
 import { DEVELOPER_DOCS } from "../../lib/developer-docs.ts";
 
@@ -10,25 +11,23 @@ export const getStaticPaths = (() =>
 const { doc } = Astro.props;
 ---
 
-<ThinkinglabsUiPage title={doc.title} description={doc.description}>
-  <AppShell activeNav="Agents" hideSelectedHud>
-    <header class="tl-page-head is-spacious">
-      <h1>{doc.title}</h1>
-      <p class="tl-page-sub">{doc.description}</p>
-    </header>
-    <div class="mx-auto flex w-[var(--tl-center)] flex-col gap-12 pb-16">
-      {doc.sections.map(({ heading, paragraphs, example, links }) => (
-        <section class="flex flex-col gap-4 text-base text-(--tl-prose-ink)">
-          <h2 class="text-xl font-semibold">{heading}</h2>
+<ThinkinglabsUiPage title={doc.title} description={doc.description} allowScroll>
+  <DetailPage title={doc.title} deck={doc.description} heroImage={heroImage} body="wide">
+    {doc.sections.map(({ heading, paragraphs, example, links }) => (
+      <section class="tl-row">
+        <h2>{heading}</h2>
+        <div class="detail-prose">
           {paragraphs?.map((paragraph) => <p>{paragraph}</p>)}
-          {example && <pre class="overflow-x-auto bg-(--tl-panel) p-4"><code>{example.source}</code></pre>}
-          {links && <ul class="grid gap-2">
-            {links.map(({ label, href, description }) => (
-              <li><a class="tl-token-link" href={href}>{label}</a>{description && ` · ${description}`}</li>
-            ))}
-          </ul>}
-        </section>
-      ))}
-    </div>
-  </AppShell>
+          {example && <pre tabindex="0"><code>{example.source}</code></pre>}
+          {links && (
+            <ul>
+              {links.map(({ label, href, description }) => (
+                <li><a href={href}>{label}</a>{description && ` · ${description}`}</li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </section>
+    ))}
+  </DetailPage>
 </ThinkinglabsUiPage>

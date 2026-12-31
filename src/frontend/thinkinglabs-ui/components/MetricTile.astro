@@ -16,24 +16,18 @@ const { label, value, hint } = Astro.props;
 
 <style>
   .tl-metric-tile {
-    background: var(--tl-panel);
-    box-shadow: var(--tl-shadow);
-    padding: clamp(1.1rem, 3vw, 2rem);
+    font-size: 14px;
+    line-height: 1.5;
   }
 
-  .tl-metric-label,
-  .tl-metric-hint {
-    color: inherit;
-    font-size: 11px;
-    font-weight: 650;
-    line-height: 1;
-    letter-spacing: 0.24em;
-    text-transform: uppercase;
+  .tl-metric-value {
+    font-size: 32px;
+    line-height: 1.25;
+    letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums;
   }
 
   .tl-metric-hint {
     color: var(--tl-muted);
-    font-size: 12px;
-    letter-spacing: 0.08em;
   }
 </style>

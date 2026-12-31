@@ -275,6 +275,69 @@
       ]
     },
     {
+      "note_id": "content.reeded-glass",
+      "ref": {
+        "file": "src/frontend/thinkinglabs-ui/lib/glass-shader.ts",
+        "symbol": "createGlassPasses",
+        "kind": "function",
+        "namespace": "value"
+      },
+      "kind": "function",
+      "namespaces": ["value"],
+      "line": 115,
+      "column": 17,
+      "declarations": [
+        {
+          "file": "src/frontend/thinkinglabs-ui/lib/glass-shader.ts",
+          "kind": "function",
+          "line": 115,
+          "column": 17
+        }
+      ]
+    },
+    {
+      "note_id": "content.reeded-glass",
+      "ref": {
+        "file": "src/frontend/thinkinglabs-ui/lib/reeded-glass.ts",
+        "symbol": "mountReededGlass",
+        "kind": "function",
+        "namespace": "value"
+      },
+      "kind": "function",
+      "namespaces": ["value"],
+      "line": 35,
+      "column": 23,
+      "declarations": [
+        {
+          "file": "src/frontend/thinkinglabs-ui/lib/reeded-glass.ts",
+          "kind": "function",
+          "line": 35,
+          "column": 23
+        }
+      ]
+    },
+    {
+      "note_id": "content.reeded-glass",
+      "ref": {
+        "file": "src/frontend/thinkinglabs-ui/lib/scenes.ts",
+        "symbol": "resolveScene",
+        "kind": "function",
+        "namespace": "value"
+      },
+      "kind": "function",
+      "namespaces": ["value"],
+      "line": 56,
+      "column": 23,
+      "declarations": [
+        {
+          "file": "src/frontend/thinkinglabs-ui/lib/scenes.ts",
+          "kind": "function",
+          "line": 56,
+          "column": 23
+        }
+      ]
+    },
+    {
       "note_id": "content.rendering",
       "ref": {
         "file": "src/frontend/thinkinglabs-ui/lib/page-lifecycle.ts",

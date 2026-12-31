@@ -1,0 +1,118 @@
+{
+  "about/portrait-dark": {
+    "focus": [0.6, 0.4],
+    "tone": 0.007
+  },
+  "about/portrait-light": {
+    "focus": [0.6, 0.4],
+    "tone": 0.209
+  },
+  "changed-my-mind-hero": {
+    "focus": [0.35, 0.4],
+    "tone": 0.127
+  },
+  "claims-hero": {
+    "focus": [0.55, 0.35],
+    "tone": 0.079
+  },
+  "contact-hero": {
+    "focus": [0.35, 0.5],
+    "tone": 0.019
+  },
+  "decisions-hero": {
+    "focus": [0.6, 0.5],
+    "tone": 0.061
+  },
+  "error": {
+    "focus": [0.42, 0.45],
+    "tone": 0.068
+  },
+  "hero": {
+    "focus": [0.45, 0.42],
+    "tone": 0.08
+  },
+  "index": {
+    "focus": [0.5, 0.5],
+    "tone": 0.053
+  },
+  "now-hero": {
+    "focus": [0.5, 0.3],
+    "tone": 0.05
+  },
+  "observations-hero": {
+    "focus": [0.5, 0.4],
+    "tone": 0.167
+  },
+  "posts-hero": {
+    "focus": [0.4, 0.12],
+    "tone": 0.027
+  },
+  "posts/prompting-disciplines": {
+    "focus": [0.3, 0.5],
+    "tone": 0.026
+  },
+  "predictions-hero": {
+    "focus": [0.5, 0.45],
+    "tone": 0.213
+  },
+  "privacy-hero": {
+    "focus": [0.45, 0.45],
+    "tone": 0.037
+  },
+  "projects-hero": {
+    "focus": [0.8, 0.1],
+    "tone": 0.124
+  },
+  "thoughts-hero": {
+    "focus": [0.62, 0.35],
+    "tone": 0.161
+  },
+  "thoughts/agent-harness-is-the-new-ide": {
+    "focus": [0.6, 0.4],
+    "tone": 0.038
+  },
+  "thoughts/agent-harnesses-are-state-machines": {
+    "focus": [0.6, 0.5],
+    "tone": 0.121
+  },
+  "thoughts/agent-harnesses-will-move-onto-the-shelf": {
+    "focus": [0.5, 0.5],
+    "tone": 0.369
+  },
+  "thoughts/agent-surfaces-are-feedback-loop-shaped": {
+    "focus": [0.5, 0.3],
+    "tone": 0.05
+  },
+  "thoughts/agents-enable-radical-simplicity": {
+    "focus": [0.7, 0.5],
+    "tone": 0.071
+  },
+  "thoughts/agents-make-forensic-journalism-more-ordinary": {
+    "focus": [0.35, 0.2],
+    "tone": 0.003
+  },
+  "thoughts/ai-code-output-is-not-software-progress": {
+    "focus": [0.45, 0.25],
+    "tone": 0.093
+  },
+  "thoughts/app-stores-will-evolve-into-agent-markets": {
+    "focus": [0.4, 0.5],
+    "tone": 0.053
+  },
+  "thoughts/design-will-be-seed-driven": {
+    "focus": [0.5, 0.62],
+    "tone": 0.359
+  },
+  "thoughts/expensive-ai-code-review-is-not-insane": {
+    "focus": [0.6, 0.3],
+    "tone": 0.041
+  },
+  "thoughts/openai-hybrid-human-agent-social-infrastructure": {
+    "focus": [0.6, 0.4],
+    "tone": 0.049
+  },
+  "thoughts/the-work-should-not-stop-when-i-sleep": {
+    "focus": [0.7, 0.5],
+    "tone": 0.115
+  }
+}

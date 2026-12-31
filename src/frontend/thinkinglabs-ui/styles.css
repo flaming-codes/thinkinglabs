@@ -8,35 +8,42 @@
   color-scheme: light;
   --tl-color-bg: #ffffff;
   --tl-color-ink: #07090d;
-  --tl-color-muted: rgba(7, 9, 13, 0.58);
-  --tl-color-subtle: rgba(7, 9, 13, 0.5);
-  --tl-color-faint: rgba(7, 9, 13, 0.38);
-  --tl-color-prose: rgba(7, 9, 13, 0.78);
-  --tl-color-prose-soft: rgba(7, 9, 13, 0.72);
-  --tl-color-link-underline: rgba(7, 9, 13, 0.32);
+  --tl-color-muted: rgba(7, 9, 13, 0.64);
+  --tl-color-subtle: rgba(7, 9, 13, 0.6);
+  --tl-color-faint: rgba(7, 9, 13, 0.58);
+  --tl-color-prose: rgba(7, 9, 13, 0.86);
+  --tl-color-link-underline: rgba(7, 9, 13, 0.5);
   --tl-color-code-bg: rgba(7, 9, 13, 0.035);
   --tl-color-soft: rgba(7, 9, 13, 0.08);
   --tl-color-line: rgba(7, 9, 13, 0.14);
-  --tl-color-panel: rgba(255, 255, 255, 0.96);
+  --tl-color-line-strong: rgba(7, 9, 13, 0.3);
+  --tl-color-line-field: rgba(7, 9, 13, 0.52);
   --tl-color-pane-bg: rgba(255, 255, 255, 0.22);
   --tl-color-pane-border: rgba(7, 9, 13, 0.06);
   --tl-color-inverse-bg: #07090d;
   --tl-color-inverse-ink: #ffffff;
   --tl-color-media-bg: #000000;
   --tl-color-media-ink: #ffffff;
+  --tl-color-media-ink-dark: #07090d;
+  --tl-color-scrim: rgba(7, 9, 13, 0.28);
+  --tl-glass-gain: 1;
+  /* Shading of one flute for the plain image that stands in for the live glass. */
+  --tl-glass-flutes: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.34),
+    rgba(0, 0, 0, 0.06) 20%,
+    rgba(255, 255, 255, 0.08) 38%,
+    rgba(0, 0, 0, 0.06) 75%,
+    rgba(0, 0, 0, 0.34)
+  );
   --tl-color-media-line: rgba(255, 255, 255, 0.42);
-  --tl-color-difference-ink: #ffffff;
   --tl-color-focus: #2f6bff;
   --tl-color-accent: #2f6bff;
   --tl-color-accent-ink: #ffffff;
-  --tl-color-mask-solid: #000000;
-  --tl-color-mask-strong: rgba(0, 0, 0, 0.82);
-  --tl-color-mask-soft: rgba(0, 0, 0, 0.24);
-  --tl-color-mask-clear: transparent;
   --tl-theme-color: var(--tl-color-bg);
   --tl-og-bg: var(--tl-color-bg);
   --tl-og-ink: var(--tl-color-ink);
-  --tl-og-muted: var(--tl-color-faint);
+  --tl-og-muted: rgba(7, 9, 13, 0.38);
   --tl-og-ink-soft: rgba(7, 9, 13, 0.7);
   --tl-og-ink-eyebrow: rgba(7, 9, 13, 0.6);
   --tl-og-dark-bg: #07090d;
@@ -60,46 +67,32 @@
   --tl-graph-line-opacity: 0.18;
   --tl-graph-node-fallback: #bbbbbb;
   --tl-graph-ambient: #ffffff;
-  --tl-shadow-soft: 0 0 70px rgba(10, 18, 33, 0.1);
   --tl-shadow-pane: 0 22px 48px -36px rgba(7, 9, 13, 0.28);
-  --tl-shadow-gallery-hover:
-    0 2px 3px rgba(7, 9, 13, 0.03), 0 16px 34px -18px rgba(7, 9, 13, 0.22),
-    0 40px 82px -42px rgba(7, 9, 13, 0.22), 0 96px 154px -82px rgba(7, 9, 13, 0.18);
   --tl-shadow-gallery:
     0 1px 1px rgba(7, 9, 13, 0.025), 0 10px 22px -16px rgba(7, 9, 13, 0.2),
     0 26px 54px -32px rgba(7, 9, 13, 0.18), 0 64px 112px -68px rgba(7, 9, 13, 0.16);
   --tl-pane-shadow: var(--tl-shadow-pane);
-  --tl-header-wash:
-    linear-gradient(
-      180deg,
-      rgba(255, 255, 255, 0.14),
-      rgba(255, 255, 255, 0.06) 58%,
-      rgba(255, 255, 255, 0)
-    ),
-    radial-gradient(120% 105% at 50% -8%, rgba(247, 251, 255, 0.16), rgba(255, 255, 255, 0) 74%);
-  --tl-header-fallback: rgba(255, 255, 255, 0.18);
   --tl-bg: var(--tl-color-bg);
   --tl-ink: var(--tl-color-ink);
   --tl-muted: var(--tl-color-muted);
   --tl-subtle: var(--tl-color-subtle);
   --tl-faint: var(--tl-color-faint);
   --tl-prose-ink: var(--tl-color-prose);
-  --tl-prose-soft: var(--tl-color-prose-soft);
   --tl-link-underline: var(--tl-color-link-underline);
   --tl-code-bg: var(--tl-color-code-bg);
-  --tl-detail-body-ink: var(--tl-color-prose);
-  --tl-detail-body-weight: var(--tl-type-detail-body-weight);
   --tl-soft: var(--tl-color-soft);
   --tl-line: var(--tl-color-line);
-  --tl-panel: var(--tl-color-panel);
+  --tl-line-strong: var(--tl-color-line-strong);
+  --tl-line-field: var(--tl-color-line-field);
+  --tl-scrim: var(--tl-color-scrim);
   --tl-pane-bg: var(--tl-color-pane-bg);
   --tl-pane-border: var(--tl-color-pane-border);
   --tl-inverse-bg: var(--tl-color-inverse-bg);
   --tl-inverse-ink: var(--tl-color-inverse-ink);
   --tl-media-bg: var(--tl-color-media-bg);
   --tl-media-ink: var(--tl-color-media-ink);
+  --tl-media-ink-dark: var(--tl-color-media-ink-dark);
   --tl-media-line: var(--tl-color-media-line);
-  --tl-difference-ink: var(--tl-color-difference-ink);
   --tl-focus: var(--tl-color-focus);
   --tl-accent: var(--tl-color-accent);
   --tl-accent-ink: var(--tl-color-accent-ink);
@@ -114,34 +107,29 @@
   --tl-kind-color-inputs: #6dd8ff;
   --tl-kind-color-observations: #9fe6b8;
   --tl-kind-color-provenance: #c7c7c7;
-  --tl-site-gradient-about: #f3f5f7;
-  --tl-site-gradient-privacy: #d8dce1;
   --tl-cv-paper: #ffffff;
   --tl-cv-ink: #07090d;
-  --tl-cv-ink-70: rgba(7, 9, 13, 0.7);
-  --tl-cv-ink-68: rgba(7, 9, 13, 0.68);
-  --tl-cv-ink-58: rgba(7, 9, 13, 0.58);
-  --tl-cv-ink-48: rgba(7, 9, 13, 0.48);
+  --tl-cv-ink-70: rgba(7, 9, 13, 0.8);
+  --tl-cv-ink-68: rgba(7, 9, 13, 0.8);
+  --tl-cv-ink-58: rgba(7, 9, 13, 0.64);
+  --tl-cv-ink-48: rgba(7, 9, 13, 0.6);
   --tl-cv-ink-24: rgba(7, 9, 13, 0.24);
-  --tl-shadow: var(--tl-shadow-soft);
-  --tl-gallery-hover-shadow: var(--tl-shadow-gallery-hover);
   --tl-gallery-shadow: var(--tl-shadow-gallery);
   --tl-font: var(--font-golos-text, "Golos Text", system-ui, sans-serif);
   --tl-type-body-weight: 400;
-  --tl-type-detail-body-weight: 400;
   --tl-type-strong-weight: 650;
   --tl-type-heading-weight: 620;
   --tl-type-heading-weight-strong: 650;
-  --tl-type-metadata-size: 11px;
-  --tl-type-metadata-size-sm: 9px;
-  --tl-type-metadata-size-lg: 12px;
-  --tl-type-metadata-weight: 650;
-  --tl-type-metadata-line: 1;
-  --tl-type-metadata-track: 0.24em;
-  --tl-type-metadata-track-loose: 0.14em;
-  --tl-type-mono-xs: 12px;
-  --tl-type-caption: 13px;
-  --tl-type-body-xs: 12px;
+  --tl-type-metadata-size: 14px;
+  --tl-type-metadata-size-sm: 13px;
+  --tl-type-metadata-size-lg: 15px;
+  --tl-type-metadata-weight: 400;
+  --tl-type-metadata-line: 1.5;
+  --tl-type-metadata-track: 0;
+  --tl-type-metadata-track-loose: 0;
+  --tl-type-mono-xs: 13px;
+  --tl-type-caption: 14px;
+  --tl-type-body-xs: 13px;
   --tl-type-body-sm: 14px;
   --tl-type-body-md: 16px;
   --tl-type-body-lg: 19px;
@@ -151,7 +139,6 @@
   --tl-type-display-sm: clamp(25px, 3vw, 38px);
   --tl-type-title-lg: clamp(21px, 2.2vw, 31px);
   --tl-type-line-tight: 1;
-  --tl-type-line-display: 0.9;
   --tl-type-line-heading: 1.08;
   --tl-type-line-body: 1.65;
   --tl-type-line-prose: 1.72;
@@ -162,18 +149,14 @@
   --tl-space-2: 6px;
   --tl-space-3: 8px;
   --tl-space-4: 10px;
-  --tl-space-5: 12px;
   --tl-space-6: 14px;
   --tl-space-7: 16px;
   --tl-space-8: 18px;
   --tl-space-9: 20px;
   --tl-space-10: 22px;
-  --tl-space-11: 24px;
   --tl-space-12: 28px;
-  --tl-space-13: 30px;
   --tl-space-14: 32px;
   --tl-space-15: 40px;
-  --tl-space-16: 56px;
   --tl-space-page-top: clamp(7rem, 14vh, 10.5rem);
   --tl-space-page-bottom: clamp(8rem, 18vh, 14rem);
   --tl-space-section: clamp(4rem, 11vh, 7.5rem);
@@ -197,54 +180,21 @@
   --tl-ease-standard: ease;
   --tl-ease-emphasized: cubic-bezier(0.32, 0.72, 0, 1);
   --tl-ease-view: cubic-bezier(0.2, 0, 0.2, 1);
-  --tl-layer-hud: 40;
   --tl-layer-header: 60;
   --tl-artifact-max-width: var(--tl-layout-detail);
   --tl-artifact-min-height: clamp(19rem, 45vh, 34rem);
   --tl-artifact-card-shadow: var(--tl-gallery-shadow);
-  --tl-artifact-card-hover-shadow: var(--tl-gallery-hover-shadow);
-  --tl-entity-gradient-luster:
-    radial-gradient(circle at 30% 18%, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0) 36%),
-    radial-gradient(circle at 76% 78%, rgba(7, 9, 13, 0.12), rgba(7, 9, 13, 0) 44%);
-  --tl-entity-gradient-blend: soft-light, multiply, normal;
-  --tl-entity-gradient-thoughts: conic-gradient(
-    from 34deg at 42% 55%,
-    #f7fbff 0deg,
-    #dceef7 68deg,
-    #7fb1c8 148deg,
-    #21394b 236deg,
-    #cddce6 306deg,
-    #f7fbff 360deg
-  );
   --tl-entity-detail-gradient-thoughts: linear-gradient(
     135deg,
     #f8fcff 0%,
     #8dbbd0 48%,
     #2b4558 100%
   );
-  --tl-entity-gradient-claims: conic-gradient(
-    from 216deg at 45% 48%,
-    #c9ddff 0deg,
-    #eef2ff 126deg,
-    #ffd9ed 238deg,
-    #a9c4ff 312deg,
-    #c9ddff 360deg
-  );
   --tl-entity-detail-gradient-claims: linear-gradient(
     128deg,
     #f7f9ff 0%,
     #d9e4ff 42%,
     #ffd9ed 100%
-  );
-  --tl-entity-gradient-projects: conic-gradient(
-    from 204deg at 48% 52%,
-    #042f3f 0deg,
-    #07566a 74deg,
-    #5ea6d9 142deg,
-    #0d8ba0 206deg,
-    #b9d7c2 268deg,
-    #4f8f82 304deg,
-    #042f3f 360deg
   );
   --tl-entity-detail-gradient-projects: linear-gradient(
     140deg,
@@ -253,27 +203,11 @@
     #5ea6d9 72%,
     #b9d7c2 100%
   );
-  --tl-entity-gradient-predictions: conic-gradient(
-    from 210deg at 50% 50%,
-    #080d16,
-    #fff,
-    #b7cff7,
-    #080d16
-  );
   --tl-entity-detail-gradient-predictions: linear-gradient(
     132deg,
     #080d16 0%,
     #b7cff7 58%,
     #f7fbff 100%
-  );
-  --tl-entity-gradient-changed-my-mind: conic-gradient(
-    from 228deg at 48% 50%,
-    #151923 0deg,
-    #59616f 74deg,
-    #f3efe3 154deg,
-    #ffba3d 232deg,
-    #d94a45 304deg,
-    #151923 360deg
   );
   --tl-entity-detail-gradient-changed-my-mind: linear-gradient(
     135deg,
@@ -282,15 +216,6 @@
     #ffba3d 72%,
     #d94a45 100%
   );
-  --tl-entity-gradient-decisions: conic-gradient(
-    from 218deg at 44% 54%,
-    #fbf7e9 0deg,
-    #b8c8aa 72deg,
-    #3e6b59 156deg,
-    #14281f 236deg,
-    #e4d7b7 312deg,
-    #fbf7e9 360deg
-  );
   --tl-entity-detail-gradient-decisions: linear-gradient(
     136deg,
     #fbf7e9 0%,
@@ -298,30 +223,12 @@
     #3e6b59 72%,
     #14281f 100%
   );
-  --tl-entity-gradient-questions: conic-gradient(
-    from 214deg at 46% 50%,
-    #fff4b8 0deg,
-    #ffcf4a 62deg,
-    #ff6b50 140deg,
-    #7137a8 226deg,
-    #26164f 304deg,
-    #fff4b8 360deg
-  );
   --tl-entity-detail-gradient-questions: linear-gradient(
     132deg,
     #fff4b8 0%,
     #ffcf4a 32%,
     #7137a8 72%,
     #26164f 100%
-  );
-  --tl-entity-gradient-posts: conic-gradient(
-    from 32deg at 44% 52%,
-    #fff7ed 0deg,
-    #f2b880 76deg,
-    #b96d42 152deg,
-    #4b2e2a 240deg,
-    #d8dfe6 314deg,
-    #fff7ed 360deg
   );
   --tl-entity-detail-gradient-posts: linear-gradient(
     132deg,
@@ -337,31 +244,12 @@
     #a4b6c9 72%,
     #5d6e83 100%
   );
-  --tl-entity-gradient-inputs: conic-gradient(
-    from 226deg at 46% 50%,
-    #0e1f4f 0deg,
-    #3157d5 70deg,
-    #6dd8ff 146deg,
-    #f4fbff 224deg,
-    #70dfb2 302deg,
-    #0e1f4f 360deg
-  );
   --tl-entity-detail-gradient-inputs: linear-gradient(
     135deg,
     #0e1f4f 0%,
     #3157d5 34%,
     #6dd8ff 68%,
     #70dfb2 100%
-  );
-  --tl-entity-gradient-observations: conic-gradient(
-    from 32deg at 40% 56%,
-    #160c1f 0deg,
-    #b92f6e 52deg,
-    #f26d5b 108deg,
-    #f4c95d 166deg,
-    #2bb4a7 232deg,
-    #4f5ec4 306deg,
-    #160c1f 360deg
   );
   --tl-entity-detail-gradient-observations: linear-gradient(
     135deg,
@@ -371,19 +259,6 @@
     #f4c95d 66%,
     #2bb4a7 84%,
     #4f5ec4 100%
-  );
-  --tl-entity-gradient-graph: conic-gradient(
-    from 90deg at 50% 50%,
-    #c9ddff 0deg,
-    #b7cff7 40deg,
-    #8dbbd0 80deg,
-    #6dd8ff 120deg,
-    #b8c8aa 160deg,
-    #ffcf4a 200deg,
-    #ffba3d 240deg,
-    #d9c8c6 280deg,
-    #0d8ba0 320deg,
-    #c9ddff 360deg
   );
   --tl-entity-detail-gradient-graph: linear-gradient(
     135deg,
@@ -396,16 +271,12 @@
   --tl-safe-right: env(safe-area-inset-right, 0px);
   --tl-safe-bottom: env(safe-area-inset-bottom, 0px);
   --tl-safe-left: env(safe-area-inset-left, 0px);
-  --tl-viewport-height: 100vh;
   --tl-ui-x-base: clamp(18px, 3vw, 44px);
   --tl-ui-y-base: clamp(14px, 2vw, 28px);
   --tl-ui-x: var(--tl-ui-x-base);
   --tl-ui-y: var(--tl-ui-y-base);
-  --tl-ui-left: max(var(--tl-ui-x), var(--tl-safe-left));
-  --tl-ui-right: max(var(--tl-ui-x), var(--tl-safe-right));
   --tl-ui-top: max(var(--tl-ui-y), var(--tl-safe-top));
   --tl-ui-bottom: max(var(--tl-ui-y), var(--tl-safe-bottom));
-  --tl-center: min(var(--tl-layout-center), calc(100vw - var(--tl-ui-left) - var(--tl-ui-right)));
 }
 
 @media (prefers-color-scheme: dark) {
@@ -413,24 +284,21 @@
     color-scheme: dark;
     --tl-color-bg: #000000;
     --tl-color-ink: #f3f5f7;
-    --tl-color-muted: rgba(243, 245, 247, 0.62);
-    --tl-color-subtle: rgba(243, 245, 247, 0.5);
-    --tl-color-faint: rgba(243, 245, 247, 0.38);
-    --tl-color-prose: rgba(243, 245, 247, 0.78);
-    --tl-color-prose-soft: rgba(243, 245, 247, 0.7);
-    --tl-color-link-underline: rgba(243, 245, 247, 0.32);
+    --tl-color-muted: rgba(243, 245, 247, 0.66);
+    --tl-color-subtle: rgba(243, 245, 247, 0.6);
+    --tl-color-faint: rgba(243, 245, 247, 0.55);
+    --tl-color-prose: rgba(243, 245, 247, 0.84);
+    --tl-color-link-underline: rgba(243, 245, 247, 0.5);
     --tl-color-code-bg: rgba(243, 245, 247, 0.075);
-    --tl-type-detail-body-weight: 390;
     --tl-color-soft: rgba(243, 245, 247, 0.1);
     --tl-color-line: rgba(243, 245, 247, 0.16);
-    --tl-color-panel: rgba(16, 20, 28, 0.9);
+    --tl-color-line-strong: rgba(243, 245, 247, 0.34);
+    --tl-color-line-field: rgba(243, 245, 247, 0.46);
+    --tl-color-scrim: rgba(0, 0, 0, 0.6);
+    --tl-glass-gain: 0.84;
     --tl-color-pane-bg: rgba(12, 16, 22, 0.54);
     --tl-color-pane-border: rgba(243, 245, 247, 0.1);
     --tl-shadow-pane: 0 24px 56px -32px rgba(0, 0, 0, 0.74);
-    --tl-header-wash:
-      linear-gradient(180deg, rgba(7, 9, 13, 0.62), rgba(7, 9, 13, 0.3) 58%, rgba(7, 9, 13, 0)),
-      radial-gradient(120% 105% at 50% -8%, rgba(80, 94, 118, 0.2), rgba(7, 9, 13, 0) 74%);
-    --tl-header-fallback: rgba(7, 9, 13, 0.5);
     --tl-graph-bg: var(--tl-color-bg);
     --tl-graph-line: var(--tl-color-ink);
     --tl-graph-line-opacity: 0.16;
@@ -439,61 +307,23 @@
     --tl-color-media-bg: #000000;
     --tl-color-media-ink: #ffffff;
     --tl-color-media-line: rgba(255, 255, 255, 0.42);
-    --tl-color-difference-ink: #ffffff;
     --tl-color-focus: #8db7ff;
     --tl-color-accent: #8db7ff;
     --tl-color-accent-ink: #07090d;
-    --tl-site-gradient-about: #111317;
-    --tl-site-gradient-privacy: #111317;
-    --tl-shadow-soft: 0 0 72px rgba(0, 0, 0, 0.38);
-    --tl-shadow-gallery-hover:
-      0 1px 1px rgba(0, 0, 0, 0.28), 0 18px 42px -22px rgba(0, 0, 0, 0.72),
-      0 48px 92px -46px rgba(0, 0, 0, 0.62), 0 116px 168px -92px rgba(0, 0, 0, 0.54);
     --tl-shadow-gallery:
       0 1px 1px rgba(0, 0, 0, 0.28), 0 12px 26px -18px rgba(0, 0, 0, 0.7),
       0 30px 64px -36px rgba(0, 0, 0, 0.58), 0 74px 122px -70px rgba(0, 0, 0, 0.48);
-    --tl-entity-gradient-luster:
-      radial-gradient(circle at 30% 18%, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0) 36%),
-      radial-gradient(circle at 76% 78%, rgba(0, 0, 0, 0.36), rgba(0, 0, 0, 0) 44%);
-    --tl-entity-gradient-blend: screen, multiply, normal;
-    --tl-entity-gradient-thoughts: conic-gradient(
-      from 34deg at 42% 55%,
-      #0b1723 0deg,
-      #143349 68deg,
-      #5f9cb8 148deg,
-      #d7eaf2 236deg,
-      #31546b 306deg,
-      #0b1723 360deg
-    );
     --tl-entity-detail-gradient-thoughts: linear-gradient(
       135deg,
       #09131e 0%,
       #31546b 48%,
       #9dc5d6 100%
     );
-    --tl-entity-gradient-claims: conic-gradient(
-      from 216deg at 45% 48%,
-      #1a2948 0deg,
-      #6e89c6 126deg,
-      #c984a8 238deg,
-      #31466f 312deg,
-      #1a2948 360deg
-    );
     --tl-entity-detail-gradient-claims: linear-gradient(
       128deg,
       #111a2c 0%,
       #526da7 42%,
       #c984a8 100%
-    );
-    --tl-entity-gradient-projects: conic-gradient(
-      from 204deg at 48% 52%,
-      #021923 0deg,
-      #06495c 74deg,
-      #55a4d5 142deg,
-      #0a7888 206deg,
-      #81ad92 268deg,
-      #2f6c62 304deg,
-      #021923 360deg
     );
     --tl-entity-detail-gradient-projects: linear-gradient(
       140deg,
@@ -502,27 +332,11 @@
       #55a4d5 72%,
       #81ad92 100%
     );
-    --tl-entity-gradient-predictions: conic-gradient(
-      from 210deg at 50% 50%,
-      #05070c 0deg,
-      #dce8fb 118deg,
-      #6e91cf 240deg,
-      #05070c 360deg
-    );
     --tl-entity-detail-gradient-predictions: linear-gradient(
       132deg,
       #05070c 0%,
       #6e91cf 58%,
       #dce8fb 100%
-    );
-    --tl-entity-gradient-changed-my-mind: conic-gradient(
-      from 228deg at 48% 50%,
-      #080a0f 0deg,
-      #444b58 74deg,
-      #d8c99b 154deg,
-      #ef9c24 232deg,
-      #b73738 304deg,
-      #080a0f 360deg
     );
     --tl-entity-detail-gradient-changed-my-mind: linear-gradient(
       135deg,
@@ -531,15 +345,6 @@
       #ef9c24 72%,
       #b73738 100%
     );
-    --tl-entity-gradient-decisions: conic-gradient(
-      from 218deg at 44% 54%,
-      #121a16 0deg,
-      #5d7550 72deg,
-      #8fac81 156deg,
-      #e0d2a8 236deg,
-      #384d3b 312deg,
-      #121a16 360deg
-    );
     --tl-entity-detail-gradient-decisions: linear-gradient(
       136deg,
       #121a16 0%,
@@ -547,30 +352,12 @@
       #8fac81 72%,
       #e0d2a8 100%
     );
-    --tl-entity-gradient-questions: conic-gradient(
-      from 214deg at 46% 50%,
-      #2a1647 0deg,
-      #7040a9 62deg,
-      #e25749 140deg,
-      #f0bb37 226deg,
-      #fff0a3 304deg,
-      #2a1647 360deg
-    );
     --tl-entity-detail-gradient-questions: linear-gradient(
       132deg,
       #2a1647 0%,
       #7040a9 32%,
       #e25749 72%,
       #f0bb37 100%
-    );
-    --tl-entity-gradient-posts: conic-gradient(
-      from 32deg at 44% 52%,
-      #1a1210 0deg,
-      #9b603f 76deg,
-      #d7b39a 152deg,
-      #65798f 240deg,
-      #2f3844 314deg,
-      #1a1210 360deg
     );
     --tl-entity-detail-gradient-posts: linear-gradient(
       132deg,
@@ -580,34 +367,12 @@
       #b7c3cd 100%
     );
     --tl-post-detail-gradient: var(--tl-entity-detail-gradient-posts);
-    --tl-entity-gradient-inputs: conic-gradient(
-      from 226deg at 46% 50%,
-      #07112c 0deg,
-      #2648b0 70deg,
-      #57c9e8 146deg,
-      #dff7ff 224deg,
-      #4ecb9a 302deg,
-      #07112c 360deg
-    );
     --tl-entity-detail-gradient-inputs: linear-gradient(
       135deg,
       #07112c 0%,
       #2648b0 34%,
       #57c9e8 68%,
       #4ecb9a 100%
-    );
-    --tl-entity-gradient-graph: conic-gradient(
-      from 90deg at 50% 50%,
-      #1a2948 0deg,
-      #6e91cf 40deg,
-      #5f9cb8 80deg,
-      #57c9e8 120deg,
-      #8fac81 160deg,
-      #f0bb37 200deg,
-      #ef9c24 240deg,
-      #7d5a52 280deg,
-      #0a7888 320deg,
-      #1a2948 360deg
     );
     --tl-entity-detail-gradient-graph: linear-gradient(
       135deg,
@@ -620,112 +385,6 @@
 }
 
 @supports (background: conic-gradient(in oklab, red, blue)) {
-  @media (prefers-color-scheme: light) {
-    :root {
-      --tl-entity-gradient-thoughts: conic-gradient(
-        in oklab from 34deg at 42% 55%,
-        #f7fbff 0deg,
-        #eaf5fb 34deg,
-        #dceef7 68deg,
-        #7fb1c8 148deg,
-        #21394b 236deg,
-        #8aa2b3 278deg,
-        #cddce6 306deg,
-        #f7fbff 360deg
-      );
-      --tl-entity-gradient-claims: conic-gradient(
-        in oklab from 216deg at 45% 48%,
-        #c9ddff 0deg,
-        #eef2ff 126deg,
-        #ffd9ed 238deg,
-        #d8e3ff 276deg,
-        #a9c4ff 312deg,
-        #c9ddff 360deg
-      );
-      --tl-entity-gradient-projects: conic-gradient(
-        in oklab from 204deg at 48% 52%,
-        #042f3f 0deg,
-        #07566a 74deg,
-        #5ea6d9 142deg,
-        #0d8ba0 206deg,
-        #b9d7c2 268deg,
-        #4f8f82 304deg,
-        #042f3f 360deg
-      );
-      --tl-entity-gradient-predictions: conic-gradient(
-        in oklab from 210deg at 50% 50%,
-        #080d16 0deg,
-        #fff 118deg,
-        #dce8fb 184deg,
-        #b7cff7 240deg,
-        #080d16 360deg
-      );
-      --tl-entity-gradient-changed-my-mind: conic-gradient(
-        in oklab from 228deg at 48% 50%,
-        #151923 0deg,
-        #59616f 74deg,
-        #f3efe3 154deg,
-        #ffba3d 232deg,
-        #d94a45 304deg,
-        #151923 360deg
-      );
-      --tl-entity-gradient-decisions: conic-gradient(
-        in oklab from 218deg at 44% 54%,
-        #fbf7e9 0deg,
-        #b8c8aa 72deg,
-        #3e6b59 156deg,
-        #14281f 236deg,
-        #e4d7b7 312deg,
-        #fbf7e9 360deg
-      );
-      --tl-entity-gradient-questions: conic-gradient(
-        in oklab from 214deg at 46% 50%,
-        #fff4b8 0deg,
-        #ffcf4a 62deg,
-        #ff6b50 140deg,
-        #7137a8 226deg,
-        #26164f 304deg,
-        #fff4b8 360deg
-      );
-      --tl-entity-gradient-posts: conic-gradient(
-        in oklab from 32deg at 44% 52%,
-        #fff7ed 0deg,
-        #f2b880 76deg,
-        #b96d42 152deg,
-        #4b2e2a 240deg,
-        #d8dfe6 314deg,
-        #fff7ed 360deg
-      );
-      --tl-entity-gradient-inputs: conic-gradient(
-        in oklab from 226deg at 46% 50%,
-        #0e1f4f 0deg,
-        #3157d5 70deg,
-        #6dd8ff 146deg,
-        #f4fbff 224deg,
-        #70dfb2 302deg,
-        #0e1f4f 360deg
-      );
-      --tl-entity-gradient-graph: conic-gradient(
-        in oklab from 90deg at 50% 50%,
-        #c9ddff 0deg,
-        #b7cff7 40deg,
-        #8dbbd0 80deg,
-        #6dd8ff 120deg,
-        #b8c8aa 160deg,
-        #ffcf4a 200deg,
-        #ffba3d 240deg,
-        #d9c8c6 280deg,
-        #0d8ba0 320deg,
-        #c9ddff 360deg
-      );
-    }
-  }
-}
-
-@supports (height: 100dvh) {
-  :root {
-    --tl-viewport-height: 100dvh;
-  }
 }
 
 * {
@@ -771,291 +430,58 @@ a {
   text-decoration: none;
 }
 
-.tl-token-meta,
-.tl-token-eyebrow {
-  color: var(--tl-muted);
-  font-size: var(--tl-type-metadata-size);
-  font-weight: var(--tl-type-metadata-weight);
-  line-height: var(--tl-type-metadata-line);
-  letter-spacing: var(--tl-type-metadata-track);
-  text-transform: uppercase;
-}
-
-.tl-token-meta.is-compact {
-  font-size: var(--tl-type-metadata-size-sm);
-  letter-spacing: var(--tl-type-metadata-track-loose);
-}
-
-.tl-token-prose {
-  color: var(--tl-prose-ink);
-  font-size: var(--tl-type-body-md);
-  font-weight: var(--tl-detail-body-weight);
-  line-height: var(--tl-type-line-prose);
-}
-
-.tl-token-prose a,
-.tl-token-link {
-  color: inherit;
-  text-decoration: underline;
-  text-decoration-color: var(--tl-link-underline);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 3px;
-}
-
 /* Hover effects are limited to hover-capable pointers: iOS Safari keeps :hover
    applied to whatever was last tapped, leaving links dimmed after navigation. */
-@media (hover: hover) {
-  .tl-token-prose a:hover,
-  .tl-token-link:hover {
-    text-decoration-color: var(--tl-ink);
-  }
-
-  .tl-hover-link:hover {
-    opacity: var(--tl-hover-link-opacity, 0.7);
-  }
-}
-
-.tl-hover-link {
-  transition: opacity 160ms ease;
-}
-
-.tl-hover-link:focus-visible {
-  opacity: var(--tl-hover-link-opacity, 0.7);
-}
-
-.tl-hover-link.is-soft {
-  --tl-hover-link-opacity: 0.55;
-}
-
-.tl-hover-link.is-bright {
-  --tl-hover-link-opacity: 1;
-}
-
-.tl-detail-meta {
-  color: var(--tl-muted);
-  font-size: var(--tl-type-caption);
-  line-height: 1.35;
-}
-
-.tl-detail-meta dl {
-  margin: 0;
-}
-
-.tl-detail-meta dt {
-  color: color-mix(in srgb, var(--tl-muted) 78%, transparent);
-}
-
-.tl-detail-meta dd {
-  margin: 0;
-  color: color-mix(in srgb, var(--tl-ink) 68%, transparent);
-}
-
-.tl-detail-meta a,
-.tl-detail-meta button {
-  color: inherit;
-  font: inherit;
-  text-decoration: none;
-}
-
-.tl-token-code,
-.tl-token-prose code {
-  padding: 0.08em 0.35em;
-  border: 1px solid var(--tl-line);
-  border-radius: var(--tl-radius-xs);
-  background: var(--tl-code-bg);
-  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  font-size: 0.86em;
-}
-
-.tl-token-panel {
-  border: 1px solid var(--tl-line);
-  border-radius: var(--tl-radius-md);
-  background: var(--tl-panel);
-  color: var(--tl-ink);
-}
-
-.tl-token-artifact {
-  position: relative;
-  overflow: hidden;
-  background: var(--tl-entity-gradient-luster), var(--tl-entity-gradient, var(--tl-soft));
-  background-blend-mode: var(--tl-entity-gradient-blend);
-  box-shadow: var(--tl-artifact-card-shadow);
-}
-
-.tl-token-detail-page {
-  padding: var(--tl-space-page-top) var(--tl-space-9) var(--tl-space-page-bottom);
-  background: var(--tl-bg);
-  color: var(--tl-ink);
-}
-
-.tl-token-detail-hero {
-  position: relative;
-  overflow: hidden;
-  width: min(100%, var(--tl-artifact-max-width));
-  min-height: var(--tl-artifact-min-height);
-  margin: 0 auto clamp(3rem, 7vw, 5rem);
-  background: var(--tl-media-bg);
-}
-
-.tl-token-detail-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(11rem, 14rem);
-  gap: clamp(2rem, 5vw, 4.5rem);
-  align-items: start;
-  width: min(100%, var(--tl-layout-detail));
-  margin: 0 auto;
-}
-
-.tl-token-detail-main {
-  display: grid;
-  gap: clamp(2.25rem, 6vh, 4rem);
-  min-width: 0;
-}
-
-.tl-token-detail-rail {
-  display: grid;
-  gap: var(--tl-space-8);
-  padding-top: var(--tl-space-2);
-  color: var(--tl-ink);
-  font-size: var(--tl-type-caption);
-  line-height: 1.55;
-}
-
-.tl-token-detail-rail > div {
-  display: grid;
-  gap: var(--tl-space-1);
-  padding-bottom: var(--tl-space-6);
-  border-bottom: 1px solid var(--tl-line);
-}
-
-.tl-token-detail-rail > div:last-child {
-  border-bottom: 0;
-}
-
-.tl-token-detail-rail p {
-  margin: 0;
-}
-
-.tl-token-detail-rail .is-muted {
-  color: var(--tl-muted);
-}
-
-.tl-token-row {
-  position: relative;
-  display: grid;
-  grid-template-columns: 56px minmax(0, 1fr) auto;
-  gap: var(--tl-space-10);
-  align-items: baseline;
-  padding: var(--tl-space-13) 0;
-  border-bottom: 1px solid var(--tl-line);
-}
-
-.tl-token-row-title {
-  font-size: var(--tl-type-display-sm);
-  font-weight: 600;
-  line-height: 1.02;
-  letter-spacing: var(--tl-type-track-heading);
-}
 
 @media (max-width: 767px) {
   :root {
     --tl-ui-x-base: clamp(18px, 5vw, 22px);
     --tl-ui-y-base: clamp(14px, 4vw, 18px);
   }
-
-  .tl-token-detail-page {
-    padding: 5rem var(--tl-space-7) 3rem;
-  }
-
-  .tl-token-detail-hero {
-    min-height: 13rem;
-  }
-
-  .tl-token-detail-grid,
-  .tl-token-row {
-    grid-template-columns: 1fr;
-  }
-
-  .tl-token-row {
-    gap: var(--tl-space-5);
-  }
 }
 
 [data-entity="thoughts"] {
-  --tl-entity-gradient: var(--tl-entity-gradient-thoughts);
   --tl-entity-detail-gradient: var(--tl-entity-detail-gradient-thoughts);
-  --tl-gradient-duration: 34s;
-  --tl-gradient-origin: 42% 55%;
 }
 
 [data-entity="claims"] {
-  --tl-entity-gradient: var(--tl-entity-gradient-claims);
   --tl-entity-detail-gradient: var(--tl-entity-detail-gradient-claims);
-  --tl-gradient-duration: 29s;
-  --tl-gradient-origin: 44% 48%;
 }
 
 [data-entity="projects"] {
-  --tl-entity-gradient: var(--tl-entity-gradient-projects);
   --tl-entity-detail-gradient: var(--tl-entity-detail-gradient-projects);
-  --tl-gradient-duration: 24s;
-  --tl-gradient-origin: 48% 52%;
 }
 
 [data-entity="predictions"] {
-  --tl-entity-gradient: var(--tl-entity-gradient-predictions);
   --tl-entity-detail-gradient: var(--tl-entity-detail-gradient-predictions);
-  --tl-gradient-duration: 32s;
-  --tl-gradient-origin: 50% 50%;
 }
 
 [data-entity="changed-my-mind"] {
-  --tl-entity-gradient: var(--tl-entity-gradient-changed-my-mind);
   --tl-entity-detail-gradient: var(--tl-entity-detail-gradient-changed-my-mind);
-  --tl-gradient-duration: 31s;
-  --tl-gradient-origin: 48% 50%;
 }
 
 [data-entity="decisions"] {
-  --tl-entity-gradient: var(--tl-entity-gradient-decisions);
   --tl-entity-detail-gradient: var(--tl-entity-detail-gradient-decisions);
-  --tl-gradient-duration: 36s;
-  --tl-gradient-origin: 44% 54%;
 }
 
 [data-entity="questions"] {
-  --tl-entity-gradient: var(--tl-entity-gradient-questions);
   --tl-entity-detail-gradient: var(--tl-entity-detail-gradient-questions);
-  --tl-gradient-duration: 25s;
-  --tl-gradient-origin: 46% 50%;
 }
 
 [data-entity="posts"] {
-  --tl-entity-gradient: var(--tl-entity-gradient-posts);
   --tl-entity-detail-gradient: var(--tl-entity-detail-gradient-posts);
-  --tl-gradient-duration: 30s;
-  --tl-gradient-origin: 44% 52%;
 }
 
 [data-entity="inputs"] {
-  --tl-entity-gradient: var(--tl-entity-gradient-inputs);
   --tl-entity-detail-gradient: var(--tl-entity-detail-gradient-inputs);
-  --tl-gradient-duration: 27s;
-  --tl-gradient-origin: 46% 50%;
 }
 
 [data-entity="observations"] {
-  --tl-entity-gradient: var(--tl-entity-gradient-observations);
   --tl-entity-detail-gradient: var(--tl-entity-detail-gradient-observations);
-  --tl-gradient-duration: 29s;
-  --tl-gradient-origin: 49% 52%;
 }
 
 [data-entity="graph"] {
-  --tl-entity-gradient: var(--tl-entity-gradient-graph);
   --tl-entity-detail-gradient: var(--tl-entity-detail-gradient-graph);
-  --tl-gradient-duration: 38s;
-  --tl-gradient-origin: 50% 50%;
 }
 
 @keyframes tl-entity-tile-drift {

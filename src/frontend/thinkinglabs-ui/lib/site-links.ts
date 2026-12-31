@@ -19,3 +19,19 @@ export const PRIMARY_SITE_LINKS: readonly SiteNavLink[] = [
   { href: "/about", label: "about" },
   { href: "/contact", label: "contact" },
 ];
+
+/** Remaining public surfaces, shown smaller at the end of the menu. */
+export const SECONDARY_SITE_LINKS: readonly SiteNavLink[] = [
+  { href: "/inputs", label: "inputs" },
+  { href: "/predictions/calibration", label: "calibration" },
+  { href: "/graph", label: "graph" },
+  { href: "/agents", label: "for agents" },
+  { href: "/privacy", label: "privacy" },
+];
+
+/** Listing that a detail page belongs to, or undefined for standalone pages. */
+export function parentSection(pathname: string): SiteNavLink | undefined {
+  const [folder, slug] = pathname.split("/").filter(Boolean);
+  if (!folder || !slug) return undefined;
+  return [...PRIMARY_SITE_LINKS, ...SECONDARY_SITE_LINKS].find(({ href }) => href === `/${folder}`);
+}

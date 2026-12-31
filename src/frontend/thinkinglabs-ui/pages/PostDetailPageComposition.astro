@@ -22,8 +22,8 @@ const hasInputs = post.inputs.length > 0;
 
 const dates =
   post.updated === post.date
-    ? [{ label: post.date }]
-    : [{ label: post.date }, { label: `updated ${post.updated}` }];
+    ? [{ label: post.date, heading: "Published" }]
+    : [{ label: post.date, heading: "Published" }, { label: `updated ${post.updated}` }];
 
 const facts: EntityFact[] = [
   { label: "Length", value: `${post.minutes} min read`, sub: `${post.words.toLocaleString()} words` },
@@ -54,18 +54,19 @@ const relations: EntityRelationGroup[] =
 
   {
     hasEpigraph && (
-      <p class="tl-epigraph">
-        “{post.epigraph.text}”<span class="tl-epigraph-by">— {post.epigraph.by}</span>
-      </p>
+      <blockquote>
+        <p>“{post.epigraph.text}”</p>
+        <p class="is-quiet">{post.epigraph.by}</p>
+      </blockquote>
     )
   }
-  <p class="tl-deck">{post.deck}</p>
+  <p class="is-lead">{post.deck}</p>
 
   {
     sections.map((section) => (
-      <section class="tl-section">
+      <section>
         {section.title && (
-          <h2 class="tl-section-title post-detail__section-heading" id={section.id}>
+          <h2 class="post-detail__section-heading" id={section.id}>
             {section.title}
             {section.lastVerified && section.freshnessState && (
               <>
@@ -83,21 +84,21 @@ const relations: EntityRelationGroup[] =
         )}
         {section.blocks.map((block) => {
           if (block.type === "p") return <p set:html={block.html} />;
-          if (block.type === "pull") return <blockquote class="tl-pull" set:html={block.html} />;
+          if (block.type === "pull") return <blockquote set:html={block.html} />;
           if (block.type === "fig") {
             return (
-              <figure class="tl-figure">
+              <figure>
                 <FigureChartPlate />
                 <figcaption>
                   <span>{block.caption}</span>
-                  {block.source && <span class="opacity-50"> · {block.source}</span>}
+                  {block.source && <span class="is-sub"> · {block.source}</span>}
                 </figcaption>
               </figure>
             );
           }
           if (block.type === "list") {
             return (
-              <ol class="tl-list">
+              <ol>
                 {block.itemsHtml.map((html) => (
                   <li set:html={html} />
                 ))}
@@ -114,27 +115,27 @@ const relations: EntityRelationGroup[] =
     {hasInputs && (
       <EntitySection label="Inputs">
         {post.inputs.map((input) => (
-          <div class="tl-input">
-            <span>
+          <div>
+            <div>
               {input.href ? (
-                <a class="tl-hover-link is-bright no-underline opacity-90" href={input.href}>
+                <a href={input.href}>
                   {input.title}
                 </a>
               ) : (
                 input.title
               )}
-            </span>
-            <span class="opacity-50">
+            </div>
+            <div class="is-sub">
               {[input.source, input.consumed].filter(Boolean).join(" · ")}
               {input.externalHref && (
                 <>
                   {" "}
-                  <a class="underline" href={input.externalHref}>
+                  <a href={input.externalHref}>
                     source
                   </a>
                 </>
               )}
-            </span>
+            </div>
           </div>
         ))}
       </EntitySection>
@@ -143,8 +144,8 @@ const relations: EntityRelationGroup[] =
     {hasFootnotes && (
       <EntitySection label="Sources and asides">
         {post.footnotes.map((note, index) => (
-          <div class="tl-footnote">
-            <span class="opacity-50">{String(index + 1).padStart(2, "0")}</span>
+          <div class="is-columns">
+            <span class="is-sub">{String(index + 1).padStart(2, "0")}</span>
             <span set:html={note.html} />
           </div>
         ))}
@@ -152,71 +153,25 @@ const relations: EntityRelationGroup[] =
     )}
 
     <EntitySection label="Cite">
-      <p class="m-0">{post.citation}</p>
+      <p>{post.citation}</p>
     </EntitySection>
   </Fragment>
 </EntityDetail>
 
+
 <style>
-  .tl-epigraph {
-    margin-block: 1.5em;
-    font-style: italic;
-    opacity: 0.7;
-  }
-
-  .tl-epigraph-by {
-    margin-left: 0.4rem;
-    font-style: normal;
-  }
-
-  .tl-deck {
-    margin-block: 1.5em;
-    font-size: 1.2rem;
+  figcaption {
+    margin-top: 0.6rem;
+    color: var(--tl-muted);
+    font-size: 14px;
     line-height: 1.5;
-    opacity: 0.75;
   }
 
-  .tl-section-title {
-    margin-block: 1.8em 0.6em;
-    font-size: 1.05rem;
-    font-weight: 600;
-  }
-
-  .tl-pull {
-    margin-block: 1.2em;
-    padding-left: 1rem;
-    border-left: 2px solid currentColor;
-    font-style: italic;
-  }
-
-  .tl-list {
-    margin-block: 1.2em;
-    padding-left: 1.2rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-  }
-
-  .tl-figure {
-    margin-block: 1.5em;
-  }
-
-  .tl-figure figcaption {
-    margin-top: 0.5rem;
-    font-size: 0.85rem;
-  }
-
-  .tl-input,
-  .tl-footnote {
-    display: flex;
-    flex-direction: column;
-    gap: 0.2rem;
-  }
-
-  .tl-footnote {
-    display: grid;
-    grid-template-columns: 2rem minmax(0, 1fr);
-    gap: 0.75rem;
-    align-items: baseline;
+  .freshness-pill {
+    display: inline-block;
+    color: var(--tl-muted);
+    font-size: 14px;
+    font-weight: 400;
+    letter-spacing: 0;
   }
 </style>

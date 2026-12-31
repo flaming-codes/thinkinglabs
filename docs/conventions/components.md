@@ -15,16 +15,18 @@ Do not add visual UI components here. If a component affects the page's rendered
 
 All visual UI components live here. The key building blocks are:
 
-- **`DetailPage.astro`** - generic hero + body + addendum layout for any detail-shaped page (errors, status pages, non-entity pages). Prefer this for pages that are not backed by a content-kind entity.
+- **`PageShell.astro`** - the page frame: header, glass stage and `<main>`. Its `layout` prop picks the grid (`read`, `list`, `home`, `canvas`).
+- **`GlassStage.astro`** - the photo behind reeded glass. Renders a plain `<img>` with drawn flutes and a JSON config; `lib/reeded-glass.ts` swaps in the live version where it can run.
+- **`SiteNav.astro`** - the site header: home link and the solid "Menu" button that opens a native popover.
+- **`DetailPage.astro`** - title, text and link groups for any reading page. `body="article"` sets one text column beside the facts, `body="sections"` leaves `.tl-row` sections to the page, `body="wide"` gives tools and tables more room.
 - **`EntityDetail.astro`** - wraps `DetailPage.astro` and adds entity-facing relation prop names. Use only for content-kind detail pages backed by repository source data.
-- **`EntityFacts.astro`** - renders a `<dl>` of frontmatter metadata fields.
-- **`EntitySection.astro`** - a content section with optional heading.
-- **`StatusTag.astro`** - a badge for status enum values (`alive`/`dormant`/`shipped`/`abandoned`, `standing`/`reversed`/`superseded`, `open`/`partial`/`closed`). Uses its own scoped styles; new status values render as a neutral tag until added.
-- **`ConfidenceMeter.astro`** - visualizes a confidence score in [0,1].
+- **`HalfHeroLayout.astro`** - listing layout: entries scroll on the paper, the glass stands still beside them.
+- **`EntityFacts.astro`** - renders a `<dl>` of facts for the column beside the text.
+- **`EntitySection.astro`** - a heading in the left column with its content on the text line.
 - **`MetricTile.astro`** - a labeled metric display tile.
-- **`AppShell.astro`**, **`PageShell.astro`** - top-level page shells.
-- **`SiteHeader.astro`**, **`SiteFooter.astro`**, **`SiteNav.astro`** - site-wide navigation and footer.
-- Other components (`CalibrationChart`, `NetworkGraph3D`, `ScrollArrows`, etc.) - domain-specific visualizations and interactive elements.
+- Other components (`CalibrationChart`, `NetworkGraph3D`, etc.) - domain-specific visualizations and interactive elements.
+
+Layout and type live in `src/frontend/thinkinglabs-ui/reeded.css`; colors and other tokens in `styles.css`. Compose pages from the shared classes there (`.tl-row`, `.detail-prose`, `.tl-note`, `.tl-lines`, `.tl-entries`, `.tl-field`, `.tl-button`) before writing scoped styles. See `vault/content.reeded-glass.md` for how the glass works and how to add a photo.
 
 Page compositions live in `src/frontend/thinkinglabs-ui/pages/` (named `*PageComposition.astro`). These are the assembled page layouts that `src/pages/**/*.astro` route files delegate to.
 

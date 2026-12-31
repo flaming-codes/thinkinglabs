@@ -1,6 +1,7 @@
 ---
 import { Font } from "astro:assets";
 import "../frontend/thinkinglabs-ui/styles.css";
+import "../frontend/thinkinglabs-ui/reeded.css";
 import "../styles/view-transitions.css";
 import JsonLd from "../components/JsonLd.astro";
 import PwaHead from "../components/PwaHead.astro";
@@ -76,7 +77,7 @@ const jsonLd = buildPageGraph({ site, url: canonical, title: titleMeta, descript
 <style>
   /* Visually hidden until focused. The first focusable element on every page so
      keyboard users can jump past the navigation straight to the main landmark.
-     Sits above every layer token (header is 60, the nav overlay is 50). */
+     Sits above the page header. */
   .tl-skip-link {
     position: fixed;
     z-index: 100;

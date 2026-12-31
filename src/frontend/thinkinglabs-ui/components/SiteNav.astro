@@ -1,346 +1,240 @@
 ---
 import BrandLogo from "./BrandLogo.astro";
-import { PRIMARY_SITE_LINKS } from "../lib/site-links";
+import { PRIMARY_SITE_LINKS, SECONDARY_SITE_LINKS } from "../lib/site-links";
 import type { SiteNavLink } from "../lib/site-links";
 
 interface Props {
-  /** Navigation entries; defaults to the full site nav. */
+  /** Main entries of the menu; defaults to the public sections. */
   links?: readonly SiteNavLink[] | undefined;
-  /** Disable the scroll-timeline badge fill on pages without a hero timeline. */
-  revealBadge?: boolean | undefined;
 }
 
-const { links = PRIMARY_SITE_LINKS, revealBadge = true } = Astro.props;
+const { links = PRIMARY_SITE_LINKS } = Astro.props;
+const path = Astro.url.pathname.replace(/\/+$/, "") || "/";
+const current = (href: string) =>
+  path === href ? ("page" as const) : path.startsWith(`${href}/`) ? ("true" as const) : undefined;
 ---
 
 {/*
-  The badge is `fixed`, but it must live as a descendant of the hero frame so
-  the scroll-driven reveal can read the `--tl-hero` view-timeline that DetailHero
-  exposes via `timeline-scope`. The reveal CSS keyed to that timeline ships here,
-  with the badge it animates.
+  Site header: the logo leads home, the button opens the menu. The button carries its own solid
+  background so that it reads the same over any photo. The menu is a native popover, so it opens,
+  closes on Escape and hands focus back without any script.
 */}
-<aside
-  class="tl-nav-badge fixed rounded-full overflow-hidden aspect-square z-20"
-  data-reveal-badge={revealBadge ? "true" : "false"}
->
-  <input id="tl-nav" type="checkbox" class="tl-nav-toggle peer sr-only" data-tl-nav-checkbox />
-  <label
-    for="tl-nav"
-    class="block cursor-pointer origin-top-right lg:scale-75"
-    tabindex="0"
-    role="button"
-    aria-label="Open navigation"
-    data-tl-nav-open-trigger
-  >
-    <BrandLogo class="tl-nav-logo" ariaLabel="thinkinglabs" />
-  </label>
-
-  <div
-    class="tl-nav-panel invisible fixed inset-0 z-50 flex flex-col opacity-0 transition-opacity duration-200 ease-out peer-checked:visible peer-checked:opacity-100"
-    data-tl-nav-panel
-  >
-    <div class="flex flex-col gap-10 lg:items-end">
-      <label
-        for="tl-nav"
-        class="tl-nav-close-button"
-        tabindex="0"
-        role="button"
-        aria-label="Close navigation"
-        data-tl-nav-close-trigger
-      >
-        <span>Close</span>
-        <span class="tl-nav-close-mark" aria-hidden="true"></span>
-      </label>
-
-      <nav aria-label="Site navigation">
-        <ul class="flex list-none flex-col gap-1 p-0 lg:items-end lg:text-right">
-          {
-            links.map((link) => (
-              <li>
-                <a
-                  class="tl-hover-link is-soft text-sm no-underline"
-                  href={link.href}
-                >
-                  {link.label}
-                </a>
-              </li>
-            ))
-          }
-        </ul>
-      </nav>
-    </div>
+<header class="tl-site-header">
+  <a class="tl-home-link" href="/" aria-label="thinkinglabs home">
+    <BrandLogo />
+  </a>
+  <button type="button" class="tl-menu-button" popovertarget="tl-menu" data-tl-menu-button data-solid>
+    Menu
+  </button>
+  <div id="tl-menu" class="tl-menu" popover role="dialog" aria-label="Site menu" data-tl-menu data-solid>
+    <button
+      type="button"
+      class="tl-menu-button"
+      popovertarget="tl-menu"
+      popovertargetaction="hide"
+      autofocus
+    >
+      Close
+    </button>
+    <nav aria-label="Site navigation">
+      <ul class="tl-menu-main" role="list">
+        {
+          links.map((link) => (
+            <li>
+              <a href={link.href} aria-current={current(link.href)}>{link.label}</a>
+            </li>
+          ))
+        }
+      </ul>
+      <ul class="tl-menu-more" role="list">
+        {
+          SECONDARY_SITE_LINKS.map((link) => (
+            <li>
+              <a href={link.href} aria-current={current(link.href)}>{link.label}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
   </div>
-</aside>
+</header>
 
 <script>
   import { onPageReady } from "../lib/page-lifecycle";
 
-  // Bring the CSS checkbox-toggle nav up to keyboard parity with SiteHeader:
-  // Escape closes, focus is trapped within the open panel, and focus returns to
-  // the trigger on close. The checkbox stays the single source of truth for the
-  // open/closed visual state (CSS peer-checked); this script only layers focus
-  // management on top of it. Mirrors SiteHeader's AbortController +
-  // shared page lifecycle so it survives normal page loads and router swaps.
-  let controller: AbortController | null = null;
-
-  const init = () => {
-    controller?.abort();
-    controller = new AbortController();
-    const { signal } = controller;
-
-    const checkbox = document.querySelector<HTMLInputElement>("[data-tl-nav-checkbox]");
-    const openTrigger = document.querySelector<HTMLElement>("[data-tl-nav-open-trigger]");
-    const closeTrigger = document.querySelector<HTMLElement>("[data-tl-nav-close-trigger]");
-    const panel = document.querySelector<HTMLElement>("[data-tl-nav-panel]");
-    if (!checkbox || !openTrigger || !panel) return;
-
-    const FOCUSABLE =
-      'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])';
-
-    const focusable = (): HTMLElement[] =>
-      Array.from(panel.querySelectorAll<HTMLElement>(FOCUSABLE));
-
-    const close = (returnFocus: boolean) => {
-      if (!checkbox.checked) return;
-      checkbox.checked = false;
-      if (returnFocus) openTrigger.focus({ preventScroll: true });
-    };
-
-    // When the panel opens, move focus inside it so the keyboard user is not
-    // left behind the trigger; when it closes via the trigger label, hand focus
-    // back to the trigger.
-    checkbox.addEventListener(
-      "change",
-      () => {
-        if (checkbox.checked) {
-          const first = focusable()[0];
-          first?.focus({ preventScroll: true });
-        } else {
-          openTrigger.focus({ preventScroll: true });
-        }
-      },
-      { signal }
-    );
-
-    document.addEventListener(
-      "keydown",
-      (event) => {
-        if (!checkbox.checked) return;
-        if ((event.key === "Enter" || event.key === " ") && event.target === closeTrigger) {
-          event.preventDefault();
-          close(true);
-          return;
-        }
-        if (event.key === "Escape") {
-          event.preventDefault();
-          close(true);
-          return;
-        }
-        if (event.key !== "Tab") return;
-        const items = focusable();
-        if (items.length === 0) return;
-        const first = items[0]!;
-        const last = items[items.length - 1]!;
-        const active = document.activeElement as HTMLElement | null;
-        // Trap Tab within the open panel so focus cannot escape behind the
-        // now-invisible page content.
-        if (event.shiftKey) {
-          if (active === first || !panel.contains(active)) {
-            event.preventDefault();
-            last.focus({ preventScroll: true });
-          }
-        } else if (active === last || !panel.contains(active)) {
-          event.preventDefault();
-          first.focus({ preventScroll: true });
-        }
-      },
-      { signal }
-    );
-  };
-
-  onPageReady(init);
+  // While the menu is open the page behind it is out of reach, for the keyboard and for screen readers.
+  onPageReady(() => {
+    const menu = document.querySelector<HTMLElement>("[data-tl-menu]");
+    if (!menu || menu.dataset["ready"]) return;
+    menu.dataset["ready"] = "true";
+    menu.addEventListener("beforetoggle", (event) => {
+      const open = (event as ToggleEvent).newState === "open";
+      for (const element of document.querySelectorAll<HTMLElement>(
+        "#main-content, .tl-skip-link, .tl-home-link, [data-tl-menu-button]",
+      )) {
+        element.inert = open;
+      }
+    });
+  });
 </script>
 
 <style>
-  /* The nav badge fills to a solid disc once the hero has scrolled out of
-     view, so the logo stays legible against the page background. Both the
-     disc and the logo are theme-aware: the disc fades to the page
-     background (--tl-bg) and the logo settles on the ink color (--tl-ink),
-     so it reads as a black logo on a white disc on light and a white logo
-     on a black disc on dark - never a black logo on a white disc on dark.
-
-     On mobile/tablet the badge sits over the hero, so the logo starts white
-     (legible on the photo) and animates to the ink color as the disc
-     fills. On desktop (lg+) the badge moves top-right, off the hero and
-     onto the page background, so the logo is the ink colour throughout.
-
-     Driven entirely by a scroll-driven view-timeline (no JS): the timeline
-     is declared on the hero image and exposed to this fixed badge via
-     timeline-scope on DetailHero's shared frame. @supports keeps the badge
-     transparent where scroll-driven animations are unavailable.
-
-     Below lg the badge has no disc: the white logo is blended with
-     `difference`, so it reads white over the photo and flips to ink over
-     the page once the hero scrolls away, on every page and in every
-     browser (including Safari before scroll-driven animation support).
-
-     Offsets include the safe-area insets so the badge clears the notch /
-     Dynamic Island in landscape and standalone (viewport-fit=cover). */
-  .tl-nav-badge {
-    top: calc(0.5rem + var(--tl-safe-top));
-    left: calc(0.5rem + var(--tl-safe-left));
-    background-color: transparent;
+  .tl-home-link {
+    position: absolute;
+    z-index: 3;
+    top: calc(var(--tl-page-top) - 4px);
+    left: calc(var(--tl-page-margin) - 6px);
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
   }
 
-  @media (max-width: 63.999rem) {
-    .tl-nav-badge:not(:has(.tl-nav-toggle:checked)) {
-      mix-blend-mode: difference;
-    }
+  .tl-home-link :global(.tl-wordmark) {
+    width: 36px;
   }
 
-  /* Freeze the page behind the open full-screen menu so a swipe on the panel
-     does not scroll the document underneath (notably on iOS). */
-  :global(body[data-tl-allow-scroll="true"]:has(.tl-nav-toggle:checked)) {
-    overflow: hidden;
-  }
-
-  .tl-nav-panel {
-    padding: calc(0.5rem + var(--tl-safe-top)) calc(0.5rem + var(--tl-safe-right))
-      calc(0.5rem + var(--tl-safe-bottom)) calc(0.5rem + var(--tl-safe-left));
-    overflow-y: auto;
-    overscroll-behavior: contain;
-  }
-
-  /* Comfortable tap targets for the stacked links on touch screens. */
-  @media (pointer: coarse) {
-    .tl-nav-panel nav a {
-      display: inline-block;
-      padding-block: 0.375rem;
-    }
-
-    .tl-nav-close-button {
-      min-height: 2.75rem;
-    }
-  }
-
-  /* The toggle checkbox is sr-only, so keyboard focus is otherwise invisible.
-     Surface a focus ring on the adjacent label when the checkbox is focused. */
-  .tl-nav-toggle:focus-visible + label {
-    outline: 2px solid var(--tl-focus);
-    outline-offset: 4px;
-    border-radius: var(--tl-radius-sm);
-  }
-
-  .tl-nav-badge[data-reveal-badge="false"] {
-    background-color: transparent !important;
-    animation: none !important;
-  }
-
-  /* The open menu fills the viewport with the page background and ink so it
-     reads correctly in both themes (was hard-coded white/black). Links and the
-     brand logo inherit this ink. */
-  .tl-nav-panel {
-    background-color: var(--tl-bg);
+  .tl-menu-button {
+    position: fixed;
+    z-index: 4;
+    top: var(--tl-page-top);
+    right: var(--tl-page-edge);
+    min-width: 76px;
+    height: 44px;
+    padding: 0 18px;
+    border: 1px solid var(--tl-line);
+    border-radius: var(--tl-radius-pill);
+    background: var(--tl-bg);
     color: var(--tl-ink);
-  }
-
-  .tl-nav-close-button {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    align-self: flex-start;
-    min-height: 2rem;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1;
     cursor: pointer;
-    color: var(--tl-ink);
-    font-size: var(--tl-type-caption);
-    letter-spacing: 0;
-  }
-
-  .tl-nav-close-button:focus-visible {
-    opacity: 0.65;
+    transition:
+      background-color var(--tl-motion-fast) var(--tl-ease-standard),
+      color var(--tl-motion-fast) var(--tl-ease-standard);
   }
 
   @media (hover: hover) {
-    .tl-nav-close-button:hover {
-      opacity: 0.65;
+    .tl-menu-button:hover {
+      background: var(--tl-ink);
+      color: var(--tl-bg);
     }
   }
 
-  .tl-nav-close-button:focus-visible {
-    outline: 2px solid var(--tl-focus);
-    outline-offset: 4px;
-    border-radius: var(--tl-radius-sm);
+  .tl-menu {
+    position: fixed;
+    inset: 0 0 0 auto;
+    width: min(27rem, 100%);
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    padding: calc(var(--tl-page-top) + 4px) calc(var(--tl-page-edge) + 8px)
+      calc(2rem + var(--tl-safe-bottom)) clamp(1.5rem, 3vw, 2.5rem);
+    border: 0;
+    border-left: 1px solid var(--tl-line);
+    background: var(--tl-bg);
+    color: var(--tl-ink);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    opacity: 0;
+    translate: 24px 0;
+    transition:
+      opacity var(--tl-motion-base) var(--tl-ease-emphasized),
+      translate var(--tl-motion-base) var(--tl-ease-emphasized),
+      overlay var(--tl-motion-base) allow-discrete,
+      display var(--tl-motion-base) allow-discrete;
   }
 
-  .tl-nav-close-mark {
-    position: relative;
-    width: 0.75rem;
-    height: 0.75rem;
+  .tl-menu:popover-open {
+    opacity: 1;
+    translate: 0 0;
   }
 
-  .tl-nav-close-mark::before,
-  .tl-nav-close-mark::after {
-    content: "";
-    position: absolute;
-    top: 50%;
-    left: 0;
-    width: 100%;
-    height: 1px;
-    background: currentColor;
-  }
-
-  .tl-nav-close-mark::before {
-    transform: rotate(45deg);
-  }
-
-  .tl-nav-close-mark::after {
-    transform: rotate(-45deg);
-  }
-
-  @media (min-width: 1024px) {
-    .tl-nav-close-button {
-      align-self: flex-end;
+  @starting-style {
+    .tl-menu:popover-open {
+      opacity: 0;
+      translate: 24px 0;
     }
   }
 
-  .tl-nav-badge :global(.tl-nav-logo) {
-    color: var(--tl-media-ink);
+  .tl-menu::backdrop {
+    background: var(--tl-scrim);
   }
 
-  @keyframes tl-nav-badge-reveal {
-    from {
-      background-color: transparent;
-    }
-    to {
-      background-color: var(--tl-bg);
-    }
+  .tl-menu ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
 
-  @supports (animation-timeline: view()) {
-    /* Only fill the badge to a solid disc on desktop, where it sits top-right
-       on the page background. On smaller and tablet screens the badge sits in
-       the top-left corner over the hero, so it stays the bare SVG with no
-       background - otherwise the reveal paints a stray disc on pages that have
-       no `--tl-hero` timeline (e.g. the index), since an inactive timeline
-       resolves the `both` fill to the filled end state. */
-    @media (min-width: 64rem) {
-      .tl-nav-badge[data-reveal-badge="true"] {
-        animation: tl-nav-badge-reveal linear both;
-        animation-timeline: --tl-hero;
-        animation-range: exit;
-      }
-    }
+  .tl-menu a {
+    display: block;
+    width: fit-content;
+    text-decoration: none;
   }
 
-  @media (min-width: 64rem) {
-    .tl-nav-badge {
-      top: calc(0.5rem - 1.5px + var(--tl-safe-top));
-      right: calc(0.5rem - 7.5px + var(--tl-safe-right));
-      left: auto;
+  .tl-menu a::first-letter {
+    text-transform: uppercase;
+  }
+
+  .tl-menu a[aria-current] {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.22em;
+  }
+
+  .tl-menu-main a {
+    padding: 5px 0;
+    font-size: clamp(22px, 3.1svh, 27px);
+    letter-spacing: -0.03em;
+    line-height: 1.25;
+  }
+
+  .tl-menu-more {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.25rem;
+    margin-top: clamp(1.25rem, 4svh, 2.5rem) !important;
+    padding-top: 1rem !important;
+    border-top: 1px solid var(--tl-line);
+    color: var(--tl-muted);
+  }
+
+  .tl-menu-more a {
+    padding: 7px 0;
+    font-size: 15px;
+    line-height: 1.4;
+  }
+
+  @media (hover: hover) {
+    .tl-menu-main:hover a:not(:hover) {
+      color: var(--tl-muted);
     }
 
-    .tl-nav-badge :global(.tl-nav-logo) {
+    .tl-menu-more a:hover {
       color: var(--tl-ink);
+    }
+  }
+
+  :global(body[data-tl-allow-scroll="true"]:has(.tl-menu:popover-open)) {
+    overflow: hidden;
+  }
+
+  @media (max-width: 767px) {
+    .tl-menu {
+      width: 100%;
+      padding-inline: var(--tl-page-margin);
+      border-left: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tl-menu,
+    .tl-menu-button {
+      translate: 0 0 !important;
+      transition: none;
     }
   }
 </style>

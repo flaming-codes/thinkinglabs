@@ -1,5 +1,7 @@
 ---
 import HalfHeroLayout from "../components/HalfHeroLayout.astro";
+import { findEntityHero } from "../lib/entity-hero.ts";
+import { sceneId } from "../lib/scenes.ts";
 import type { EntityIndexPage } from "../types";
 
 interface Props {
@@ -7,19 +9,28 @@ interface Props {
 }
 
 const { page } = Astro.props;
+
+/** Entries with artwork of their own show it behind the glass while they are pointed at. */
+const ownPhoto = (href: string | undefined) => {
+  const [folder, slug] = (href ?? "").split("/").filter(Boolean);
+  return folder && slug ? findEntityHero(folder, slug) : undefined;
+};
+const scenes = page.sections.flatMap(({ rows = [] }) =>
+  rows.flatMap(({ href }) => ownPhoto(href) ?? []),
+);
 ---
 
-<HalfHeroLayout title={page.title} heroSlug={page.slug}>
+<HalfHeroLayout title={page.title} heroSlug={page.slug} scenes={scenes}>
   <Fragment slot="deck">
     <p>{page.deck}</p>
 
     {
       page.stats.length > 0 ? (
-        <dl class="m-0 flex flex-wrap gap-x-4 gap-y-1 opacity-50">
+        <dl class="tl-stats">
           {page.stats.map((stat) => (
-            <div class="flex items-baseline gap-1.5">
-              <dt class="opacity-70">{stat.label}</dt>
-              <dd class="m-0">{stat.value}</dd>
+            <div>
+              <dt>{stat.label}</dt>
+              <dd>{stat.value}</dd>
             </div>
           ))}
         </dl>
@@ -32,44 +43,37 @@ const { page } = Astro.props;
       const rows = section.rows ?? [];
       const hasBody = Boolean(section.body?.length);
       return (
-        <section class="flex flex-col gap-6">
-          <header>
-            <h2 class="opacity-70">{section.title}</h2>
-          </header>
+        <section>
+          <h2>{section.title}</h2>
 
-          {hasBody ? (
-            <div class="flex flex-col gap-2 opacity-70">
-              {section.body?.map((paragraph) => <p>{paragraph}</p>)}
-            </div>
-          ) : null}
+          {section.body?.map((paragraph) => <p class="is-quiet">{paragraph}</p>)}
 
           {rows.length > 0 ? (
-            <ul class="flex flex-col gap-7">
-              {rows.map((row) => (
-                <li>
-                  {row.href ? (
-                    <a href={row.href} class="tl-hover-link block no-underline">
-                      <div class="flex flex-col gap-1">
-                        <h3 class="m-0">{row.title}</h3>
-                        {row.summary ? <p class="opacity-70">{row.summary}</p> : null}
-                      </div>
-                    </a>
-                  ) : (
-                    <div class="flex flex-col gap-1">
-                      <h3 class="m-0">{row.title}</h3>
-                      {row.summary ? <p class="opacity-70">{row.summary}</p> : null}
-                    </div>
-                  )}
-                </li>
-              ))}
+            <ul class="tl-entries" role="list">
+              {rows.map((row) => {
+                const Tag = row.href ? "a" : "div";
+                const photo = ownPhoto(row.href);
+                return (
+                  <li>
+                    <Tag
+                      class="tl-entry"
+                      href={row.href}
+                      data-glass-scene={photo && sceneId(photo)}
+                    >
+                      <h3>{row.title}</h3>
+                      {row.summary ? <p>{row.summary}</p> : null}
+                    </Tag>
+                  </li>
+                );
+              })}
             </ul>
           ) : !hasBody ? (
-            <p class="opacity-50">Nothing filed here yet.</p>
+            <p class="is-quiet">Nothing filed here yet.</p>
           ) : null}
         </section>
       );
     })
   }
 
-  {page.footer ? <footer class="opacity-60">{page.footer}</footer> : null}
+  {page.footer ? <footer>{page.footer}</footer> : null}
 </HalfHeroLayout>

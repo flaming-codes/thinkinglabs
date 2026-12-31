@@ -57,7 +57,7 @@ const hasMarginNotes = input.marginNotes.length > 0;
 >
   <EntityFacts slot="meta" facts={facts} />
 
-  <p class="tl-takeaway">{input.takeaway}</p>
+  <p class="is-lead">{input.takeaway}</p>
   {hasOneLine && <p>{input.oneLine}</p>}
 
   {
@@ -65,8 +65,8 @@ const hasMarginNotes = input.marginNotes.length > 0;
       <Fragment slot="aside">
         <EntitySection label="Margin notes">
           {input.marginNotes.map((note) => (
-            <div class="tl-note">
-              <span class="opacity-50">{note.page}</span>
+            <div class="is-columns">
+              <span class="is-sub">{note.page}</span>
               <span>{note.text}</span>
             </div>
           ))}
@@ -75,26 +75,3 @@ const hasMarginNotes = input.marginNotes.length > 0;
     )
   }
 </EntityDetail>
-
-<style>
-  .tl-takeaway {
-    margin-block: 1.5em;
-    font-size: 1.5rem;
-    font-weight: 520;
-    line-height: 1.2;
-  }
-
-  .tl-note {
-    display: grid;
-    grid-template-columns: 4rem minmax(0, 1fr);
-    gap: 1rem;
-    align-items: baseline;
-  }
-
-  @media (max-width: 640px) {
-    .tl-note {
-      grid-template-columns: 1fr;
-      gap: 0.25rem;
-    }
-  }
-</style>

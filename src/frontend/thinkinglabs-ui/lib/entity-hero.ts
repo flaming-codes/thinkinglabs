@@ -8,7 +8,7 @@ import {
 
 /* Eager glob over every per-entity hero asset under src/assets. Astro needs a static glob literal, so the pattern cannot be parameterised. */
 const assetModules = import.meta.glob<{ default: ImageMetadata }>(
-  "../../../assets/**/*.{avif,webp,png,jpg,jpeg}",
+  ["../../../assets/**/*.{avif,webp,png,jpg,jpeg}", "!../../../assets/scenes/**"],
   { eager: true },
 );
 
@@ -41,4 +41,14 @@ const fallbackHero: ImageMetadata = (() => {
 /** Resolve a detail page's hero artwork by route folder + detail slug; falls back to the shared `src/assets/hero.<ext>` asset when no per-entity asset exists. */
 export function resolveEntityHero(folder: string, slug: string): ImageMetadata {
   return entityHeroes.get(heroAssetKey(folder, slug))?.image ?? fallbackHero;
+}
+
+/** The detail page's own hero artwork, or undefined when it would use the shared fallback. */
+export function findEntityHero(folder: string, slug: string): ImageMetadata | undefined {
+  return entityHeroes.get(heroAssetKey(folder, slug))?.image;
+}
+
+/** Hero artwork of a listing or standalone page (`src/assets/<slug>-hero.<ext>`), or the fallback. */
+export function resolvePageHero(slug: string | undefined): ImageMetadata {
+  return (slug && entityHeroes.get(`${slug}-hero`)?.image) || fallbackHero;
 }

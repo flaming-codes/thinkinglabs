@@ -39,148 +39,83 @@ const hasAttempts = question.attempts.length > 0;
 >
   <EntityFacts slot="meta" facts={[{ label: "Status", value: question.status }]} />
 
-  <div class="tl-lede">
-    <p class="tl-eyebrow">Context</p>
-    <p class="tl-lede-text">{question.context}</p>
-  </div>
-  <div class="tl-lede">
-    <p class="tl-eyebrow">Ideal responder</p>
-    <p class="tl-lede-text">{question.idealResponder}</p>
-  </div>
+  <section class="tl-note">
+    <h2 class="tl-note-label">Context</h2>
+    <p>{question.context}</p>
+  </section>
+  <section class="tl-note">
+    <h2 class="tl-note-label">Ideal responder</h2>
+    <p>{question.idealResponder}</p>
+  </section>
 
   <slot />
 
   {
     hasAttempts && (
-      <div class="tl-lede">
-        <p class="tl-eyebrow">Attempts</p>
-        <ol class="tl-attempts">
+      <section class="tl-note">
+        <h2 class="tl-note-label">Attempts</h2>
+        <ol>
           {question.attempts.map((attempt) => (
             <li>{attempt}</li>
           ))}
         </ol>
-      </div>
+      </section>
     )
   }
 
   <form class="tl-answer" method="post" action={question.responseAction} enctype="text/plain">
-    <p class="tl-eyebrow">Submit an answer</p>
-    <p class="tl-answer-deck">Send a concise answer, pointers, or a route to someone who knows.</p>
+    <h2>Submit an answer</h2>
+    <p>Send a concise answer, pointers, or a route to someone who knows.</p>
     <input type="hidden" name="questionSlug" value={question.slug} />
-    <label>
-      <span>Name</span>
-      <input name="responder.name" required />
+    <label class="tl-field">
+      <span>Name (required)</span>
+      <input name="responder.name" autocomplete="name" required />
     </label>
-    <label>
+    <label class="tl-field">
       <span>Contact</span>
-      <input name="responder.contact" />
+      <input name="responder.contact" autocomplete="email" />
     </label>
-    <label>
-      <span>Pointers</span>
-      <input name="pointers" placeholder="URLs or references" />
+    <label class="tl-field is-wide">
+      <span>Pointers (URLs or references)</span>
+      <input name="pointers" />
     </label>
-    <label class="is-wide">
-      <span>Answer</span>
+    <label class="tl-field is-wide">
+      <span>Answer (required)</span>
       <textarea name="body" required></textarea>
     </label>
-    <button type="submit">Send for triage</button>
+    <button type="submit" class="tl-button">Send for triage</button>
   </form>
 </EntityDetail>
 
+
 <style>
-  .tl-lede {
-    display: flex;
-    flex-direction: column;
-    gap: 0.4rem;
-    margin-block: 1.5em;
-  }
-
-  .tl-eyebrow {
-    margin: 0;
-    font-size: 0.75rem;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    opacity: 0.5;
-  }
-
-  .tl-lede-text {
-    margin: 0;
-    font-size: 1.15rem;
-    line-height: 1.4;
-  }
-
-  .tl-attempts {
-    margin: 0;
-    padding-left: 1.2rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.6rem;
-  }
-
   .tl-answer {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.75rem;
-    margin-block: 2.5em 1.5em;
-    padding-top: 1.5rem;
-    border-top: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+    gap: 1.1rem 1rem;
+    margin-top: 4rem;
+    padding-top: 1.75rem;
+    border-top: 1px solid var(--tl-line);
   }
 
-  .tl-answer .tl-eyebrow,
-  .tl-answer-deck {
+  .tl-answer h2,
+  .tl-answer p,
+  .tl-answer .is-wide {
     grid-column: 1 / -1;
-  }
-
-  .tl-answer-deck {
     margin: 0;
-    font-size: 0.95rem;
-    opacity: 0.6;
   }
 
-  .tl-answer label {
-    display: flex;
-    flex-direction: column;
-    gap: 0.4rem;
-    font-size: 0.7rem;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-    opacity: 0.6;
+  .tl-answer p {
+    margin-top: -0.75rem;
   }
 
-  .tl-answer label.is-wide,
-  .tl-answer button {
-    grid-column: 1 / -1;
+  .tl-answer .tl-button {
+    justify-self: start;
   }
 
-  .tl-answer input,
-  .tl-answer textarea {
-    width: 100%;
-    padding: 0.55rem 0.7rem;
-    border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
-    background: transparent;
-    color: inherit;
-    font: inherit;
-    text-transform: none;
-    letter-spacing: 0;
-  }
-
-  .tl-answer textarea {
-    min-height: 8rem;
-    resize: vertical;
-  }
-
-  .tl-answer button {
-    padding: 0.7rem 1rem;
-    border: 1px solid currentColor;
-    background: var(--tl-ink);
-    color: var(--tl-bg);
-    cursor: pointer;
-    font: inherit;
-  }
-
-  @media (max-width: 640px) {
+  @media (max-width: 40rem) {
     .tl-answer {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 </style>

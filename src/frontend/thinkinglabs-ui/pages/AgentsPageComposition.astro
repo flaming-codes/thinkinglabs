@@ -1,7 +1,8 @@
 ---
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
-import AppShell from "../components/AppShell.astro";
+import heroImage from "../../../assets/thoughts/agent-harness-is-the-new-ide.webp";
+import DetailPage from "../components/DetailPage.astro";
 import { AGENT_USE_CASES } from "../../../lib/static-pages.ts";
 import { GITHUB_URL } from "../../../lib/site.ts";
 
@@ -87,346 +88,217 @@ const feeds: { url: string; description: string }[] = [
 ];
 ---
 
-<AppShell activeNav="Agents">
-  <section class="tl-page-head is-spacious">
-    <div class="tl-eyebrow">/agents</div>
-    <h1>For agents.</h1>
-    <p class="tl-page-sub">
-        A public corpus with readable Markdown, JSON APIs, and feeds. Read those files directly or
-        run the MCP server from a local checkout to filter and query the corpus.
-    </p>
-  </section>
-
-  <section class="tl-agents-thesis">
+<DetailPage
+  title="For agents"
+  deck="A public corpus with readable Markdown, JSON APIs, and feeds. Read those files directly or run the MCP server from a local checkout to filter and query the corpus."
+  heroImage={heroImage}
+  body="wide"
+>
+  <section class="tl-row">
     <h2>When to use thinkinglabs</h2>
-    <p>{AGENT_USE_CASES}</p>
-    <p>
-      Start with <a class="tl-agents-link" href="/llms.txt">llms.txt</a> or see the{" "}
-      <a class="tl-agents-link" href="/docs/api">thinkinglabs API documentation</a> and{" "}
-      <a class="tl-agents-link" href="/docs/mcp">thinkinglabs MCP server guide</a>.
-    </p>
-  </section>
-
-  <section>
-    <header class="tl-about-section-head is-compact">
-      <div class="tl-eyebrow">01 / llms.txt</div>
-      <h2>
-        An index of every
-        <br />
-        public surface.
-      </h2>
-    </header>
-    <div class="tl-agents-prose">
+    <div class="detail-prose">
+      <p>{AGENT_USE_CASES}</p>
       <p>
-        <a class="tl-agents-link" href="/llms.txt">/llms.txt</a> is a single text file that lists
-        every page, listing, detail pattern, JSON API, data file, and feed on the site, grouped
-        by section. It also advertises Markdown siblings for page-shaped routes and the token
-        estimate convention used by machine-readable payloads. It is regenerated at build time
-        from the same surface inventory the top navigation uses, so it never drifts.
-      </p>
-      <p class="is-muted">
-        Hand it to a model as a starting point and it will know what is here without crawling.
+        Start with <a href="/llms.txt">llms.txt</a> or see the{" "}
+        <a href="/docs/api">thinkinglabs API documentation</a> and{" "}
+        <a href="/docs/mcp">thinkinglabs MCP server guide</a>.
       </p>
     </div>
   </section>
 
-  <section>
-    <header class="tl-about-section-head is-compact">
-      <div class="tl-eyebrow">02 / agent-readable files</div>
-      <h2>
-        Capabilities,
-        <br />
-        permissions, and tokens.
-      </h2>
+  <section class="tl-row">
+    <header>
+      <h2>llms.txt</h2>
+      <p>An index of every public surface.</p>
     </header>
-    <div class="tl-agents-list">
-      <article class="tl-agents-row">
-        <code class="tl-agents-uri"><a href="/skill.md">/skill.md</a></code>
-        <p>Capability signaling for the public corpus, JSON APIs, feeds, and MCP tools.</p>
-      </article>
-      <article class="tl-agents-row">
-        <code class="tl-agents-uri"><a href="/agent-permissions.json">/agent-permissions.json</a></code>
-        <p>Automated-access policy with preferred entrypoints and rate-limit guidance.</p>
-      </article>
-      <article class="tl-agents-row">
-        <code class="tl-agents-uri">agent_metadata.approx_token_count</code>
-        <p>Approximate chars/4 token budget surfaced in detail Markdown envelopes and JSON APIs.</p>
-      </article>
+    <div class="detail-prose">
+      <p>
+        <a href="/llms.txt">/llms.txt</a> is a single text file that lists
+          every page, listing, detail pattern, JSON API, data file, and feed on the site, grouped
+          by section. It also advertises Markdown siblings for page-shaped routes and the token
+          estimate convention used by machine-readable payloads. It is regenerated at build time
+          from the same surface inventory the top navigation uses, so it never drifts.
+        </p>
+        <p class="is-quiet">
+          Hand it to a model as a starting point and it will know what is here without crawling.
+        </p>
     </div>
   </section>
 
-  <section>
-    <header class="tl-about-section-head is-compact">
-      <div class="tl-eyebrow">03 / MCP server</div>
-      <h2>
-        One server,
-        <br />
-        two transports.
-      </h2>
+  <section class="tl-row">
+    <header>
+      <h2>Agent-readable files</h2>
+      <p>Capabilities, permissions, and tokens.</p>
     </header>
-    <div class="tl-agents-prose">
+    <div class="detail-prose">
+      <div class="tl-lines">
+        <div class="is-columns">
+          <code><a href="/skill.md">/skill.md</a></code>
+          <p>Capability signaling for the public corpus, JSON APIs, feeds, and MCP tools.</p>
+        </div>
+        <div class="is-columns">
+          <code><a href="/agent-permissions.json">/agent-permissions.json</a></code>
+          <p>Automated-access policy with preferred entrypoints and rate-limit guidance.</p>
+        </div>
+        <div class="is-columns">
+          <code>agent_metadata.approx_token_count</code>
+          <p>Approximate chars/4 token budget surfaced in detail Markdown envelopes and JSON APIs.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tl-row">
+    <header>
+      <h2>MCP server</h2>
+      <p>One server, two transports.</p>
+    </header>
+    <div class="detail-prose">
       <p>
         Built on{" "}
-        <a class="tl-agents-link" href="https://modelcontextprotocol.io">Model Context Protocol</a>{" "}
-        and <code>@modelcontextprotocol/sdk</code>. The same factory backs a stdio entrypoint
-        (<code>servers/thinkinglabs-mcp/</code>) and a standalone{" "}
-        <strong>Streamable HTTP</strong> entrypoint (<code>servers/thinkinglabs-mcp-http/</code>),
-        so both share the same public query and resource behavior. Question submissions are available
-        in local installs. Schema version <code>0.1.0</code>; public-only; auth disabled.
-      </p>
-    </div>
+          <a href="https://modelcontextprotocol.io">Model Context Protocol</a>{" "}
+          and <code>@modelcontextprotocol/sdk</code>. The same factory backs a stdio entrypoint
+          (<code>servers/thinkinglabs-mcp/</code>) and a standalone{" "}
+          <strong>Streamable HTTP</strong> entrypoint (<code>servers/thinkinglabs-mcp-http/</code>),
+          so both share the same public query and resource behavior. Question submissions are available
+          in local installs. Schema version <code>0.1.0</code>; public-only; auth disabled.
+        </p>
 
-    <div class="tl-agents-list">
-      <article class="tl-agents-row">
-        <code class="tl-agents-uri">pnpm mcp:thinkinglabs -- --repo-root &lt;path&gt;</code>
-        <p>Local stdio entrypoint. Reads from your checkout; useful when iterating on the corpus.</p>
-      </article>
-    </div>
+      <div class="tl-lines">
+        <div class="is-columns">
+          <code>pnpm mcp:thinkinglabs -- --repo-root &lt;path&gt;</code>
+          <p>Local stdio entrypoint. Reads from your checkout; useful when iterating on the corpus.</p>
+        </div>
+      </div>
 
-    <div class="tl-agents-subhead">
-      <div class="tl-eyebrow">Static views</div>
-      <div class="tl-mono is-right">{staticResources.length} resources</div>
-    </div>
-    <div class="tl-agents-list">
-      {staticResources.map((res) => (
-        <article class="tl-agents-row">
-          <code class="tl-agents-uri">{res.uri}</code>
-          <p>{res.description}</p>
-        </article>
-      ))}
-    </div>
-
-    <div class="tl-agents-subhead">
-      <div class="tl-eyebrow">Templates</div>
-      <div class="tl-mono is-right">parameterised</div>
-    </div>
-    <div class="tl-agents-list">
-      {templateResources.map((res) => (
-        <article class="tl-agents-row">
-          <code class="tl-agents-uri">{res.uri}</code>
-          <p>{res.description}</p>
-        </article>
-      ))}
-    </div>
-
-    <div class="tl-agents-subhead">
-      <div class="tl-eyebrow">Meta</div>
-      <div class="tl-mono is-right">contracts &amp; models</div>
-    </div>
-    <div class="tl-agents-list">
-      {metaResources.map((res) => (
-        <article class="tl-agents-row">
-          <code class="tl-agents-uri">{res.uri}</code>
-          <p>{res.description}</p>
-        </article>
-      ))}
-    </div>
-
-    <div class="tl-agents-subhead">
-      <div class="tl-eyebrow">Tools</div>
-      <div class="tl-mono is-right">{tools.length} callable</div>
-    </div>
-    <div class="tl-agents-list">
-      {tools.map((tool) => (
-        <article class="tl-agents-row">
-          <code class="tl-agents-uri">{tool.name}</code>
-          <div>
-            <h3 class="tl-agents-tool-title">{tool.title}</h3>
-            <p>{tool.description}</p>
+      <h3>Static views <span class="is-quiet tl-agents-note">{staticResources.length} resources</span></h3>
+      <div class="tl-lines">
+        {staticResources.map((res) => (
+          <div class="is-columns">
+            <code>{res.uri}</code>
+            <p>{res.description}</p>
           </div>
-        </article>
-      ))}
+        ))}
+      </div>
+
+      <h3>Templates <span class="is-quiet tl-agents-note">parameterised</span></h3>
+      <div class="tl-lines">
+        {templateResources.map((res) => (
+          <div class="is-columns">
+            <code>{res.uri}</code>
+            <p>{res.description}</p>
+          </div>
+        ))}
+      </div>
+
+      <h3>Meta <span class="is-quiet tl-agents-note">contracts &amp; models</span></h3>
+      <div class="tl-lines">
+        {metaResources.map((res) => (
+          <div class="is-columns">
+            <code>{res.uri}</code>
+            <p>{res.description}</p>
+          </div>
+        ))}
+      </div>
+
+      <h3>Tools <span class="is-quiet tl-agents-note">{tools.length} callable</span></h3>
+      <div class="tl-lines">
+        {tools.map((tool) => (
+          <div class="is-columns">
+            <code>{tool.name}</code>
+            <div>
+              <h4>{tool.title}</h4>
+              <p>{tool.description}</p>
+            </div>
+          </div>
+        ))}
+      </div>
     </div>
   </section>
 
-  <section>
-    <header class="tl-about-section-head is-compact">
-      <div class="tl-eyebrow">04 / JSON APIs</div>
-      <h2>
-        One endpoint per kind,
-        <br />
-        no auth.
-      </h2>
+  <section class="tl-row">
+    <header>
+      <h2>JSON APIs</h2>
+      <p>One endpoint per kind, no auth.</p>
     </header>
-    <div class="tl-agents-prose">
+    <div class="detail-prose">
       <p>
         Every listed kind also has a flat JSON dump at{" "}
-        <code>/api/&lt;kind&gt;.json</code>. Useful when you want the full set in one round-trip
-        instead of paging an MCP view.
-      </p>
-    </div>
-    <div class="tl-agents-list">
-      {apis.map((api) => (
-        <article class="tl-agents-row">
-          <code class="tl-agents-uri"><a href={api.url}>{api.url}</a></code>
-          <p>{api.description}</p>
-        </article>
-      ))}
+          <code>/api/&lt;kind&gt;.json</code>. Useful when you want the full set in one round-trip
+          instead of paging an MCP view.
+        </p>
+      <div class="tl-lines">
+        {apis.map((api) => (
+          <div class="is-columns">
+            <code><a href={api.url}>{api.url}</a></code>
+            <p>{api.description}</p>
+          </div>
+        ))}
+      </div>
     </div>
   </section>
 
-  <section>
-    <header class="tl-about-section-head is-compact">
-      <div class="tl-eyebrow">05 / feeds</div>
-      <h2>
-        Subscribe to the
-        <br />
-        deltas.
-      </h2>
+  <section class="tl-row">
+    <header>
+      <h2>Feeds</h2>
+      <p>Subscribe to the deltas.</p>
     </header>
-    <div class="tl-agents-prose">
+    <div class="detail-prose">
       <p>
         The deterministic feeds are regenerated on every build. Brain-diff feeds are added to the
-        public surface list when the local artifact pipeline has generated them.
-      </p>
-    </div>
-    <div class="tl-agents-list">
-      {feeds.map((feed) => (
-        <article class="tl-agents-row">
-          <code class="tl-agents-uri"><a href={feed.url}>{feed.url}</a></code>
-          <p>{feed.description}</p>
-        </article>
-      ))}
+          public surface list when the local artifact pipeline has generated them.
+        </p>
+      <div class="tl-lines">
+        {feeds.map((feed) => (
+          <div class="is-columns">
+            <code><a href={feed.url}>{feed.url}</a></code>
+            <p>{feed.description}</p>
+          </div>
+        ))}
+      </div>
     </div>
   </section>
 
-  <section>
-    <header class="tl-about-section-head is-compact">
-      <div class="tl-eyebrow">06 / connect</div>
-      <h2>
-        Run MCP locally.
-      </h2>
+  <section class="tl-row">
+    <header>
+      <h2>Connect</h2>
+      <p>Run MCP locally.</p>
     </header>
-    <div class="tl-agents-prose">
+    <div class="detail-prose">
       <p>
         Clone the repository and install dependencies to run either transport. See the{" "}
-        <a class="tl-agents-link" href="/docs/mcp">MCP server guide</a> for setup.
-      </p>
-    </div>
-    <div class="tl-agents-code-block">
-      <div class="tl-eyebrow">Local — stdio against your own checkout</div>
-      <pre><code>{`git clone ${GITHUB_URL}.git
-cd thinkinglabs
-vp install
-pnpm mcp:thinkinglabs -- --repo-root .`}</code></pre>
-    </div>
-    <div class="tl-agents-prose">
-      <p class="is-muted">
-        For agents that just need a starting URL, point them at{" "}
-        <a class="tl-agents-link" href="/llms.txt">/llms.txt</a> and let them fan out from there.
-      </p>
+          <a href="/docs/mcp">MCP server guide</a> for setup.
+        </p>
+      <p class="is-quiet">Local — stdio against your own checkout</p>
+        <pre tabindex="0"><code>{`git clone ${GITHUB_URL}.git
+  cd thinkinglabs
+  vp install
+  pnpm mcp:thinkinglabs -- --repo-root .`}</code></pre>
+      <p class="is-quiet">
+          For agents that just need a starting URL, point them at{" "}
+          <a href="/llms.txt">/llms.txt</a> and let them fan out from there.
+        </p>
     </div>
   </section>
-</AppShell>
+</DetailPage>
 
 <style>
-  /* Every block sits in the shared centred column; without this the section
-     heads, prose and code block run edge to edge on phones. */
-  .tl-agents-thesis,
-  .tl-agents-list,
-  .tl-agents-prose,
-  .tl-agents-subhead,
-  .tl-agents-code-block,
-  .tl-about-section-head {
-    width: var(--tl-center);
-    margin-inline: auto;
+  .tl-lines {
+    --tl-lines-label: minmax(10rem, 17rem);
   }
 
-  .tl-agents-thesis p {
-    color: var(--tl-muted);
-    font-size: 15px;
-    line-height: 1.65;
-  }
-
-  .tl-agents-prose {
-    padding-top: 24px;
-    color: var(--tl-prose-ink);
-    font-size: 17px;
-    line-height: 1.78;
-    overflow-wrap: break-word;
-  }
-
-  .tl-agents-prose p + p {
-    margin-top: 16px;
-  }
-
-  .tl-agents-prose code {
-    overflow-wrap: anywhere;
-  }
-
-  .tl-about-section-head,
-  .tl-agents-subhead {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 24px;
-    padding: 0 0 18px;
-    border-bottom: 1px solid var(--tl-line);
-  }
-
-  .tl-about-section-head.is-compact {
-    padding-top: 64px;
-  }
-
-  .tl-agents-list {
-    display: grid;
-  }
-
-  .tl-agents-row {
-    position: relative;
-    display: grid;
-    grid-template-columns: minmax(10rem, 15rem) minmax(0, 1fr);
-    gap: 22px;
-    align-items: baseline;
-    padding: 30px 0;
-    border-bottom: 1px solid var(--tl-line);
-  }
-
-  .tl-agents-tool-title,
-  .tl-about-section-head h2 {
-    font-size: clamp(25px, 3vw, 38px);
-    font-weight: 600;
-    line-height: 1.02;
-    letter-spacing: -0.03em;
-  }
-
-  .tl-agents-code-block {
-    display: grid;
-    gap: 14px;
-    min-width: 0;
-    margin-block: 24px;
-    background: var(--tl-panel);
-    box-shadow: var(--tl-shadow);
-    padding: clamp(1.1rem, 3vw, 2rem);
-  }
-
-  /* Shell commands keep their line breaks; long lines scroll inside the block
-     instead of widening the page. */
-  .tl-agents-code-block pre {
+  .tl-lines p {
     margin: 0;
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-    font-size: 13px;
-    line-height: 1.6;
   }
 
-  .tl-agents-uri {
-    font-family: var(--tl-font);
-    font-size: 0.88em;
-    overflow-wrap: anywhere;
+  .tl-lines h4 {
+    margin: 0;
+    font-size: inherit;
+    font-weight: 500;
   }
 
-  @media (max-width: 767px) {
-    .tl-agents-row {
-      grid-template-columns: 1fr;
-      gap: 12px;
-    }
-
-    .tl-about-section-head {
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 14px;
-    }
+  .tl-agents-note {
+    margin-left: 0.35rem;
+    font-weight: 400;
   }
 </style>

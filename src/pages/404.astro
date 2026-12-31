@@ -12,20 +12,19 @@ import ThinkinglabsUiPage from "../layouts/ThinkinglabsUiPage.astro";
 >
   <DetailPage
     title="Not found"
-    heroAlt="Page not found"
     heroImage={heroImage}
-    metadata={[{ label: "Error 404" }]}
+    kicker={{ label: "Error 404" }}
   >
     <p>
       The URL you followed does not match anything in the source tree. Pages
       here are generated from a public markdown repository, so links break when
       files are renamed, retired, or merged into something else.
     </p>
-    <p>
-      <a class="tl-token-link" href="/">Back to the index</a> ·
-      <a class="tl-token-link" href="/sitemap.xml">Sitemap</a> ·
-      <a class="tl-token-link" href="/llms.txt">Agent index</a> ·
-      <a class="tl-token-link" href="/404.md">Markdown help</a>
-    </p>
+    <ul>
+      <li><a href="/">Back to the index</a></li>
+      <li><a href="/sitemap.xml">Sitemap</a></li>
+      <li><a href="/llms.txt">Agent index</a></li>
+      <li><a href="/404.md">Markdown help</a></li>
+    </ul>
   </DetailPage>
 </ThinkinglabsUiPage>

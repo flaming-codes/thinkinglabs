@@ -12,15 +12,14 @@ import ThinkinglabsUiPage from "../layouts/ThinkinglabsUiPage.astro";
 >
   <DetailPage
     title="Something broke"
-    heroAlt="Something broke"
     heroImage={heroImage}
-    metadata={[{ label: "Error 500" }]}
+    kicker={{ label: "Error 500" }}
   >
     <p>
       The server could not finish rendering this page. The cause is on this
       side, not yours. Reloading sometimes helps; otherwise the index is the
       safe way back into the site.
     </p>
-    <p><a class="tl-token-link" href="/">Back to the index</a></p>
+    <p><a href="/">Back to the index</a></p>
   </DetailPage>
 </ThinkinglabsUiPage>

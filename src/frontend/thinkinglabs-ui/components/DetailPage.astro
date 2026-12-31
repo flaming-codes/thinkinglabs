@@ -12,16 +12,27 @@ import type { AgentAccessConfig } from "./AgentAccess.astro";
 export type { AgentAccessConfig, DetailMetadataItem, DetailLink, DetailLinkGroup };
 
 interface Props {
-  /** Page title; rendered in the hero overlay and as the document heading. */
+  /** Page title; the document heading that passes through the glass. */
   title: string;
-  /** Header metadata entries, joined with "·". Empty/omitted hides the line. */
+  /** Short line beside the title, for pages that introduce themselves. */
+  deck?: string | undefined;
+  /** Dates or labels shown beside the title. The listing the page belongs to is linked on its own. */
+  kicker?: DetailMetadataItem | undefined;
+  /** Facts beside the text. Empty/omitted hides them. */
   metadata?: DetailMetadataItem[] | undefined;
-  /** Optional tag list rendered under the metadata line. */
+  /** Optional tag list, shown as one more fact. */
   tags?: string[] | undefined;
-  /** Hero artwork; the scroll-driven nav badge reveal is timed against this image. */
+  /** Photo behind the glass. */
   heroImage: ImageMetadata;
-  /** Hero image alt text; defaults to the title. */
+  /** Photo for the dark theme, when it differs. */
+  heroDarkImage?: ImageMetadata | undefined;
+  /** Alternative text for the photo; leave out when it is only atmosphere. */
   heroAlt?: string | undefined;
+  /**
+   * `article` sets the slot as one text column beside the facts. `sections` leaves the rows to the
+   * page: each is a `.tl-row` with its heading in the left column. `wide` is the same with more room.
+   */
+  body?: "article" | "sections" | "wide" | undefined;
   /** Resolved link groups; the footer is omitted when empty and no `aside` slot is present. */
   linkGroups?: DetailLinkGroup[] | undefined;
   /** Optional clean Markdown/copy affordance for agent-readable context. */
@@ -30,10 +41,14 @@ interface Props {
 
 const {
   title,
+  deck,
+  kicker,
   metadata = [],
   tags = [],
   heroImage,
+  heroDarkImage,
   heroAlt,
+  body = "article",
   linkGroups = [],
   agentAccess,
 } = Astro.props;
@@ -45,17 +60,25 @@ const hasMeta = Astro.slots.has("meta");
 const hasAside = Astro.slots.has("aside");
 ---
 
-<PageShell>
-  <DetailHero title={title} heroImage={heroImage} heroAlt={heroAlt}>
-    {hasNav ? <slot name="nav" slot="nav" /> : <SiteNav slot="nav" />}
-  </DetailHero>
+<PageShell image={heroImage} darkImage={heroDarkImage} imageAlt={heroAlt}>
+  {hasNav ? <slot name="nav" slot="nav" /> : <SiteNav slot="nav" />}
 
-  <DetailBody metadata={metadata} tags={tags} agentAccess={agentAccess}>
-    {hasMeta && <slot name="meta" slot="meta" />}
-    <slot />
-  </DetailBody>
+  <DetailHero title={title} deck={deck} kicker={kicker} />
 
-  <DetailFooter linkGroups={linkGroups}>
-    {hasAside && <slot name="aside" slot="aside" />}
-  </DetailFooter>
+  <div class:list={["tl-document", { "is-wide": body === "wide" }]}>
+    {
+      body === "article" ? (
+        <DetailBody metadata={metadata} tags={tags} agentAccess={agentAccess}>
+          {hasMeta && <slot name="meta" slot="meta" />}
+          <slot />
+        </DetailBody>
+      ) : (
+        <slot />
+      )
+    }
+
+    <DetailFooter linkGroups={linkGroups}>
+      {hasAside && <slot name="aside" slot="aside" />}
+    </DetailFooter>
+  </div>
 </PageShell>

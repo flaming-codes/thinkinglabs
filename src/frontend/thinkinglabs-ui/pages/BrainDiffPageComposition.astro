@@ -1,5 +1,6 @@
 ---
-import AppShell from "../components/AppShell.astro";
+import heroImage from "../../../assets/changed-my-mind-hero.webp";
+import DetailPage from "../components/DetailPage.astro";
 import type { DiffDay, DiffEntry } from "../types";
 
 interface Props {
@@ -26,114 +27,62 @@ function deltaLabel(entry: DiffEntry): string {
     return `${entry.words.toLocaleString()} words`;
   }
 
-  return "—";
-}
-
-function deltaTone(entry: DiffEntry): "up" | "down" | "neutral" {
-  if (entry.from === undefined || entry.to === undefined) {
-    return "neutral";
-  }
-
-  if (entry.to > entry.from) {
-    return "up";
-  }
-
-  if (entry.to < entry.from) {
-    return "down";
-  }
-
-  return "neutral";
+  return "";
 }
 ---
 
-<AppShell activeNav="Brain-diff">
-  <section class="tl-page-head">
-    <div class="tl-eyebrow">/feed/brain-diff</div>
-    <div class="tl-page-head-grid">
-      <h1>Diff.</h1>
-      <p>
-        Substantive changes across all kinds, generated from git history. Boring edits are filtered
-        out so review focuses on meaningful updates.
-      </p>
-    </div>
-  </section>
-
-  {days.map((day) => (
-    <section class="tl-day-section">
-      <header class="tl-day-head">
+<DetailPage
+  title="Diff."
+  deck="Substantive changes across all kinds, generated from git history. Boring edits are filtered out so review focuses on meaningful updates."
+  heroImage={heroImage}
+  body="wide"
+>
+  {
+    days.map((day) => (
+      <section class="tl-row">
         <h2>{day.day}</h2>
-        <div></div>
-      </header>
+        <ul class="tl-lines" role="list">
+          {day.entries.map((entry) => (
+            <li class="is-columns">
+              <span class="is-sub">
+                {entry.kind} {entry.action}
+              </span>
+              <div>
+                <h3>{entry.title}</h3>
+                {entry.why && <p>“{entry.why}”</p>}
+                {deltaLabel(entry) && <p class="is-sub">{deltaLabel(entry)}</p>}
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))
+  }
 
-      {day.entries.map((entry) => (
-        <article class="tl-day-entry">
-          <div class="tl-mono">
-            {entry.kind}
-            <span>{entry.action}</span>
-          </div>
-          <div>
-            <h3>{entry.title}</h3>
-            {entry.why && <p>“{entry.why}”</p>}
-          </div>
-          <div class:list={["tl-mono", "is-right", `is-${deltaTone(entry)}`]}>{deltaLabel(entry)}</div>
-        </article>
-      ))}
-    </section>
-  ))}
-
-  <footer class="tl-quote-foot is-inline">
-    <span>/feed/brain-diff.xml · /feed/brain-diff.json</span>
-    {build && <span>last build {build}</span>}
-  </footer>
-</AppShell>
+  <section class="tl-row">
+    <header>
+      <h2>Feeds</h2>
+      {build && <p>last build {build}</p>}
+    </header>
+    <ul class="tl-lines" role="list">
+      <li>/feed/brain-diff.xml</li>
+      <li>/feed/brain-diff.json</li>
+    </ul>
+  </section>
+</DetailPage>
 
 <style>
-  .tl-day-section {
-    width: var(--tl-center);
-    margin-inline: auto;
+  .tl-lines {
+    --tl-lines-label: 10rem;
   }
 
-  .tl-day-head {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 24px;
-    padding: 0 0 18px;
-    border-bottom: 1px solid var(--tl-line);
+  .tl-lines h3 {
+    margin: 0;
+    font-size: inherit;
+    font-weight: 450;
   }
 
-  .tl-day-entry {
-    position: relative;
-    display: grid;
-    grid-template-columns: 56px minmax(0, 1fr) auto;
-    gap: 22px;
-    align-items: baseline;
-    padding: 30px 0;
-    border-bottom: 1px solid var(--tl-line);
-  }
-
-  .tl-quote-foot {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 8px 24px;
-    width: var(--tl-center);
-    margin-inline: auto;
-    padding: 32px 0 18vh;
-    color: var(--tl-muted);
-    font-size: var(--tl-type-mono-xs);
-    letter-spacing: 0.08em;
-    overflow-wrap: anywhere;
-  }
-
-  @media (max-width: 767px) {
-    .tl-day-section {
-      width: min(100% - 40px, 43.75rem);
-    }
-
-    .tl-day-entry {
-      grid-template-columns: 1fr;
-      gap: 12px;
-    }
+  .tl-lines p {
+    margin: 0.2rem 0 0;
   }
 </style>

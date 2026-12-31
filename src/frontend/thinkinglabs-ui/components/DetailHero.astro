@@ -1,55 +1,38 @@
 ---
-import type { ImageMetadata } from "astro";
-import { Image } from "astro:assets";
-import SiteNav from "./SiteNav.astro";
+import { describeMetadata } from "../lib/detail-metadata.ts";
+import type { DetailMetadataItem } from "../lib/detail-metadata.ts";
+import { parentSection } from "../lib/site-links.ts";
 
 interface Props {
-  /** Heading rendered in the hero overlay; also the default image alt. */
+  /** Document heading; starts on paper and passes through the edge of the glass. */
   title: string;
-  /** Hero artwork; the scroll-driven nav badge reveal is timed against this image. */
-  heroImage: ImageMetadata;
-  /** Hero image alt text; defaults to the title. */
-  heroAlt?: string | undefined;
+  /** Short line beside the title. */
+  deck?: string | undefined;
+  /** Date or label beside the title. */
+  kicker?: DetailMetadataItem | undefined;
 }
 
-const { title, heroImage, heroAlt } = Astro.props;
+const { title, deck, kicker } = Astro.props;
+const parent = parentSection(Astro.url.pathname);
+const note = kicker && describeMetadata(kicker);
+const long = title.length > 130 ? "very" : title.length > 72 ? "" : undefined;
 ---
 
-<div class="tl-hero-frame relative h-svh p-2">
-  <Image
-    src={heroImage}
-    alt={heroAlt ?? title}
-    widths={[480, 768, 1024, 1280, 1600, 2048]}
-    sizes="(min-width: 768px) 75vw, 100vw"
-    format="webp"
-    quality={80}
-    loading="eager"
-    decoding="sync"
-    fetchpriority="high"
-    class="tl-hero-media h-full w-full object-cover md:w-3/4"
-  />
-
-  {/* Default to the site nav; the slot lets a page swap in a different nav. */}
-  <slot name="nav"><SiteNav /></slot>
-
-  <aside class="absolute top-1/2 -translate-y-1/2 left-4 right-4 md:right-auto md:max-w-3/4">
-    <!-- Needs to stay gray-50 regardless of theme -->
-    <h2 class="font-normal text-gray-50">{title}</h2>
-  </aside>
-</div>
+<header class="tl-opening">
+  <div class="tl-kicker">
+    {parent && <a class="tl-kicker-parent" href={parent.href}>{parent.label}</a>}
+    {note && (note.iso ? <time datetime={note.iso}>{note.value}</time> : <span>{note.value}</span>)}
+    {deck && <p class="tl-deck">{deck}</p>}
+  </div>
+  <h1 class="tl-title" data-glass-title data-long={long}>{title}</h1>
+</header>
 
 <style>
-  /* The hero declares the `--tl-hero` view-timeline on its media and exposes
-     it to the fixed nav badge (a descendant of this frame) via timeline-scope.
-     The badge's reveal animation lives in SiteNav; this side only publishes
-     the timeline. @supports skips it where scroll-driven animations are unavailable. */
-  @supports (animation-timeline: view()) {
-    .tl-hero-frame {
-      timeline-scope: --tl-hero;
-    }
+  .tl-kicker-parent::first-letter {
+    text-transform: uppercase;
+  }
 
-    .tl-hero-media {
-      view-timeline-name: --tl-hero;
-    }
+  .tl-kicker p {
+    margin: 0;
   }
 </style>

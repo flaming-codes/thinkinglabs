@@ -12,45 +12,37 @@ const { now } = Astro.props;
 <HalfHeroLayout title="Now." heroSlug="now">
   <Fragment slot="deck">
     <p>{now.thesis}</p>
-    <p class="opacity-50">{now.season}</p>
+    <p>{now.season}</p>
   </Fragment>
 
-  <section class="flex flex-col gap-6">
-    <header>
-      <h2 class="opacity-70">Active threads.</h2>
-    </header>
-
+  <section>
+    <h2>Active threads.</h2>
     {
       now.active.length > 0 ? (
-        <ul class="flex flex-col gap-7">
-          {now.active.map((thread) => (
-            <li class="flex flex-col gap-1">
-              <h3 class="m-0">
-                {thread.href ? (
-                  <a href={thread.href} class="no-underline">
-                    {thread.title}
-                  </a>
-                ) : (
-                  thread.title
-                )}
-              </h3>
-              <p class="italic opacity-70">“{thread.currentQ}”</p>
-            </li>
-          ))}
+        <ul class="tl-entries" role="list">
+          {now.active.map((thread) => {
+            const Tag = thread.href ? "a" : "div";
+            return (
+              <li>
+                <Tag class="tl-entry" href={thread.href}>
+                  <h3>{thread.title}</h3>
+                  <p>“{thread.currentQ}”</p>
+                </Tag>
+              </li>
+            );
+          })}
         </ul>
       ) : (
-        <p class="opacity-50">Nothing active right now.</p>
+        <p class="is-quiet">Nothing active right now.</p>
       )
     }
   </section>
 
   {
     now.reading.length > 0 ? (
-      <section class="flex flex-col gap-6">
-        <header>
-          <h2 class="opacity-70">Reading.</h2>
-        </header>
-        <ul class="flex flex-col gap-2 opacity-70">
+      <section>
+        <h2>Reading.</h2>
+        <ul class="tl-lines" role="list">
           {now.reading.map((entry) => (
             <li>{entry}</li>
           ))}
@@ -61,13 +53,11 @@ const { now } = Astro.props;
 
   {
     now.notReading.length > 0 ? (
-      <section class="flex flex-col gap-6">
-        <header>
-          <h2 class="opacity-70">Not reading.</h2>
-        </header>
-        <ul class="flex flex-col gap-2 opacity-50">
+      <section>
+        <h2>Not reading.</h2>
+        <ul class="tl-lines" role="list">
           {now.notReading.map((entry) => (
-            <li class="line-through">{entry}</li>
+            <li class="is-sub"><s>{entry}</s></li>
           ))}
         </ul>
       </section>

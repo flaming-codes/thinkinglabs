@@ -1,0 +1,81 @@
+---
+import type { ImageMetadata } from "astro";
+import type { GlassConfig } from "../lib/reeded-glass.ts";
+import { resolveScene, sceneFocus, sceneId } from "../lib/scenes.ts";
+
+interface Props {
+  /** Photo behind the glass. */
+  image: ImageMetadata;
+  /** Photo for the dark theme, when it differs. */
+  darkImage?: ImageMetadata | undefined;
+  /** Alternative text; leave empty when the photo is only atmosphere. */
+  alt?: string | undefined;
+  /** Photos of linked pages, shown while their link (`data-glass-scene`) is pointed at. */
+  scenes?: readonly ImageMetadata[] | undefined;
+}
+
+const { image, darkImage, alt = "", scenes = [] } = Astro.props;
+const images = [image, ...(darkImage ? [darkImage] : []), ...scenes];
+const unique = new Map(images.map((entry) => [sceneId(entry), entry]));
+const resolved = await Promise.all(
+  [...unique].map(async ([id, entry]) => [id, await resolveScene(entry)] as const),
+);
+const config: GlassConfig = {
+  first: sceneId(image),
+  dark: darkImage && sceneId(darkImage),
+  scenes: Object.fromEntries(resolved),
+};
+const first = config.scenes[config.first]!;
+const dark = config.dark ? config.scenes[config.dark] : undefined;
+const [x, y] = sceneFocus(image);
+---
+
+{/*
+  The photo on the right of every page. As plain HTML it is an image behind drawn flutes; where a
+  graphics device is available the canvas takes over with real optics (`lib/reeded-glass.ts`).
+*/}
+<div class="tl-glass" data-glass>
+  <div class="tl-glass-pane" data-glass-pane>
+    <picture>
+      {dark && <source media="(prefers-color-scheme: dark)" srcset={dark.photo} />}
+      <img
+        src={first.photo}
+        alt={alt}
+        width={image.width}
+        height={image.height}
+        loading="eager"
+        decoding="async"
+        fetchpriority="high"
+        style={`object-position:${x * 100}% ${y * 100}%`}
+      />
+    </picture>
+  </div>
+  <canvas aria-hidden="true"></canvas>
+  <script type="application/json" is:inline data-glass-config set:html={JSON.stringify(config).replaceAll("<", "\\u003c")} />
+</div>
+
+<script>
+  import { onPageReady } from "../lib/page-lifecycle";
+
+  /** The plain image stays for people who ask for more contrast, less data, or have no graphics device. */
+  const wanted = () => {
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    return (
+      !matchMedia("(forced-colors: active), (prefers-contrast: more)").matches &&
+      !connection?.saveData &&
+      Boolean(
+        "gpu" in navigator || document.createElement("canvas").getContext("webgl2"),
+      )
+    );
+  };
+
+  onPageReady(() => {
+    const root = document.querySelector<HTMLElement>("[data-glass]");
+    const json = root?.querySelector("[data-glass-config]")?.textContent;
+    if (!root || !json || root.dataset["mounted"] || !wanted()) return;
+    root.dataset["mounted"] = "true";
+    import("../lib/reeded-glass.ts")
+      .then(({ mountReededGlass }) => mountReededGlass(root, JSON.parse(json)))
+      .catch((error: unknown) => console.warn("Reeded glass is off:", error));
+  });
+</script>
