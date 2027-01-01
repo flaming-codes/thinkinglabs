@@ -27,7 +27,7 @@
   --tl-label: 8rem;
   --tl-title-size: clamp(21px, 1.7vw, 28px);
   --tl-title-over: var(--tl-media-ink);
-  --tl-title-beside: var(--tl-ink);
+  --tl-title-split: 90deg, var(--tl-title-over) 50%, var(--tl-ink) 0;
 
   position: relative;
   min-height: 100svh;
@@ -50,7 +50,7 @@
 /* The photo runs across the screen and leaves the rest of its height to the paper. */
 .tl-page[data-hero="wide"] {
   --tl-pane-right: var(--tl-frame);
-  --tl-title-beside: var(--tl-title-over);
+  --tl-title-split: 180deg, var(--tl-title-over) 50%, var(--tl-ink) 0;
   --tl-stage-height: max(64svh, 20rem);
 }
 
@@ -165,7 +165,7 @@
   /* The gradient only paints inside the box, so the box has to hold the descenders too. */
   padding-bottom: 0.2em;
   transform: translateX(-50%);
-  background: linear-gradient(90deg, var(--tl-title-over) 50%, var(--tl-title-beside) 0);
+  background: linear-gradient(var(--tl-title-split));
   background-clip: text;
   color: transparent;
   font-size: var(--tl-title-size);
@@ -243,13 +243,16 @@
   min-height: 100svh;
 }
 
+/* Centered on the lower edge of the photo: half in front of it and half on the paper. */
 .tl-page[data-hero="wide"] .tl-title {
   grid-row: 1;
-  align-self: center;
+  align-self: end;
+  transform: translate(-50%, calc(50% - 0.2em - var(--tl-frame)));
 }
 
 .tl-page[data-hero="wide"] .tl-foot {
   grid-row: 2;
+  padding-top: 3.5rem;
 }
 
 /* On phones it needs the width of the screen and follows below the glass. */

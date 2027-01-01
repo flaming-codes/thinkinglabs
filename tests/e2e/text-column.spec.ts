@@ -47,14 +47,18 @@ test.describe("one text column on a wide screen", () => {
     });
   }
 
-  test("the thoughts open with a photo across the whole screen and space below it", async ({
+  test("the thoughts open with a wide photo, the title on its lower edge and space below", async ({
     page,
   }) => {
     await page.goto("/thoughts");
     const pane = await page.locator("[data-glass-pane]").boundingBox();
     expect(pane!.width).toBeGreaterThan(1400);
     expect(pane!.width / pane!.height).toBeGreaterThan(2);
-    expect(pane!.y + pane!.height).toBeLessThan(600);
+    const edge = pane!.y + pane!.height;
+    expect(edge).toBeLessThan(600);
+    const title = await page.locator("h1").boundingBox();
+    expect(title!.x + title!.width / 2).toBeCloseTo(720, 0);
+    expect(Math.abs(title!.y + title!.height / 2 - edge)).toBeLessThan(2);
   });
 
   test("both halves of a title scroll together", async ({ page }) => {

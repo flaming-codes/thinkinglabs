@@ -38,8 +38,8 @@ page (links, an introduction) stands at the foot of the glass, right of it. Fact
 and below them.
 
 Thoughts try another shape, `hero="wide"`: the photo runs across the screen for about
-two thirds of its height, the title stands on its middle, and the rest of the first
-screen stays empty. To go back, drop `hero: "wide"` in `ThoughtsListingPageComposition`
+two thirds of its height, the title is centered on its lower edge (half in front of the
+photo, half on the paper), and the rest of the first screen stays empty. To go back, drop `hero: "wide"` in `ThoughtsListingPageComposition`
 and `hero="wide"` in `ThoughtDetailPageComposition`.
 
 All other text shares one column, `--tl-column`, that starts just right of the glass
@@ -76,7 +76,8 @@ the glass: where the glass stands still, letters drawn into it would trail the s
 a frame. The landing tagline stays plain text. Headings must
 stay readable there without any shadow or patch behind the letters. Three settings
 per photo in `scripts/scenes/recipes.json` see to that: `focus` picks a crop that is
-calm at the right edge, halfway down; `ink` sets the letters in ink instead of white;
+calm where the title stands (at the right edge, halfway down, or at the lower edge of a
+wide photo); `ink` sets the letters in ink instead of white;
 `exposure` scales the light of the whole photo. `wide` holds other values, and a `zoom`,
 for pages with `hero="wide"`. Headings are small, so check that
 they reach 4.5:1 at desktop, tablet and phone size in both themes.

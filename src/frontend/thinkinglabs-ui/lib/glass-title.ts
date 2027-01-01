@@ -49,9 +49,12 @@ export class GlassTitle {
     const right = Math.min(own.right + PAD, pane.right);
     this.#drawn = "";
     if (!home || !context || right <= left) return;
+    /* The edge runs beside the glass, or below it where the photo is as wide as the screen. */
+    const below = own.right <= pane.right;
     const top = own.top - PAD;
     const width = right - left;
-    const height = own.height + 2 * PAD;
+    const height = below ? pane.bottom - top : own.height + 2 * PAD;
+    if (height <= 0) return;
     const ratio = Math.min(devicePixelRatio || 1, MAX_RATIO);
     this.#ratio = ratio;
     this.#start = left - pane.left;
@@ -92,7 +95,9 @@ export class GlassTitle {
         if (box) context.fillText(letter, box.left - left, box.top - top + ascent);
       }
     }
-    this.#clip = `inset(-20% -20px -20% ${pane.right - own.left}px)`;
+    this.#clip = below
+      ? `inset(${pane.bottom - own.top}px -20px -20%)`
+      : `inset(-20% -20px -20% ${pane.right - own.left}px)`;
     if (this.#live) this.#element.style.clipPath = this.#clip;
   }
 
