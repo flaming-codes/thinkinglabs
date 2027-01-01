@@ -227,51 +227,39 @@ pnpm mcp:thinkinglabs:http
 
 > Long-form prose, by recency.
 
-### The agent harness is the new IDE
+### The agent harness is becoming the primary environment for software work
 
 - **URL**: /thoughts/agent-harness-is-the-new-ide (Markdown: /thoughts/agent-harness-is-the-new-ide.md)
 - **Source**: content/thoughts/agent-harness-is-the-new-ide.md
 - **Metadata**: Tags: #agents #tools #development
 - **observations**: observations/agent-work-is-becoming-supervisory
 
-The agent harness is the new IDE.
+Calling the agent harness the new IDE sounds a bit grand until I look at how I spend my day. VS Code used to be the room where all software work happened, with the file tree, terminal, search, type errors, tests, and diffs all in one place. Those tools are still there, of course, just pushed behind the agent. Most of my day now runs inside the desktop apps for Codex and Claude Code, and the editor has turned into a fallback I open when I want to look closely at a specific line myself.
 
-That sounds grandiose until I look at my own behavior. VS Code used to be the place where software work happened: the project tree, the terminal, search, type errors, tests, notes, diffs, habits. Now those surfaces still exist, but they have slipped behind the agent. The desktop apps for Codex and Claude Code have become the primary environment, and the editor has become an implementation detail.
+Agents being able to write code already feels routine, so that isn't what changed my habits. What moved things is that the harness now keeps track of the whole task: the repository, local instructions, shell, browser, review loop, and the memory of what has already been tried. It goes from intent to a patch to a passing check without making me keep every intermediate state in my head. Traditional IDEs were built to make direct file editing feel smooth, whereas harnesses are built around delegation, inspection, and course-correction.
 
-The important shift is not that an agent can write code. It is that the harness now holds the working context: the repository, the instructions, the shell, the browser, the review loop, the memory of what has been tried, and the ability to move from intention to patch to validation without forcing me to keep every intermediate state in my head. The old IDE optimized the human's direct manipulation of files. The new one optimizes delegation, inspection, and correction.
-
-This changes the shape of craft. I still care about the same things: readable code, tight feedback loops, tests that mean something, source-of-truth boundaries, reversible decisions. But I increasingly express that craft as constraints and reviews around an agentic runtime rather than as keystrokes inside an editor. The skill is moving up a layer.
-
-There is a strange intimacy to this. VS Code was where I lived with the code. Codex and Claude Code are where I now live with the work.
+My engineering standards haven't changed much. I still care about readable code, tight feedback loops, tests that catch real regressions, clear source-of-truth boundaries, and reversible changes. I just express them at a different layer now, spending far less time typing inside an editor and far more time setting constraints and reviewing work inside an agent runtime. It feels oddly intimate: VS Code was where I lived with the code, and Codex and Claude Code are where I live with the work.
 
 ---
 
-### Agent harnesses are state machines
+### Agent harnesses behave like state machines in plain language
 
 - **URL**: /thoughts/agent-harnesses-are-state-machines (Markdown: /thoughts/agent-harnesses-are-state-machines.md)
 - **Source**: content/thoughts/agent-harnesses-are-state-machines.md
 - **Metadata**: Tags: #agents #harnesses #state-machines #workflows
 - **observations**: observations/frontier-models-follow-complex-instructions
 
-I increasingly see a properly configured agent harness as a state machine.
+A well-configured agent harness behaves a lot like a state machine, even when nobody writes down a formal graph. The states and rules live in prompts, skills, lifecycle hooks, quality gates, and tool permissions, yet the mechanics match closely: the agent starts in one state, checks the environment, picks a legal transition, takes an action, validates the outcome, and then moves forward, retries, escalates, or stops.
 
-The states do not have to be encoded as a formal graph. They can live in prompts, skills, lifecycle hooks, quality gates, and tool permissions. But the shape is the same: the agent begins in one condition, inspects the world, decides which transition is legal, performs the next action, validates the result, and either advances, retries, escalates, or stops.
+That became obvious while I was setting up a harness for an internal prototypes repository at Wild, where the agent handles the full setup around each prototype rather than writing code inside an already prepared directory. It checks whether the environment exists, verifies that the user has GitHub installed and authenticated, creates and configures the app, runs setup, commits the work, pushes a branch, and leaves behind something the team can inspect or extend. On the surface it feels like convenience, until you ask Codex to draw the state flow and see a long diagram full of preflight checks, branches, retries, missing-prerequisite paths, validation gates, and handoff points. What felt like an agent taking care of setup is a fairly detailed operating procedure running in the background.
 
-I noticed this most clearly while setting up a harness for an internal prototypes repository, where the agent is responsible for effectively doing all the work around the prototype, not merely writing code inside an already-prepared environment. It checks whether the environment exists. It makes sure the user has GitHub available and is logged in. It creates and configures the app correctly. It runs the relevant setup, commits the result, pushes the branch, and leaves the team with something that can actually be inspected or continued.
+None of that procedure had to live inside a brittle orchestration service. The repository carried its own working protocol in the harness: what to assume, what to verify, which tools are allowed, when to stop, and what counts as done. That difference separates a weak harness from a strong one. A weak harness hands the model a vague goal and hopes raw capability fills in the blanks, whereas a strong harness lays out the path as recoverable states so the model supplies judgment, code, and local adaptation without wandering through an empty field.
 
-That sounds like convenience until you ask Codex to draw the state flow. Then the hidden machine becomes visible. The diagram was longer and more complex than I expected: a real workflow with preflight checks, branches, retries, missing-prerequisite paths, validation gates, and handoff points. What I had experienced as "the agent just handles the setup" was, underneath, a fairly elaborate operating procedure.
-
-The important part is that this procedure was not trapped inside some brittle orchestration service. It was expressed in the harness. The repository carried its own working protocol: what the agent should assume, what it must verify, which tools it may use, when it should stop, and what counts as done. The harness turned a messy human setup ritual into a reusable machine.
-
-This is why harness quality matters so much. A weak harness gives the model a vague destination and hopes capability fills in the path. A strong harness defines the path as a sequence of recoverable states. The frontier model still supplies judgment, language, code, and local adaptation, but it is not wandering through an empty field. It is moving through a designed workflow.
-
-As of this writing, models like GPT-5.5 and Claude Opus 4.7 are good enough at detailed instruction following that these natural-language state machines can be surprisingly deep. Skills make this even more interesting, because they let the top-level harness stay readable while moving domain-specific procedure into nested, task-specific instruction sets. The result is not just a smarter agent. It is an agent whose operational behavior can be shaped, versioned, reviewed, and improved like infrastructure.
-
-The team benefit is immediate. People can spin up prototypes without caring about most of the setup, and without every contributor having to rediscover the local ceremony. The harness becomes the place where the ceremony is captured once, made explicit, and handed to the agent.
+Models like GPT-5.5 and Claude Opus 4.7 now follow detailed instructions well enough that these plain-language state machines can get surprisingly deep. Skills keep the top-level harness readable by pushing domain-specific steps into nested instruction sets, which means an agent's operational behavior can be versioned, reviewed, and improved like infrastructure. For a team, the payoff shows up right away: people can spin up prototypes without memorizing local setup rituals, because the ceremony is written down once in the harness and handed to the agent.
 
 ---
 
-### Agent harnesses will move onto the shelf
+### Agent harnesses are turning into products you can pull off a shelf
 
 - **URL**: /thoughts/agent-harnesses-will-move-onto-the-shelf (Markdown: /thoughts/agent-harnesses-will-move-onto-the-shelf.md)
 - **Source**: content/thoughts/agent-harnesses-will-move-onto-the-shelf.md
@@ -279,213 +267,161 @@ The team benefit is immediate. People can spin up prototypes without caring abou
 - **inputs**: anthropic-claude-managed-agents, openai-workspace-agents-chatgpt
 - **observations**: observations/github-scaling-pressure-from-agent-generated-repos
 
-The next useful abstraction for agents is not another chat box. It is the shelf.
+The next useful abstraction for agents looks less like another chat box and more like a shelf of ready-made specialists. Right now, putting a serious agent to work means assembling a long list of pieces by hand: model, prompt, tools, MCP servers, permissions, secrets, memory, cloud runtime, and an evaluation loop. That is a lot of setup before the first real task starts, and most teams end up rebuilding the same parts over and over. A CMS and frontend agent tuned for Next.js and PayloadCMS on DigitalOcean shouldn't have to be reinvented every time someone needs a site migrated, audited, or extended.
 
-Today, a serious agent is still something a team has to assemble: model, prompt, tools, MCP servers, runtime, permissions, secrets, memory, file system, cloud environment, evaluation loop, lifecycle rules, and a surface where the agent can be asked to work. That is a lot of scaffolding before the first useful task begins. It is also repetitive scaffolding. A "CMS and frontend agent using Next.js and PayloadCMS on DigitalOcean" should not need to be reinvented by every team that wants a site changed, migrated, audited, or extended.
+The natural next step is renting the harness rather than just calling a raw model API. A team asks for work to get done, and their main agent (say Claude or ChatGPT inside Slack) acts as a broker that reads the request, repository, permissions, budget, and goal before picking a specialist agent with the right harness already attached. Billing might be metered by tokens, execution time, completed subtasks, or a blended credit unit, though the bigger change is that the operational package itself becomes portable.
 
-The obvious next move is to rent the harness, not merely call the model. A team asks for a job to be done, and the user's main agent, perhaps Claude or ChatGPT sitting in Slack, acts as broker. It inspects the request, the repository, the permissions, the budget, and the desired outcome, then selects a specialized agent with the right harness already attached. The billing unit might be tokens, execution time, completed subtasks, or some blended meter; the more important shift is that the operational package becomes portable.
-
-This is what the templatization of agent harnesses enables. Once an agent can be described as a stable bundle of instructions, skills, connectors, environment, policy, and quality gates, it can be versioned, compared, rented, improved, and swapped. The buyer does not want "access to a model." They want a known kind of work performed inside a known kind of runtime.
-
-Anthropic's Managed Agents and OpenAI's Workspace Agents do not yet amount to a public bazaar of rentable specialists. But they make the shape visible. The harness is becoming a product boundary. Once that boundary hardens, agents stop looking like bespoke internal automations and start looking like labor units that can be put on a shelf.
+Once a harness can be described as a stable bundle of instructions, skills, connectors, environment, policy, and quality gates, teams can version it, compare it, rent it, improve it, and swap it out. Buyers aren't asking for raw access to a model; they want a known kind of work done inside a known runtime. Anthropic's Managed Agents and OpenAI's Workspace Agents aren't a public bazaar of specialists yet, though both already make the product boundary visible. When that boundary firms up, agents stop looking like bespoke internal scripts and start looking like labor units you can pick off a shelf.
 
 ---
 
-### Agent surfaces are feedback-loop shaped
+### Choosing an agent surface comes down to the length of the feedback loop
 
 - **URL**: /thoughts/agent-surfaces-are-feedback-loop-shaped (Markdown: /thoughts/agent-surfaces-are-feedback-loop-shaped.md)
 - **Source**: content/thoughts/agent-surfaces-are-feedback-loop-shaped.md
 - **Metadata**: Tags: #agents #development #workflows
 
-Agent surfaces are feedback-loop shaped.
+Different agent interfaces make sense for different lengths of feedback loop. Tagging Claude or Codex inside Slack works best when the loop is very short: I send a request, the agent replies with a confirmation, and the task is either finished or visibly queued somewhere else. Chat channels work well there because the interaction is lightweight, shared with the team, and already sits where requests naturally come up.
 
-Tagging Claude or Codex in a communication channel like Slack makes the most sense when the loop is almost embarrassingly short: I send a request, the agent replies with a confirmation, and the work either is done or is clearly queued somewhere else. The channel is useful because the interaction is lightweight, shared, and close to the place where the request naturally appears.
+As soon as a task needs more than a turn or two of back-and-forth, a desktop app or CLI becomes the better place to work. It keeps the whole loop together in one spot: context, files, diffs, logs, tests, failures, retries, and all the small corrections that get a patch into decent shape. Local development still supports the richest loops because the agent runs inside the same environment as the code it is changing.
 
-As soon as the work needs more than one or two turns of correction, the center of gravity moves. A desktop app or CLI is still the better interface for iterative agent work because it gives the loop somewhere to live: context, files, diffs, logs, tests, failures, retries, and all the small course corrections that make the work real. Local development with agents enables the most sophisticated feedback loops because the agent is sitting inside the same environment as the artifact it is changing.
-
-Cloud agents sit between those poles. They are easier to manage across parallel work streams, which matters when several pieces can move independently, but they are slower and more distant because each stream has to spin up inside a virtual machine before it can become useful. That trade is often worth it for parallelism, but it is not the same thing as immediacy.
-
-The right surface is not "chat versus IDE versus cloud." It is the shortest loop that can still hold the work.
+Cloud agents sit somewhere between chat and local tools. They make it easier to run several independent tasks in parallel, though they feel slower and more distant because each run has to boot its own virtual machine before it can do anything useful. That tradeoff is often worth making when parallelism matters more than immediacy. In practice, picking a surface isn't a debate between chat, IDE, and cloud; it's picking the shortest feedback loop that can still cover the work.
 
 ---
 
-### Agents enable radical simplicity
+### How agent harnesses absorb complexity into plain instructions
 
 - **URL**: /thoughts/agents-enable-radical-simplicity (Markdown: /thoughts/agents-enable-radical-simplicity.md)
 - **Source**: content/thoughts/agents-enable-radical-simplicity.md
 - **Metadata**: Tags: #agents #simplicity #prompts #skills
 - **claims**: agent-harness-absorbs-complexity, decision-logic-as-natural-language, prompt-is-spec-is-implementation, radical-simplicity-fewer-parts-per-capability, agent-runtime-substitutes-for-platform, cost-shift-from-infra-to-writing-favorable, agent-systems-collapse-surface-area
 
-Agents enable radical simplicity.
+For an internal prototyping setup at Wild, I asked Codex to draw a flow diagram of a system we already use every day. When the diagram came back, what caught my eye wasn't the drawing itself so much as what it revealed: the flows and decision trees inside that project are dense, full of real branching and conditional behavior. None of that complexity lives in a service mesh or an orchestration engine. It lives as prompts and skills right inside the project's agent harness.
 
-For an internal prototyping setup, I asked Codex to draw a flow diagram of an existing system already in use inside Wild. The diagram came back, and the thing that struck me was not the picture itself but what it revealed: the flows and decision trees inside that project are dense, branching, conditional. Real software-shaped complexity. None of it lives in a service mesh or an orchestration engine. It lives as prompts and skills inside that project's agent harness.
+That's what makes agentic setups unusually simple in practice. Decision logic that would normally call for a state machine, a sprawling config file, a small DSL, or a feature-flag service can sit as a few clear paragraphs of plain English next to the code it controls. The branching stays just as complex, while the operational footprint shrinks because there is no extra system to deploy, monitor, version, or explain to someone joining the project. In a setup like that, the prompt is both the specification and the implementation.
 
-The harness absorbs the complexity that would otherwise need its own scaffolding. Decision logic that used to require a state machine, a config file, a small DSL, or a feature-flag service is now a few paragraphs of natural-language instruction sitting next to the code it acts on. The branching is real, but the surface area collapses. There is no extra system to deploy, monitor, version, or onboard people to. The prompt is the spec is the implementation.
-
-This is what I mean by radical simplicity: not "fewer features," but fewer moving parts per unit of capability. The agent is the runtime that lets a small set of well-written instructions stand in for what used to demand a small platform. The cost moves from infrastructure to writing well, which is a trade I will take every time.
+When people talk about simplicity in software they often mean doing less, which misses what is happening here. It means carrying fewer moving parts for the same capability, because the agent runtime lets a small set of well-written instructions replace what used to require a small platform. That moves the cost from maintaining infrastructure to writing clearly, which is a trade I'm very happy to make.
 
 ---
 
-### Agents lift data journalism up the stack
+### Agents let data journalism spend more time on judgment and less on tooling
 
 - **URL**: /thoughts/agents-make-forensic-journalism-more-ordinary (Markdown: /thoughts/agents-make-forensic-journalism-more-ordinary.md)
 - **Source**: content/thoughts/agents-make-forensic-journalism-more-ordinary.md
 - **Metadata**: Tags: #agents #journalism #data-analysis #deep-research
 
-Agents lift data journalism up the stack.
+The classic benchmark for investigative data journalism is Christo Grozev and Bellingcat, where reporting looks like adversarial data archaeology. During the Navalny investigation, Bellingcat worked through phone metadata, passenger manifests, leaked databases, social traces, vehicle registrations, and geolocation until a covert state operation became visible. Their [methodology write-up](https://www.bellingcat.com/resources/2020/12/14/navalny-fsb-methodology/) reads like a forensic notebook: one dataset suggests a lead, another backs it up, a suspicious travel pattern becomes a name, that name connects to a phone number and workplace, and gradually the outline of an assassination team emerges. Meduza's [interview with Grozev](https://meduza.io/en/feature/2020/12/18/it-s-always-a-choice) spells out the technical base behind it, including MySQL queries filtering call and data-usage records, manual location mapping during work hours, and cross-checks across sources to guard against poisoned data.
 
-The old frontier version of this craft is Christo Grozev and Bellingcat: journalism as adversarial data archaeology. In the Navalny investigation, Bellingcat moved through phone metadata, passenger manifests, leaked databases, social traces, vehicle registrations, geolocation, and pattern matching until a hidden state operation became legible. Their own [methodology write-up](https://www.bellingcat.com/resources/2020/12/14/navalny-fsb-methodology/) reads less like a conventional article than a forensic notebook: one dataset suggests a lead, another corroborates it, a suspicious travel pattern becomes a name, a name becomes a phone number, a phone number becomes a workplace, and eventually the outline of an assassination team appears. Meduza's [interview with Grozev](https://meduza.io/en/feature/2020/12/18/it-s-always-a-choice) makes the technical substrate explicit: Bellingcat used MySQL to filter call and data-usage records before manually mapping work-hour locations, then cross-checked records from multiple sources to guard against poisoned data.
+I don't know enough about newsroom staffing to say how often reporters relied on software engineers, data teams, or self-taught scripts. What is easier to see is the connection between available tooling and the questions a reporter can realistically ask. When an investigation depends on finding patterns in messy records, reconciling inconsistent files, querying metadata, reading thousands of documents, or testing a hunch against raw data, lowering the cost of that technical work changes what gets investigated at all.
 
-I do not know enough about newsroom staffing to make a confident claim about who used to do what, or how often journalists depended on software engineers, data teams, or self-taught technical fluency. That is not the point I can see clearly. The clearer point is the correlation between technical leverage and journalistic possibility. When an investigation depends on finding patterns in messy records, reconciling inconsistent files, querying metadata, reading hundreds or thousands of documents, or testing whether a hunch survives contact with the data, the available tooling changes the questions a journalist can practically ask.
+Frontier-model agents don't replace journalistic judgment or lower the bar for evidence. Instead, they let a reporter spend less time fighting the mechanics of a toolchain and more time on the reporting requirements: what counts as proof, which records have to agree, where data could be poisoned, which alternative explanations weaken the story, and what might make a claim unfair. Inside that loop, the agent works as a technical collaborator that can sketch a schema, clean a CSV, write a query, normalize dates, inspect PDFs, build a timeline, test an anomaly, or write the quick script needed to answer the next question. None of those steps counts as journalism on its own, yet making them cheap moves more human attention back to the editorial judgment that actually matters.
 
-This is where frontier-model agents feel structurally important. They do not make journalistic judgment obsolete, and they do not make evidence less demanding. They change the level at which a journalist can work. Instead of spending attention on the incidental mechanics of the toolchain, a journalist can stay closer to the requirement: What would count as evidence? Which records need to agree? Where could the data be poisoned? What alternative explanations would weaken the story? What is missing? What would make this claim unfair?
+Early examples already show this taking shape. ProPublica [described using an LLM](https://www.propublica.org/article/using-ai-responsibly-for-reporting) to scan more than 3,400 National Science Foundation grant descriptions from Senator Ted Cruz's "woke" grants database, with reporters checking and verifying every detail before publication. The model didn't write or publish the story; it helped reporters spot leads across a pile of text too large for casual reading. OpenAI's [deep research](https://help.openai.com/en/articles/10500283-research-faq) points in a similar direction for source synthesis across multi-step web searches and citations, while [ChatGPT agent](https://help.openai.com/en/articles/11752874-chatgpt-agent) pairs research with browser control, terminal commands, code execution, spreadsheets, and API calls.
 
-The agent becomes a technical collaborator inside that loop. It can help sketch a schema, clean a CSV, write a query, compare documents, cluster records, build a scraper, normalize dates, inspect PDFs, create a map, produce a timeline, test an anomaly, explain a statistical caveat, or write the small script needed to answer the next question. None of those acts is "the journalism" by itself. They are the scaffolding around the judgment. But lowering the cost of that scaffolding matters enormously, because more of the human attention can move up the stack.
-
-This is already visible in modest form. ProPublica [described using an LLM](https://www.propublica.org/article/using-ai-responsibly-for-reporting) to examine more than 3,400 National Science Foundation grant descriptions from Senator Ted Cruz's "woke" grants database, with reporters reviewing and confirming every detail before publication. The AI did not publish the story. It helped reporters generate leads and see patterns in a pile of text large enough to resist casual reading. OpenAI's [deep research](https://help.openai.com/en/articles/10500283-research-faq) points in the same direction for source synthesis: multi-step web research, citations, and analyst-style reporting over large bodies of material. [ChatGPT agent](https://help.openai.com/en/articles/11752874-chatgpt-agent) goes further by combining research with action: browser use, terminal work, code execution, API access, spreadsheets, and iterative collaboration.
-
-The interesting opportunity is not "AI writes the article." That is the least interesting and most dangerous version of the story. The interesting opportunity is that agentic engineering gives data-driven journalism a more fluid working surface. A journalist can begin with a question in ordinary language and move, with the agent, through research, files, code, queries, spreadsheets, and verification without constantly dropping down into the machinery. The work still has to become specific. It still has to produce receipts. But the path from question to test becomes shorter.
-
-Deep research is the reading room. Agentic engineering is the room with power tools.
-
-The discipline is to keep the agent in the role of technical collaborator. It can help operate on the journalist's data, but the claims still need provenance, reproduction, and editorial judgment.
-
-But that is a better bottleneck. The scarce skill shifts away from operating every piece of machinery by hand and toward asking sharper questions, designing better checks, weighing evidence, and understanding the public interest. Grozev's work showed what becomes possible when journalistic instinct meets forensic data skill. Agents do not replace that combination. They make it easier for more work to happen at that altitude.
+The worthwhile opportunity here isn't having AI write articles, which is the least interesting and most brittle version of the story. It is giving data-driven journalism a smoother working environment where a reporter can start with a question in plain language and move through research, files, code, queries, spreadsheets, and verification without constantly stalling on technical plumbing. Claims still need provenance, reproduction, and editorial review, and the agent stays in the role of a collaborator working under human supervision. Deep research gives a reporter a reading room, while agentic engineering gives them power tools. The scarce skill moves away from operating every piece of machinery by hand and toward asking sharper questions, designing better checks, weighing evidence, and deciding what serves the public interest.
 
 ---
 
-### The harness makes agentic code hold up
+### The harness is what keeps agent-written code consistent over time
 
 - **URL**: /thoughts/ai-code-output-is-not-software-progress (Markdown: /thoughts/ai-code-output-is-not-software-progress.md)
 - **Source**: content/thoughts/ai-code-output-is-not-software-progress.md
 - **Metadata**: Tags: #agents #harness #software #management #startups
 
-I think the hard part of agentic software engineering is not getting an agent to produce code. That part is becoming cheap. The hard part is getting an agent to produce changes that still belong to the same codebase after the fifth, tenth, or fiftieth patch.
+Getting an agent to produce code is already becoming cheap. The harder problem in agentic software engineering is getting it to make changes that still belong to the same codebase after the fifth, tenth, or fiftieth patch.
 
-The naive workflow is almost designed to fail at that. Write a prompt, let the agent generate a large diff, run one review, maybe skim the tests, then merge if the output looks plausible. This can feel productive because the visible artifact is large. It can also be a near guarantee of many results that are technically impressive and structurally bad.
+A naive workflow makes that failure almost predictable: write a prompt, let the agent generate a large diff, run one pass of review, skim the tests, and merge because the result looks plausible. That feels productive because the visible output is large, yet it often leaves behind code that looks neat in isolation and fits badly into the system. Software isn't a factory line where every extra unit equals progress; a codebase is a live set of constraints where every new file, abstraction, dependency, helper, and integration starts costing maintenance immediately. Without a process that preserves the mental model of the system, agentic coding adds complexity faster than a team can track it.
 
-The problem is that software work is not a factory problem where every additional unit is automatically evidence of health. A codebase is a living constraint system. Every new file, abstraction, dependency, generated helper, and half-understood integration enters that system and starts charging rent. If the process does not preserve the model of the system, agentic coding can create complexity faster than the team can understand it.
+This is where the agent harness becomes the deciding factor. A harness is more than a prompt wrapper; it is the operating environment that raises the baseline quality of the work through standing instructions, local skills, repository documentation, quality gates, review habits, and the shell or browser tools the agent works with. A good harness gives an agent a clear way to behave inside a project by showing where truth lives, which patterns are local rather than generic, which files are generated, which commands matter, and which kinds of cleverness to skip. Without that grounding, an agent works mostly from its prompt and its generic sense of software, which works for isolated tasks and falls apart over sustained engineering.
 
-This is where I think the agent harness becomes the key factor. The harness is not just a nicer prompt wrapper. It is the operating environment that raises the floor of the work: the standing instructions, the local skills, the repository-specific documentation, the quality gates, the review habits, the shell, the browser, the issue context, the conventions, and the accumulated memory of how this codebase wants to be changed.
+Startups and small teams feel that exposure fast in both directions. With a sloppy agent workflow, drift, over-complexity, and hidden regressions show up right away because the team is small, the codebase moves quickly, and there is little buffer between bad engineering habits and customer pain. That same pressure can push small teams toward better discipline: learning when to ask for exploration, when to make a tiny patch, when to split work across agents, when to stop and re-plan, when to delete code, and when to reject a plausible patch that doesn't fit the repo.
 
-A good harness lets agents create a lot of change while keeping the codebase cohesive. It gives the agent more than a task. It gives it a way to behave inside the project. It tells the agent where truth lives, which patterns are local rather than generic, which files are generated, which commands matter, which abstractions are already trusted, and which kinds of cleverness are unwelcome.
+Large enterprises usually run on a slower feedback loop. Their engineers aren't worse, it's just that inefficient agent workflows can coast for longer inside a successful company. Teams can treat generated volume as progress, reward visible throughput, and normalize agent-added complexity while existing products, distribution, and customers keep paying the bills. By the time that cost shows up across architecture, review culture, dependencies, and staffing plans, it is much harder to unwind.
 
-Without that environment, the agent is mostly acting from the prompt and its general model of software. That can be enough for isolated tasks. It is not enough for sustained engineering. Sustained engineering requires repeated contact with the local reality of the system. The agent has to learn, or be continuously reminded, that this repository has its own source-of-truth boundaries, naming habits, testing expectations, architectural decisions, and failure modes.
+The danger is less that AI writes bad code and more that an organization adopts a thin process around agents and then celebrates the volume it produces. More pull requests, more generated files, more closed tickets, and more prototypes can look like acceleration from a managerial distance while steadily weakening the codebase. Good agentic engineering asks a different question: rather than counting how much the agent produced, it asks what maintenance burden the system avoided, removed, or made clearer.
 
-I believe this is where small companies and startups are more exposed, in both directions. If they use a simplistic agent workflow, the over-complexity, drift, and hidden regressions show up quickly. The team is small, the codebase is changing fast, and there are fewer buffers between bad engineering behavior and customer-visible pain. A startup that uses agents to generate impressive piles of code nobody can reason about may not have enough time to discover the problem slowly.
-
-The same exposure can also make them better. If agentic software engineering has to work for the company to survive, the team has a strong reason to discover the process that actually works. It has to learn when to ask for exploration, when to ask for a small patch, when to split work across agents, when to run tests, when to stop and re-plan, when to delete, and when to reject a plausible implementation because it does not fit the system.
-
-Large enterprises often have a different feedback loop. I do not think the issue is that their engineers are worse. The issue is that inefficient agentic workflows can survive longer inside a successful organization. A team can count generated output as progress. A division can reward visible throughput. A platform group can normalize agent-produced complexity. Because the business is still carried by an existing product, platform, distribution advantage, or customer relationship, the cost may propagate slowly through architecture, review culture, dependency graphs, and staffing plans before it becomes impossible to ignore.
-
-The risk, then, is not simply "AI writes bad code." The risk is that an organization adopts a thin process for agentic work and then measures the output of that thin process as success. More pull requests, more generated files, more closed tickets, more prototypes: all of that can look like acceleration from a managerial distance. But if the harness is weak, the output may be weakening the codebase faster than it is improving the product.
-
-Good agentic engineering seems to require almost the opposite instinct. The leverage is not that an agent can write a large amount of code. The leverage is that a disciplined process can use agents to explore, compress, delete, test, document, and validate with less friction. The question is not "how much did the agent produce?" The question is "what burden did the system avoid, remove, or make clearer?"
-
-In my experience, the harness is what makes that bar realistic. A strong prompt matters, but the prompt alone is not the process. Skills matter because they encode repeatable local procedures. Deep integration of local documentation matters because it gives the agent the context that a senior engineer would otherwise carry in memory. Quality gates matter because they turn taste and correctness into recurring pressure rather than occasional hope.
-
-The companies that use agents well may not be the ones that generate the most code. They may be the ones that build the best environment around generation: enough instruction to constrain the work, enough documentation to ground it, enough skills to make good behavior repeatable, enough tests to catch drift, and enough review discipline to reject plausible nonsense.
-
-Startups are pushed toward that discipline by the possibility of vanishing. Enterprises, when they lack that immediate threat, may have to choose the discipline deliberately and earlier than their normal feedback loops require. In both cases, I think the real question is not whether the company is using AI to write code. It is whether the agentic process is strong enough for the code to hold up.
+In my experience, the harness is what makes that standard practical. A clear prompt matters, yet a prompt alone isn't a process. Local skills encode repeatable procedures, repo documentation supplies the context a senior engineer would otherwise carry in memory, and quality gates turn correctness and taste into steady pressure rather than occasional hope. Companies that do well with agents probably won't be the ones generating the most code; they'll be the ones building the clearest environment around generation, with enough constraint, documentation, tests, and review discipline to keep rejecting plausible nonsense. Startups get pushed there by survival, while enterprises have to pick that discipline on purpose before their slower feedback loops force it.
 
 ---
 
-### App stores will evolve into agent markets
+### App stores are likely to turn into agent marketplaces
 
 - **URL**: /thoughts/app-stores-will-evolve-into-agent-markets (Markdown: /thoughts/app-stores-will-evolve-into-agent-markets.md)
 - **Source**: content/thoughts/app-stores-will-evolve-into-agent-markets.md
 - **Metadata**: Tags: #agents #app-stores #marketplaces
 - **inputs**: anthropic-claude-managed-agents, openai-workspace-agents-chatgpt
 
-The app store was the distribution primitive for software you owned, installed, and opened. The agent market will be the distribution primitive for work you delegate.
+App stores distributed software you owned, installed, and opened yourself. Agent markets will distribute work you delegate.
 
-That sounds like a small naming change, but it changes what is being sold. The old store sold an interface and a bundle of capabilities. The new one sells a configured worker: tools, permissions, runtime, taste, process knowledge, escalation behavior, and a billing model wrapped around execution. You do not download the "marketing calendar app." You rent the "marketing operations agent" for a launch week and let your primary assistant broker the handoff.
+That sounds like a small naming change, yet it changes what is actually being bought. Traditional app stores sold an interface and a set of features. An agent market sells a configured worker, complete with tools, permissions, runtime, process knowledge, escalation rules, and metered billing tied to execution. Instead of downloading a marketing calendar app, you rent a marketing operations agent for a launch week and let your primary assistant coordinate the handoff.
 
-The closest ancestor is not only the mobile app store. It is also the plugin marketplace, the SaaS integration catalog, the cloud marketplace, the automation template gallery, and the consulting bench. Agent markets compress those categories into a single object: a reusable work pattern with enough autonomy to be worth governing and enough specificity to be worth discovering.
+The closest precedents include mobile app stores, plugin marketplaces, SaaS integration catalogs, cloud marketplaces, and consulting benches. Agent markets roll those ideas into one object: a reusable work setup with enough autonomy to require governance and enough specificity to be worth browsing. Because of that, distribution will care far less about polished screenshots and far more about trust. Buyers will want to know what data an agent can touch, which tools it calls, who wrote its harness, what jobs it has completed, what six hours of execution costs, and whether an organization can pin a version, audit actions, and revoke access cleanly.
 
-This is why the next agent distribution layer will care less about screenshots and more about trust. What data can this agent see? What tools can it call? Who authored the harness? Which outcomes has it completed? What does it cost when it runs for six hours? Can my organization pin a version, audit its actions, and revoke it without breaking everything else?
-
-There is no clean public agent app store yet from OpenAI or Anthropic. Still, Workspace Agents already point toward a team directory and templates; Managed Agents point toward packaged harnesses and environments. Put those motions together and the destination is hard to miss: app stores stop being catalogs of software surfaces and become catalogs of delegated execution.
+Neither OpenAI nor Anthropic runs a full public agent app store yet, though OpenAI's Workspace Agents already point toward team directories and templates, and Anthropic's Managed Agents point toward packaged harnesses and runtimes. Put those directions together and the path is clear: catalogs of software surfaces are gradually giving way to catalogs of delegated work.
 
 ---
 
-### Design will be seed driven
+### Design systems may become seed-driven semantic definitions
 
 - **URL**: /thoughts/design-will-be-seed-driven (Markdown: /thoughts/design-will-be-seed-driven.md)
 - **Source**: content/thoughts/design-will-be-seed-driven.md
 - **Metadata**: Tags: #design #ai #design-systems #seeds #generative-design
 
-Design in the near future will be seed driven.
+Design is moving toward a seed-driven model. Rather than defining every component, token, interaction, motion curve, and writing rule by hand, designers working with AI will author a detailed set of seed semantics: a precise description of the brand and design system structured clearly enough to generate from. From that manifest, the system derives tokens, components, motion, behavior, language, accessibility rules, and supporting guidelines.
 
-Instead of defining every component, token, interaction, motion curve, and writing guideline manually, designers using AI will create a set of seed semantics: a detailed description of the design system and brand, with key definitions precise enough to generate from. That manifest becomes the seed. From it, the system creates tokens, components, motion, behavior, language, accessibility rules, and other guidelines.
+Once defined, the seed acts as the baseline reference for every generation tied to that version. Output scales quickly because each new screen, component, variant, prototype, deck, or product surface starts from a structured brand definition that already spells out what fits the brand rather than starting from a blank prompt. Designers keep tighter control over the brand identity too, since the quality of the process moves away from policing every individual artifact and toward refining the seed until generated outputs stay reliable.
 
-The seed then acts as the reference point for every future generation of that seed version. The output becomes exponential because each new screen, component, variant, prototype, deck, or product surface does not start from a blank prompt. It starts from a structured brand definition that already knows what "on brand" means.
-
-This preserves control over the core brand aesthetic and its deeper definition. The better the seed, the more aligned the generated work becomes. In that world, the quality of design process depends less on manually policing every artifact and more on improving the seed until generation becomes reliable.
-
-Seeds also imply versioning. Outputs need generation metadata attached to them: which seed version produced this, with which constraints, model, prompt, and transformation history. Without that lineage, generated design becomes impossible to audit, compare, or reproduce.
-
-This is a strong contrast to tools like Figma and other common design environments, which remain literal about design artifacts. They are excellent at arranging objects, but they do not treat design as a structured semantic data model first. Seed-driven design starts from the opposite assumption: the foundation is not the canvas, but the generative definition behind it.
+Seeds also call for proper versioning. Every generated output needs lineage metadata attached to it: which seed version created it, under which constraints, with what model and prompt, and through which transformations. Without that record, generated design becomes hard to audit, compare, or reproduce. That contrasts sharply with tools like Figma and most current design editors, which remain literal about canvas objects and excel at arranging them without treating design as a semantic data model first. Seed-driven design reverses that assumption by placing the generative definition underneath the canvas.
 
 ---
 
-### Expensive AI code review is not insane
+### Why $15 to $25 for an AI code review makes sense against human time
 
 - **URL**: /thoughts/expensive-ai-code-review-is-not-insane (Markdown: /thoughts/expensive-ai-code-review-is-not-insane.md)
 - **Source**: content/thoughts/expensive-ai-code-review-is-not-insane.md
 - **Metadata**: Tags: #agents #code-review #pricing #software
 - **inputs**: anthropic-claude-code-review-pricing, openai-codex-pricing
 
-Anthropic estimates Claude Code Review at roughly $15 to $25 per PR. At first glance, that sounds insane.
+Anthropic estimates Claude Code Review at roughly $15 to $25 per pull request, and on first reading that number feels hard to swallow. The comparison that triggers sticker shock is usually a subscription like OpenAI's Codex Pro tier at $100 a month, where day-to-day coding usage can feel nearly bottomless. Watching a review tool spend a fifth or a quarter of that monthly budget on a single pull request naturally makes people wonder how one review could cost that much.
 
-The comparison that makes it feel insane is Codex. OpenAI's Codex Pro tier starts at $100 per month, and for many day-to-day coding workflows the usage envelope can feel close to unlimited, especially next to a review product that might consume a meaningful fraction of that subscription on a single pull request. The instinctive reaction is: how can one review cost that much?
+The price starts looking reasonable once you stop comparing it to token costs and compare it to what a real review takes. When a senior engineer reviews a change properly, they aren't skimming the diff and moving on. They spend fifteen to thirty minutes reconstructing intent, probing edge cases, checking whether a local fix breaks an invariant somewhere else in the codebase, and filtering out nitpicks that aren't worth another person's attention. The expensive part of code review has always been sustained judgment over a live system, not generating commentary.
 
-But I think the reason is simple. A real review by a senior engineer, the kind of review that is actually worth its salt, is not a glance at the diff. It is ten to thirty minutes of attention, sometimes more: reading the change, reconstructing intent, checking edge cases, asking whether the local fix violates a distant invariant, and deciding which comments are worth spending another human's time on. The expensive part is not generating text. The expensive part is sustained judgment over a live codebase.
-
-Seen that way, $15 to $25 is not priced against tokens. It is priced against senior engineering attention. And against that benchmark, it is still cheaper than a human review, while being fully automated, non-blocking, and available in the background whenever the organization chooses to spend it.
-
-That does not make it a casual developer feature. This is big-enterprise economics: high-trust automation attached to expensive teams, expensive codebases, and expensive mistakes. But it also means the price is less outlandish than it first appears. If the review is genuinely good, the surprising part is not that it costs real money. The surprising part is that we briefly expected serious code review to be priced like autocomplete.
+Measured against senior engineering time, $15 to $25 is cheap, especially when it runs automatically in the background whenever an organization decides it is worth spending. That still puts it firmly in enterprise territory, with high-trust tooling built for expensive teams, large codebases, and costly mistakes rather than casual side projects. Even so, if the review quality is there, the surprising part isn't that serious automated review costs real money, only that we briefly expected it to be priced like autocomplete.
 
 ---
 
-### OpenAI may want the social layer for humans and agents
+### OpenAI may want the social and identity layer for humans and agents
 
 - **URL**: /thoughts/openai-hybrid-human-agent-social-infrastructure (Markdown: /thoughts/openai-hybrid-human-agent-social-infrastructure.md)
 - **Source**: content/thoughts/openai-hybrid-human-agent-social-infrastructure.md
 - **Metadata**: Tags: #openai #agents #social-infrastructure #platforms #identity
 - **inputs**: openai-codex-profiles-activity, openai-chatgpt-apps-directory, openai-agentic-commerce-protocol, openai-workspace-agents-chatgpt, moltbook-agent-social-network-research
 
-The profile signal is modest, but its texture is suggestive. A Codex user can now be rendered as a recognizable identity: named, pictured, handle-like, and accompanied by traces of activity, streaks, cumulative usage, and even plugin preferences. In isolation, this might amount to little more than the ordinary sediment of product maturity; many tools eventually accrete profile pages once their use becomes social, competitive, administrative, or shareable.
+Codex's user profile feature looks modest on its own, though the details are interesting. A user now shows up as a recognizable identity with a name, picture, handle, activity traces, streaks, cumulative usage, and plugin preferences. Taken alone, that could just be ordinary product maturity, since plenty of tools eventually sprout profile pages once usage becomes shareable, social, or administrative.
 
-The larger question is whether this is one tile in a much bigger floor. OpenAI has strong incentives to become the operating layer for human-agent interaction: the place where a person's intent, memory, permissions, subscriptions, apps, agents, purchases, collaborators, and work history are coordinated. Apple made the iPhone and App Store into a distribution and identity surface for mobile software. OpenAI could try to do something adjacent for agents: not only provide the intelligence, but own the layer where humans, personal agents, workplace agents, third-party apps, merchants, and other agents become legible to one another.
+A bigger possibility is that this is one piece of a much larger operating layer for human-agent interaction, where a person's intent, memory, permissions, subscriptions, apps, agents, purchases, and work history all connect. Apple turned the iPhone and App Store into the distribution and identity layer for mobile software. OpenAI has strong incentives to build something similar for agents, providing intelligence while also owning the surface where humans, personal agents, workplace agents, third-party apps, and merchants recognize and interact with one another.
 
-"Social infrastructure" does not have to mean OpenAI launches a classic public feed. The more likely version is quieter: profiles, handles, agent cards, app and agent directories, shareable work artifacts, activity graphs, team and public identity, permissioned delegation, reputation signals, and request channels where a human can address an agent, an agent can represent a human, and another service can decide whether to trust the interaction. In that form, the social layer is less like Facebook and more like an address book, app store, operating system account, collaboration graph, and protocol gateway fused into one agentic surface.
+Social infrastructure here doesn't need to look like a classic public feed. A more plausible version looks like profiles, handles, agent cards, app and agent directories, shareable work artifacts, permissioned delegation, reputation signals, and request channels where people address agents and services decide whether to trust them. That feels less like Facebook and more like an address book, app store, OS account, collaboration graph, and protocol gateway combined.
 
-The thing I am watching for is whether the pieces begin to connect. ChatGPT as an assistant, Codex as a developer tool, Apps as an app directory, Workspace Agents as private enterprise automation, and commerce as product discovery could all remain separate product lines. But if OpenAI starts binding them together with persistent human profiles, agent identities, shareable artifacts, cross-user invocation, public or semi-public activity, reputation, provenance, and delegation, then the shape changes. The platform stops being merely a place where agents run and starts becoming the place where humans and agents recognize one another.
-
-I would put the probability around 50%. I am not convinced OpenAI will go all the way, because a social layer invites moderation, privacy, governance, impersonation, ranking, spam, and platform-politics problems that a model provider might prefer to leave to others. But the strategic pull is strong. The company that owns the trusted human-agent identity surface may own the default path through which agentic work, agentic commerce, and agent-to-agent coordination become ordinary.
+What I'm watching is whether OpenAI starts linking its separate product lines together: ChatGPT as an assistant, Codex as a developer tool, Apps as a directory, Workspace Agents for enterprise automation, and commerce protocols for discovery. If persistent human profiles, agent identities, cross-user invocation, provenance, and delegation tie those pieces together, the platform stops being a place where agents run and becomes the place where humans and agents deal with one another directly. I'd put the odds around 50%, since running a social layer brings moderation, privacy, impersonation, spam, and governance headaches a model provider might prefer to avoid. Even so, the strategic pull is strong: whoever owns the trusted human-agent identity layer may end up owning the default path for agentic work and commerce.
 
 ---
 
-### It is starting to feel strange when the work stops as I sleep
+### Getting used to work that keeps moving after I go to sleep
 
 - **URL**: /thoughts/the-work-should-not-stop-when-i-sleep (Markdown: /thoughts/the-work-should-not-stop-when-i-sleep.md)
 - **Source**: content/thoughts/the-work-should-not-stop-when-i-sleep.md
 - **Metadata**: Tags: #agents #autonomy #harnesses
 
-It is starting to feel strange when the work stops as I sleep.
+It's starting to feel strange when work stops just because I went to sleep. There is an old cliché about wealth saying you aren't rich until your money earns while you sleep, and while I dislike most of the atmosphere around that line (the status anxiety, the self-help tone, the faint smell of someone selling a course), there is still a useful observation buried in it. Certain systems feel different once they can keep doing useful work after your attention leaves the room.
 
-There is an old line about wealth that says you are not really rich unless your money earns while you are asleep. I dislike most of the atmosphere around that sentence: the status anxiety, the financialized self-help, the faint smell of someone trying to sell you a course. But after stripping all that away, there is a useful shape underneath it. Certain systems start to feel different once they can keep doing useful things after your attention has left the room.
+Agents are starting to cross that line. As long as every meaningful step requires me to sit there, approve the next command, paste missing context, watch the tests run, and pick the next branch, an agent still behaves mostly like an interface. It might be fast and impressive, yet it remains tied to my presence. Something changes once it can take a bounded job, carry context forward, make reversible progress, verify its own work, and leave evidence I can inspect.
 
-Agents are beginning to rhyme with that feeling. If every useful action requires me to sit there, approve the next step, paste the next command, watch the next test run, and decide the next branch, then the agent still feels close to an interface: powerful, useful, often impressive, but tethered to my continuous presence. The stranger feeling begins when the agent can accept a bounded job, carry context forward, make reversible progress, validate its own work, and come back with evidence.
+Sleep is an unusually honest test because it removes the illusion of continuous supervision. While I'm awake, even a fragile agent can look autonomous because I'm patching over the cracks without noticing: spotting when it drifts, supplying context it missed, restarting stuck processes, and interpreting ambiguous errors. Overnight runs expose whether the harness covers the job with the right repo access, credentials, permissions, tests, and stopping rules, or whether the setup only worked while a human was nearby to catch every dropped thread.
 
-Sleep is a good test because it removes the comforting fiction of continuous supervision. While I am awake, even a fragile agent can feel autonomous because I am quietly holding the whole system together: noticing when it drifts, supplying missing context, approving tool calls, restarting failed processes, interpreting ambiguous errors. Overnight work exposes whether the harness actually contains the job. Does the agent have the repository, credentials, budget, permissions, tests, memory, stopping rules, escalation path, and review surface it needs? Or does it only look capable while a human is nearby to catch every dropped thread?
+None of this is about working while asleep; it is almost the opposite, since the goal is to separate steady progress from constant vigilance. A good agentic setup should let me define what acceptable work looks like, step away, and return in the morning to something concrete I can review: a branch, a failing test with a grounded diagnosis, a queue of proposals, or a narrowed question with the relevant context already gathered. Morning shouldn't feel like magic; it should just bring receipts.
 
-The point is not that I should be working while asleep. It is almost the opposite. The point is to separate progress from vigilance. A good agentic setup should let me define the shape of acceptable work, go away, and return to something inspectable: a branch, a failing test with diagnosis, a draft, a queue of proposals, a narrowed question with the relevant context already gathered. Morning should not contain magic. It should contain receipts.
-
-Attended agents are already a core part of how I work, and I do not want to diminish that mode. Sitting with an agent, steering it, correcting it, and using it as an extension of attention is genuinely useful. But there is another mode beginning to come into view. We already accept background competence from CI, cron, monitors, queues, and deployment systems. Agents seem likely to join that family, but with more judgment and therefore a much stricter need for harness. An agent without overnight competence can still be excellent. It just belongs to a different rhythm of work.
-
-I do not think this is a definition yet. It is more of a taste forming in real time: once an agent can plausibly keep working while I sleep, it becomes harder not to expect that from the category.
+Working closely alongside an attended agent is still a core part of how I build, and sitting with one to steer and correct it in real time isn't going away. We already expect reliable background work from CI, cron jobs, monitors, and deployment pipelines, so it feels natural for agents to join that same group, only with more judgment and a much steeper need for a dependable harness. I don't think this is a settled definition yet, just a taste forming in real time: once an agent can plausibly keep working overnight, it becomes hard not to expect that from the category.
 
 ---
 
@@ -581,15 +517,13 @@ I do not think this is a definition yet. It is more of a taste forming in real t
 - **Metadata**: Status: alive | Tags: #agents #open-source #wild #typescript #cli #mcp #codex #claude #copilot #cursor
 - **related_thoughts**: agent-harness-is-the-new-ide
 
-Agent Harness is an open-source Made by Wild monorepo for managing AI agent configuration from one canonical `.harness/` directory. It treats prompts, skills, MCP server configs, subagents, commands, settings, lifecycle hooks, presets, and registries as source-controlled entities, then renders the provider-native outputs expected by Codex, Claude Code, GitHub Copilot, and Cursor.
+Agent Harness is an open-source Made by Wild monorepo for managing AI agent configuration from one canonical `.harness/` directory. Prompts, skills, MCP server configs, subagents, commands, settings, lifecycle hooks, presets, and registries live as source-controlled files, and the CLI renders the native outputs expected by Codex, Claude Code, GitHub Copilot, and Cursor.
 
-The core package, `@madebywild/agent-harness-framework`, is both a TypeScript library and the `harness` CLI. It handles workspace initialization, provider enablement, planning, validation, apply, watch mode, schema migration, registry pulls, third-party skill imports, and U-Haul migration from existing provider files such as `AGENTS.md`, `CLAUDE.md`, `.mcp.json`, and Copilot instructions. The model is deliberately close to shadcn: shared agent assets are copied into the project as editable source, not hidden behind opaque package imports.
+The core package, `@madebywild/agent-harness-framework`, combines a TypeScript library with the `harness` CLI. It handles workspace init, provider enablement, planning, validation, apply, watch mode, schema migration, registry pulls, third-party skill imports, and migration from existing files such as `AGENTS.md`, `CLAUDE.md`, `.mcp.json`, and Copilot instructions. Following a shadcn-like approach, shared assets copy into the project as editable source instead of hiding inside opaque package imports.
 
-The supporting packages keep the boundaries explicit. `@madebywild/agent-harness-manifest` owns the Zod schemas and TypeScript types for manifests, lock files, overrides, registries, and generated indexes. `@madebywild/agent-harness-tui` provides the Ink and React terminal UI used when `harness` runs interactively, so the same engine can serve both direct commands and a guided setup flow.
+The supporting packages keep boundaries clear. `@madebywild/agent-harness-manifest` defines the Zod schemas and TypeScript types for manifests, lock files, overrides, registries, and generated indexes. `@madebywild/agent-harness-tui` supplies the Ink and React terminal UI for interactive runs, backing both direct commands and guided setup from the same engine.
 
-The repo is less about a single CLI command than about a source-of-truth contract. Canonical files live under `.harness/src/**`; generated artifacts land where each provider expects them: `AGENTS.md`, `CLAUDE.md`, `.github/copilot-instructions.md`, provider skill folders, MCP config files, subagent definitions, hook files, and Codex TOML state. Planning detects drift, collisions, unmanaged outputs, stale generated files, and schema mismatches before apply writes anything.
-
-What makes the project interesting to me is that it turns agent setup into infrastructure rather than folklore. As agents become the working surface for software development, the project-specific harness starts to matter as much as the editor configuration did. Agent Harness is the attempt to make that layer inspectable, portable, provider-aware, and owned by the repository.
+Everything revolves around the source-of-truth contract: canonical files stay in `.harness/src/**`, while generated outputs land where each provider expects them (`AGENTS.md`, `CLAUDE.md`, `.github/copilot-instructions.md`, skill folders, MCP configs, subagents, hooks, and Codex TOML state). Planning catches drift, collisions, unmanaged outputs, stale generated files, and schema mismatches before apply writes anything. That turns agent setup into inspectable, portable, repo-owned infrastructure instead of folklore passed between developers.
 
 ---
 
@@ -599,15 +533,11 @@ What makes the project interesting to me is that it turns agent setup into infra
 - **Source**: content/projects/crane-app.md
 - **Metadata**: Status: shipped | Tags: #r #search #pwa #react-router #supabase #mcp #analytics
 
-CRAN/E is "The Comprehensive R Archive Network, Enhanced": a modern search and discovery surface for R packages and authors hosted on CRAN. It is not a package host. It is an interface layer over the archive, built because finding the right package should not require fighting the shape of the old CRAN website.
+CRAN/E ("The Comprehensive R Archive Network, Enhanced") is a search and discovery interface for R packages and authors hosted on CRAN. It doesn't host packages itself; it sits over the archive so finding the right package doesn't mean fighting the old CRAN website.
 
-The public app lives at [cran-e.com](https://cran-e.com) and is designed as a progressive web app. The current codebase is a TypeScript and React 19 application on React Router 7 with Vite, Tailwind CSS, Supabase, Arcjet, OpenTelemetry, Vitest, Playwright, Storybook, the Vercel AI SDK, Google Gemini, and embedding-backed search. It also has a Raycast extension ecosystem nearby, because package search belongs where developers are already moving.
+The public progressive web app lives at [cran-e.com](https://cran-e.com) and runs on TypeScript, React 19, React Router 7, Vite, Tailwind CSS, Supabase, Arcjet, OpenTelemetry, Vitest, Playwright, Storybook, the Vercel AI SDK, Google Gemini, and embedding-backed search. A nearby Raycast extension brings package lookup closer to where developers already work. While search stays central, package pages now pull together dependencies, relations, maintainers, authors, downloads, binaries, documentation, insights, and structured metadata, alongside statistics pages tracking trends and R releases with Gemini-assisted summaries.
 
-The core user experience is search, but the project has grown into a broader map of the R package ecosystem. Package pages pull together dependencies, relations, maintainers, authors, downloads, binaries, documentation, teams, insights, structured metadata, and FAQ data. Statistics pages track page trends, package downloads, package trends, and R releases, with some summary work delegated to Gemini.
-
-CRAN/E also exposes a read-only MCP server at `/api/mcp`. That matters because package discovery is no longer only a browser workflow. Agents should be able to ask the same structured questions that a person asks: find a package, inspect an author, search broadly, or look for related packages through stable `cran://` resources.
-
-The project is shipped and maintained, with versioned releases and dependency/security work still happening. The next version of the question is less "can CRAN be searched better?" and more "what does an agent-readable software ecosystem index make possible for working R programmers?"
+CRAN/E also runs a read-only MCP server at `/api/mcp` because package discovery isn't strictly a browser task anymore. Agents can query the same structured data a human browses, finding packages, inspecting authors, or pulling related packages through stable `cran://` resources. The app is shipped and maintained with ongoing releases and security updates, leaving the next question less about better CRAN search and more about what an agent-readable package index opens up for working R programmers.
 
 ---
 
@@ -617,15 +547,11 @@ The project is shipped and maintained, with versioned releases and dependency/se
 - **Source**: content/projects/flaming-codes-web.md
 - **Metadata**: Status: alive | Tags: #web #writing #react-router #publishing #frontend #ai #internationalization
 
-flaming.codes is my long-running technical publishing surface: articles, tutorials, experiments, project notes, and a public profile wrapped into one site. It is also a web-platform playground, which means the implementation keeps changing as the edge of the frontend stack changes.
+flaming.codes is my long-running technical publishing site for articles, tutorials, experiments, project notes, and a public profile. It doubles as a web-platform testbed, so the stack keeps evolving alongside frontend tooling.
 
-The current tracked app is a React Router 7 and React 19 site using TypeScript, Tailwind CSS, Vite, Motion, Fuse.js, Satori/Resvg, and a Markdown pipeline built on Unified, Remark, and Rehype. Content is served from a static-file CMS under locale folders, with Markdown posts plus JSON previews, suggestions, categories, and addenda. The archive is substantial enough to make the system matter: the local English content index contains 125 posts, 21 categories, and the CMS spans 17 locale directories.
+The tracked app runs on React Router 7, React 19, TypeScript, Tailwind CSS, Vite, Motion, Fuse.js, Satori/Resvg, and a Markdown pipeline built on Unified, Remark, and Rehype. Content comes from static files organized by locale, pairing Markdown posts with JSON previews, suggestions, categories, and addenda. The local English index has 125 posts across 21 categories, while the CMS spans 17 locale directories. Years of active use added fuzzy search, RSS, sitemaps, generated Open Graph images, locale routing, RTL support, privacy-friendly analytics, and an animated depth-aware flocking visual on the homepage. Where AI tools helped with writing or images, posts note it so there is a clear record.
 
-The site has accumulated the kind of infrastructure that only appears when a personal site is used for years rather than launched once: fuzzy search, RSS, sitemap generation, generated Open Graph images, locale routing, RTL support, privacy-friendly analytics, and a homepage visual built from animated depth-aware flocking. Some content also records when AI tools were part of the writing or image workflow, because publishing experiments should leave an audit trail.
-
-There is a newer migration sitting beside the current app, aimed at Next.js 16 and PayloadCMS. That work is a sign of the project's present tense. flaming.codes is already shipped, but it is not finished in the museum sense. The question is how to preserve the publishing loop while giving the content model more room to grow.
-
-The site matters because it is not only a place where work is displayed. It is one of the places where the work happens: a durable archive, a testbed for modern web architecture, and a public record of what I was trying to understand at the time.
+A newer migration to Next.js 16 and PayloadCMS sits beside the current app, keeping the project moving without stopping publication. flaming.codes works as both a durable archive and an active workbench, preserving a fast publishing loop while giving the content model more room to grow.
 
 ---
 
@@ -635,15 +561,11 @@ The site matters because it is not only a place where work is displayed. It is o
 - **Source**: content/projects/flamli.md
 - **Metadata**: Status: alive | Tags: #agents #ai #deno #slack #automation #self-hosting
 
-Flamli is a self-hosted chat agent that treats Slack and Discord as the primary interface, not as notification sidecars. The interesting part is not that it can answer messages. The interesting part is that the agent runtime is built around identity, policy, memory, scheduling, and a deliberately constrained ability to change its own skills.
+Flamli is a self-hosted chat agent built to live directly inside Slack and Discord rather than using them as notification sidecars. What sets it apart is its focus on identity, policy, memory, scheduling, and a carefully bounded ability to edit its own skills.
 
-The project runs on Deno 2 with TypeScript, Hono, the Vercel AI SDK, Ollama support, Slack Bolt, Zod, Deno KV, and optional Redis. Its HTTP surface is operational rather than decorative: health checks, readiness, and webhooks for Slack and Discord. Most of the real design lives behind that surface in adapter handling, caller-scoped state, scheduler dispatch, and the set of tools assembled for each agent turn.
+It runs on Deno 2 with TypeScript, Hono, the Vercel AI SDK, Ollama support, Slack Bolt, Zod, Deno KV, and optional Redis. Its HTTP surface covers health checks, readiness, and webhooks for Slack and Discord, while the core logic sits behind it in adapter handling, caller-scoped state, scheduler dispatch, and per-turn tool assembly. Flamli treats agency as something to make predictable enough to trust: mutation tools can write, delete, and roll back skills only through explicit policy gates, optional terminal access runs non-interactively inside a dedicated workdir, and recurring scheduled turns or shell commands stay visible instead of disappearing inside chat transcripts.
 
-Flamli is also a test of how much agency can be made boring enough to trust. Mutation tools can write, delete, and roll back skills, but only through explicit policy gates. Terminal access exists, but is optional, non-interactive, and routed through a dedicated workdir. The scheduler can create recurring agent turns or shell commands, but persistence and dispatch are made visible rather than hidden inside a chat transcript.
-
-The current version is still more runtime than product. Slack Socket Mode is the main local testing path, Discord is webhook-based, state persists through Deno KV or Redis, and generated skills load dynamically from the `skills/` directory. The missing pieces are the pieces that should not be rushed: human approval UI for mutation-capable tools, richer progress streaming, more adapters, and a heavier secondary harness for code-changing work.
-
-What I want from Flamli is a chat agent that can become more useful without becoming slippery. It should be able to remember, schedule, inspect, and even alter its own capabilities, while leaving enough explicit structure that a human can still tell where permission ends.
+Right now it behaves more like a runtime than a finished product. Slack Socket Mode powers local testing, Discord runs over webhooks, state lives in Deno KV or Redis, and generated skills load dynamically from `skills/`. Still ahead are human approval UIs for mutating tools, richer progress streaming, additional adapters, and a heavier secondary harness for code-editing work, all aimed at making the agent more capable while keeping permission boundaries clear.
 
 ---
 
@@ -653,17 +575,11 @@ What I want from Flamli is a chat agent that can become more useful without beco
 - **Source**: content/projects/sveltekit-runelayer.md
 - **Metadata**: Status: alive | Tags: #sveltekit #svelte #cms #typescript #drizzle #libsql #better-auth #admin-ui #open-source
 
-SvelteKit RuneLayer is a CMS-as-a-package for SvelteKit apps. Instead of running as a separate service or asking the host app to move into a new framework, it lives inside the existing Node process and exposes the pieces a content-heavy app needs: schema-driven collections and globals, request-scoped query APIs, auth, persistence, file storage, hooks, and an admin UI.
+SvelteKit RuneLayer (`@flaming-codes/sveltekit-runelayer`) is a pre-v1 CMS package built to run directly inside SvelteKit apps. Rather than running a separate service or forcing the host app into another framework, it runs in the existing Node process and supplies schema-driven collections and globals, request-scoped query APIs, auth, persistence, file storage, hooks, and an admin UI. Because it is still pre-v1, the package is usable and tested while its API keeps settling around the core CMS contract.
 
-The project is published as `@flaming-codes/sveltekit-runelayer` and is still pre-v1. That matters because the package is already usable and tested, but the API should be expected to move while the platform hardens. The current work is less about proving that a Svelte admin can exist and more about deciding which CMS guarantees belong in the core contract.
+TypeScript collection definitions are the single source of truth, driving generated Drizzle tables, libsql storage, access-controlled CRUD, admin rendering, globals, versions, uploads, and the host app's drizzle-kit migrations. Better Auth handles authentication, wrapped inside SvelteKit request handling with role checks, anti-spoofing headers, and deny-by-default access rules. The example app in `apps/web` runs a full marketing site and its admin UI on the same content model (covering public pages, site chrome, pricing, docs, changelog content, and seeded data) so authoring and rendering stay aligned.
 
-The architecture keeps the source of truth in TypeScript collection definitions. Those definitions drive generated Drizzle table shape, libsql-backed storage, access-controlled CRUD, admin rendering, globals, versions, uploads, and the host application's drizzle-kit migrations. Better Auth handles authentication, while RuneLayer wraps it in SvelteKit request handling, role checks, anti-spoofing headers, and deny-by-default access behavior.
-
-The example app in `apps/web` is part of the product, not a throwaway demo. It runs a marketing site and its package-owned admin on the same content model, with public pages, site chrome, pricing, docs, changelog content, seeded data, and admin editing all exercising the same runtime path. That keeps the package honest: authoring and rendering have to stay aligned.
-
-The interesting tension is Payload-shaped ambition inside a SvelteKit-native package boundary. RuneLayer intentionally borrows the useful CMS vocabulary: collections, globals, fields, access control, hooks, uploads, drafts, versions, and admin screens. But it has to translate that vocabulary into Svelte, SvelteKit, Drizzle, libsql, Better Auth, and host-managed migrations without quietly becoming a second application framework.
-
-What I want from RuneLayer is a boringly embeddable CMS layer for SvelteKit: enough structure that real content products can trust it, enough restraint that the host app remains the host app, and enough parity with established CMS patterns that choosing Svelte does not mean rebuilding the same authoring machinery from scratch.
+The goal is borrowing the practical parts of Payload's vocabulary (collections, globals, fields, access control, hooks, uploads, drafts, and versions) and translating them cleanly into SvelteKit, Drizzle, libsql, Better Auth, and host-managed migrations without turning RuneLayer into a second framework. The result should be a predictable, embeddable CMS layer where the host app stays in charge.
 
 ---
 
@@ -673,13 +589,11 @@ What I want from RuneLayer is a boringly embeddable CMS layer for SvelteKit: eno
 - **Source**: content/projects/thinkinglabs.md
 - **Metadata**: Status: alive | Tags: #knowledge #agents #astro #markdown #mcp #sqlite #validation
 
-Thinking Labs is a markdown-canonical personal knowledge and agentic-space site. The durable state is not a CMS, hosted database, or generated index. It is the `content/` tree: one markdown file per thought, claim, project, prediction, decision, question, post, input, or provenance event, with YAML frontmatter validated by kind-specific Zod schemas.
+Thinking Labs is a markdown-canonical personal knowledge and agentic-space site. Durable state lives inside the `content/` tree rather than a CMS, hosted database, or generated index: one markdown file per thought, claim, project, prediction, decision, question, post, input, or provenance event, validated by per-kind Zod schemas.
 
-Everything else is a projection of that source tree. Astro renders the public site and JSON routes from typed content collections. Offline builders derive `public/llms.txt`, JSON feeds, brain-diff feeds, and `dist/index.sqlite`, the local agent query layer. The MCP server reads the same corpus through a shared server factory, with both stdio and Streamable HTTP transports exposing fixed resources and tools for agents.
+Everything else derives from those files. Astro renders the public site and JSON routes from typed content collections, while offline builders generate `public/llms.txt`, JSON feeds, brain-diff feeds, and `dist/index.sqlite` for local agent queries. The MCP server exposes fixed resources and tools over stdio and Streamable HTTP from one shared server factory.
 
-The repo is also an experiment in useful background agency with a strong confirmation boundary. Scanners such as `dormant-flip`, `review-decisions`, `resolve-predictions`, `freshness-review`, and `triage-questions` enqueue deterministic proposals into a local queue. They do not mutate content directly; accepted changes flow back through `pnpm review-proposals`, where a human can accept, edit, reject, or defer.
-
-That makes the project less a static website than a small operating system for thinking in public. Schemas, ADRs, validation commands, and build artifacts are the guardrails. Markdown remains the thing that matters, but the surrounding surfaces let humans, browsers, feeds, and agents ask sharper questions of the same underlying material.
+The repo also tests background agency behind a strict confirmation boundary. Scanners (`dormant-flip`, `review-decisions`, `resolve-predictions`, `freshness-review`, and `triage-questions`) push deterministic proposals into a local queue without touching `content/`. Changes apply only through `pnpm review-proposals`, where a human can accept, edit, reject, or defer them. Schemas, ADRs, validation commands, and build artifacts act as guardrails around plain markdown so people, browsers, feeds, and agents can all work from the same source.
 
 ---
 
@@ -694,41 +608,41 @@ That makes the project less a static website than a small operating system for t
 - **Metadata**: Status: pending | Confidence: 0.65 | Tags: #agents #tools #development
 - **evidence_at_time**: thoughts/agent-harness-is-the-new-ide
 
-The underlying bet is that Codex, Claude Code, and their open source equivalents are becoming the place where development work is coordinated, not merely tools invoked from inside an editor. For a meaningful minority of developers, the center of gravity will move from VS Code, JetBrains, Neovim, and similar IDEs to agent desktop apps or agent workbenches that hold the repository, shell, browser, tests, instructions, review loop, and task memory.
+The bet here is that Codex, Claude Code, and their open source equivalents become the place where software work gets coordinated, rather than plugins invoked from inside an editor. For a large share of developers, day-to-day work will move from VS Code, JetBrains, Neovim, and similar IDEs into agent desktop apps or workbenches that manage the repository, shell, browser, tests, instructions, review loop, and task memory together.
 
-For resolution, "primary coding environment" should mean the environment where the developer spends the largest share of hands-on software work time, even if they still open a traditional editor for occasional direct edits. A "credible public developer survey" can include sources such as Stack Overflow, JetBrains, GitHub, State of JS, State of AI Engineering, or another broadly cited industry survey with a transparent sample and methodology. If no credible survey asks this question directly by the resolution date, resolve as ambiguous rather than false.
+For resolution, "primary coding environment" means the tool where a developer spends the largest share of hands-on coding time, even if they still open a traditional editor for occasional manual edits. A "credible public developer survey" covers sources such as Stack Overflow, JetBrains, GitHub, State of JS, State of AI Engineering, or another widely cited survey with a transparent sample and methodology. If no credible survey asks this directly before the resolution date, resolve as ambiguous rather than false.
 
-The prediction should resolve true if the threshold is met by desktop agent apps, terminal agent workbenches, local agent IDE replacements, or open source equivalents. It should resolve false if agent tools are widely used but remain mostly embedded inside traditional IDEs or terminals rather than replacing them as the working environment for at least 50% of surveyed professional developers.
+Resolve true if desktop agent apps, terminal agent workbenches, local agent IDE replacements, or open source equivalents meet the threshold. Resolve false if agent tools stay widely used yet mostly embedded inside traditional IDEs or terminals rather than replacing them as the main workspace for at least half of surveyed professional developers.
 
 ---
 
-### By 2027-05-14, at least one major AI assistant or cloud platform will launch a public or partner agent marketplace/directory where users can discover, install, rent, or invoke third-party or provider-curated agents, positioning agents as the next distribution layer after apps, plugins, and GPT-style stores.
+### By 2027-05-14, at least one major AI assistant or cloud platform will launch a public or partner agent marketplace or directory where users can discover, install, rent, or invoke third-party or provider-curated agents as the next distribution layer after apps, plugins, and GPT-style stores.
 
 - **URL**: /predictions/agent-marketplaces-succeed-app-stores (Markdown: /predictions/agent-marketplaces-succeed-app-stores.md)
 - **Source**: content/predictions/agent-marketplaces-succeed-app-stores.md
 - **Metadata**: Status: pending | Confidence: 0.57 | Tags: #agents #app-stores #marketplaces
 - **evidence_at_time**: thoughts/app-stores-will-evolve-into-agent-markets, inputs/anthropic-claude-managed-agents, inputs/openai-workspace-agents-chatgpt
 
-This prediction is narrower than "people will make many agents." It requires a distribution layer that functions like an app store successor: discovery, install or invocation, ownership or publisher identity, some form of governance, and a path for recurring or metered use.
+This prediction is narrower than expecting people to build more agents. It requires a distribution layer that behaves like a successor to the app store: discovery, install or invocation, publisher identity, basic governance, and a path for recurring or metered billing.
 
-The directory can live inside ChatGPT, Claude, a cloud marketplace, an enterprise assistant, or another comparable platform. It can begin as a curated partner shelf rather than a fully open marketplace, but it should include agents that are not merely private automations built inside a single customer's workspace. Templates alone do not qualify unless they can be selected and run as maintained agents with an identifiable publisher or provider.
+The directory can live inside ChatGPT, Claude, a cloud marketplace, an enterprise assistant, or a comparable platform. It can start as a curated partner shelf rather than a wide-open marketplace, as long as it includes agents beyond private automations built inside a single customer's workspace. Static templates alone don't count unless users can select and run them as maintained agents with an identifiable publisher or provider.
 
-Resolve true if at least one major platform publicly offers such an agent catalog by the resolution date. Resolve false if the market remains limited to internal team directories, one-off GPTs, connector catalogs, prompt template galleries, or cloud services that expose APIs but not agent-shaped workers. Resolve ambiguous if providers announce the marketplace but do not make it available to any real customers before 2027-05-14.
+Resolve true if at least one major platform publicly offers such a catalog by the resolution date. Resolve false if the market stays limited to internal team directories, one-off GPTs, connector catalogs, prompt template galleries, or cloud APIs without agent-shaped workers. Resolve ambiguous if providers announce the marketplace without making it available to real customers before 2027-05-14.
 
 ---
 
-### By 2027-02-01, at least one major AI platform will price off-the-shelf or rentable agents using an opaque blended unit such as credits, intelligence units, or agent capacity, where the customer-facing meter combines model choice, token use, tool calls, data access, execution speed, and runtime rather than exposing tokens or wall-clock time as the primary billable unit.
+### By 2027-02-01, at least one major AI platform will price off-the-shelf or rentable agents using an opaque blended unit such as credits, intelligence units, or agent capacity, combining model choice, token use, tool calls, data access, execution speed, and runtime instead of exposing tokens or wall-clock time as the primary billable unit.
 
 - **URL**: /predictions/agent-pricing-shifts-to-intelligence-units (Markdown: /predictions/agent-pricing-shifts-to-intelligence-units.md)
 - **Source**: content/predictions/agent-pricing-shifts-to-intelligence-units.md
 - **Metadata**: Status: pending | Confidence: 0.7 | Tags: #agents #pricing #marketplaces
 - **evidence_at_time**: thoughts/agent-harnesses-will-move-onto-the-shelf, inputs/anthropic-claude-managed-agents, inputs/openai-workspace-agents-chatgpt
 
-This is a pricing corollary of the [rentable agent harnesses prediction](/predictions/rentable-agent-harnesses-become-available). If agents become off-the-shelf work units, the platform has an incentive to hide the mechanical bill of materials behind a product-shaped meter. The user does not want to choose between token buckets, tool-call prices, database query costs, model latency tiers, frontier-model surcharges, and execution runtime before asking for work. They want to spend some amount of capability.
+This follows directly from the [rentable agent harnesses prediction](/predictions/rentable-agent-harnesses-become-available). Once agents become off-the-shelf work units, platforms have every reason to tuck the raw bill of materials behind a product-shaped meter. Buyers don't want to price out token buckets, tool calls, database queries, latency tiers, model surcharges, and runtime minutes before asking for work; they just want to spend a predictable amount of capacity.
 
-"Opaque blended unit" does not require the provider to literally use the word "intelligence." Credits, capacity, agent units, or another branded meter qualify if the public pricing page makes that unit the main thing a customer buys or spends, and if that unit clearly abstracts over several underlying cost drivers. A normal/fast/deep mode toggle can count as part of the blended unit if it affects the price or burn rate.
+An opaque blended unit doesn't have to use the word "intelligence." Credits, capacity, agent units, or another branded meter qualify as long as the public pricing page treats that unit as the main thing customers buy and spend, abstracting across multiple underlying cost drivers. A normal/fast/deep mode toggle counts if it changes the burn rate of that blended unit.
 
-Resolve true if a major AI platform publicly prices preconfigured or rentable agents this way by the resolution date. Resolve false if agent pricing remains primarily transparent pass-through pricing for tokens, wall-clock execution time, individual tool calls, or fixed subscriptions without a metered agent-consumption unit. Resolve ambiguous if providers use blended internal accounting but do not expose it clearly enough for customers to understand that agent work is being charged through a combined unit.
+Resolve true if a major AI platform publicly prices preconfigured or rentable agents this way by the resolution date. Resolve false if agent pricing stays mostly transparent pass-through billing for tokens, wall-clock time, individual tool calls, or flat subscriptions without a metered agent-consumption unit. Resolve ambiguous if providers use blended accounting internally without exposing it clearly as the unit customers purchase.
 
 ---
 
@@ -739,15 +653,13 @@ Resolve true if a major AI platform publicly prices preconfigured or rentable ag
 - **Metadata**: Status: pending | Confidence: 0.6 | Tags: #art #art-brut #outsider-art #generative-ai #markets
 - **evidence_at_time**: inputs/art-brut-wikipedia, inputs/art-basel-ubs-global-art-market-report-2026, inputs/adobe-firefly-agentic-creative-control, inputs/hiscox-ai-generated-art-collector-concerns
 
-The prediction is that Art Brut will become newly valuable because it is almost perfectly positioned against the visual mood generative AI is producing: high fidelity, high control, endless finish, and a growing sameness of commandable beauty. When polished images are abundant, the scarce thing is not beauty. It is pressure. It is an object that appears to have arrived from a private necessity rather than from a production system.
+Art Brut looks positioned to gain value precisely because it runs counter to the visual mood generative AI produces: high fidelity, total control, endless polish, and an abundance of commandable beauty. When spotless images are cheap, what stays scarce is pressure, the sense that an object came from private necessity rather than a production pipeline. In that setting, Art Brut and adjacent Outsider Art make sense as a counter-asset built on irregularity, compulsion, physical presence, and authorship that is hard to imitate without looking theatrical. Market commentary won't have to frame this exclusively against AI, though AI will be part of the background climate as collectors look for work that avoids looking procedurally generated.
 
-In that setting, Art Brut and adjacent Outsider Art become easier to understand as a counter-asset. They offer irregularity, compulsion, material presence, and a kind of authorship that is hard to fake without becoming theatrical. The market will not need to describe this only in anti-AI terms, but AI will be part of the weather: collectors will look for work that resists the suspicion of being procedurally optimized.
+For someone with discretionary cash sitting in a bank account, the practical move is to get literate early by learning the artists, dealers, archives, museums, condition issues, provenance traps, and auction history before the category becomes crowded. That means building taste and market memory early rather than buying blindly.
 
-The practical implication is that someone with discretionary money sitting passively in the bank would be better served becoming literate now: learn the artists, dealers, archives, museums, condition issues, provenance traps, and auction history before the category becomes too obvious. That does not mean buying blindly. It means building taste and market memory while the thesis is still early.
+Resolve true if, by the resolution date, Art Brut and Outsider Art show at least three of the following signals: major art-market reports, auction houses, or collecting publications explicitly discuss the category as a growth or investment target; dedicated auctions or fair sections become more prominent at major venues; multiple artists in the category set noticeably higher public auction records than their 2025-2026 levels; at least one mainstream collecting guide frames Art Brut or Outsider Art as a response to AI-era questions of authenticity, human touch, or overproduction; or museums and blue-chip galleries give it enough institutional weight that commentary treats it as newly repriced rather than only historically interesting.
 
-Resolve true if, by the resolution date, Art Brut/Outsider Art shows at least three of the following signals: major art-market reports, auction houses, or wealth/collecting publications explicitly discuss the category as a growth or investment target; dedicated Art Brut/Outsider Art auctions or fair sections become more prominent at major market venues; multiple Art Brut/Outsider artists set materially higher public auction records than their 2025-2026 levels; at least one mainstream collecting guide frames Art Brut/Outsider Art as a response to AI-era questions of authenticity, human touch, or overproduction; or museums and blue-chip galleries create enough institutional attention that market commentary treats the category as newly repriced rather than merely historically interesting.
-
-Resolve false if Art Brut remains a niche collecting category with no clear repricing, no broader investment narrative, and no visible connection in market discourse to AI-era saturation or authenticity. Resolve ambiguous if institutional attention rises but prices do not, if prices rise only for one or two already-canonical names, or if the category becomes fashionable culturally without becoming meaningfully investable.
+Resolve false if the category stays niche with no clear repricing, no broader investment narrative, and no visible link in market discourse to AI saturation or authenticity. Resolve ambiguous if institutional attention grows without higher prices, if prices climb for only one or two canonical names, or if the category becomes fashionable culturally without becoming investable.
 
 ---
 
@@ -758,11 +670,11 @@ Resolve false if Art Brut remains a niche collecting category with no clear repr
 - **Metadata**: Status: pending | Confidence: 0.5 | Tags: #openai #agents #social-infrastructure #platforms #identity
 - **evidence_at_time**: thoughts/openai-hybrid-human-agent-social-infrastructure, inputs/openai-codex-profiles-activity, inputs/openai-chatgpt-apps-directory, inputs/openai-agentic-commerce-protocol, inputs/openai-workspace-agents-chatgpt, inputs/moltbook-agent-social-network-research
 
-This is the calibration version of the longer [thought](/thoughts/openai-hybrid-human-agent-social-infrastructure). It resolves true if OpenAI publicly ships or announces a connected identity/interaction layer that goes beyond private account settings or a simple app directory.
+This is the calibration version of the longer [thought](/thoughts/openai-hybrid-human-agent-social-infrastructure). It resolves true if OpenAI publicly ships or announces a connected identity and interaction layer that goes beyond private account settings or a basic app directory.
 
-A qualifying launch should include persistent human profiles or handles plus at least two of: discoverable agent/app identities, cross-user or cross-organization agent/app invocation, shareable agentic work artifacts, public or semi-public activity/reputation/provenance signals, or explicit OpenAI platform language about coordinating human-agent or agent-agent interaction.
+A qualifying launch needs persistent human profiles or handles plus at least two of the following: discoverable agent or app identities, cross-user or cross-organization invocation, shareable agentic work artifacts, public or semi-public activity, reputation, or provenance signals, or explicit platform language around coordinating human-agent and agent-agent interaction.
 
-Resolve false if ChatGPT, Codex, Apps, Workspace Agents, and commerce remain separate surfaces without a persistent human-agent social layer. Resolve ambiguous if the pattern appears only in private pilots or enterprise-only administration.
+Resolve false if ChatGPT, Codex, Apps, Workspace Agents, and commerce stay separate products without a shared human-agent identity layer. Resolve ambiguous if the pattern appears only inside private pilots or enterprise-only administration.
 
 ---
 
@@ -773,15 +685,13 @@ Resolve false if ChatGPT, Codex, Apps, Workspace Agents, and commerce remain sep
 - **Metadata**: Status: pending | Confidence: 0.6 | Tags: #agents #protocols #orchestration #harnesses
 - **evidence_at_time**: thoughts/agent-harnesses-will-move-onto-the-shelf, inputs/a2a-agent2agent-protocol, inputs/haai-human-to-agent-to-agents-interface-working-term, inputs/anthropic-claude-managed-agents, inputs/openai-workspace-agents-chatgpt
 
-The prediction is that agent systems will grow a new resource layer between the user's primary agent and the growing sea of specialist agents. The shape is a chain into a graph: human to orchestrator agent to worker agents. At the border are orchestrator agents: OpenClaw, Claude running on a user's machine, a managed ChatGPT workspace agent, Gemini or Copilot in an enterprise surface, or some similar agent that is trusted to represent a person's intent. These orchestrators become the HAAI, the human-to-agent-to-agents interface, not because they do all the work, but because they hold the relationship with the human while routing work to other agents.
+Agent systems are likely to grow a resource layer between a user's primary agent and a wider pool of specialists, turning a simple chain into a graph from human to orchestrator to worker agents. At the edge sit orchestrators such as OpenClaw, local Claude, managed ChatGPT workspace agents, Gemini, or Copilot in enterprise tools, trusted to carry a person's intent and act as the HAAI (human-to-agent-to-agents interface). They take on that role because they maintain the direct relationship with the user while routing tasks to other agents.
 
-Inside the graph is the worker layer: specialized agents and harnesses that can perform known categories of work reliably enough to be selected, invoked, monitored, and swapped. This is the same motion as the earlier off-the-shelf harness prediction, but with more attention on topology. The harness becomes a rentable capability; the orchestrator becomes the routing and accountability surface.
+Behind that edge sits the worker layer: specialist agents and harnesses reliable enough to be selected, called, monitored, and swapped. That builds on the rentable harness prediction while focusing more on topology, where the harness acts as a rentable capability and the orchestrator handles routing and accountability. A2A already lays groundwork for this by letting agents discover capabilities, talk as opaque systems, exchange task state, and delegate work without flattening every worker into a tool call.
 
-A2A is already a foundation for this because it describes agents discovering each other's capabilities, communicating as opaque systems, exchanging task state, and delegating work without collapsing every worker into a tool call. If that style of protocol becomes normal, then specialized agents start to look less like custom integrations and more like addressable resources in a graph.
+Resolve true if, by the resolution date, at least two major AI or cloud ecosystems document or ship a layer where a user-facing orchestrator can discover, pick, or delegate tasks to specialized remote agents through A2A, an A2A-compatible protocol, or a comparable open contract. A qualifying worker needs to be more than a function call or MCP tool: it should expose an identity or capability card, accept stateful task delegation, return progress or artifacts, and run without the orchestrator knowing its internal toolchain.
 
-Resolve true if, by the resolution date, at least two major AI or cloud ecosystems publicly document or ship an agent layer where a user-facing orchestrator/client agent can discover, select, or delegate tasks to specialized remote agents through A2A, an A2A-compatible implementation, or a comparable open or documented agent-to-agent contract. A qualifying worker agent should be more than a function call or MCP tool: it should expose an agent identity or capability card, accept stateful task delegation, return progress or artifacts, and be usable without the orchestrator knowing its internal toolchain.
-
-Resolve false if the market remains mostly chat assistants calling tools, bespoke internal multi-agent systems, or manually wired agent templates with no broadly recognizable delegation/resource layer. Resolve ambiguous if the pattern exists only in closed pilots, if it is visible in one ecosystem but not enough to look like a layer, or if the terminology changes while the architecture is only partly present.
+Resolve false if the market stays mostly chat assistants calling tools, bespoke internal multi-agent setups, or hand-wired templates with no recognizable delegation layer. Resolve ambiguous if it appears only in closed pilots, in a single ecosystem, or with partial architecture under different names.
 
 ---
 
@@ -792,11 +702,11 @@ Resolve false if the market remains mostly chat assistants calling tools, bespok
 - **Metadata**: Status: pending | Confidence: 0.62 | Tags: #agents #harnesses #marketplaces
 - **evidence_at_time**: thoughts/agent-harnesses-will-move-onto-the-shelf, inputs/anthropic-claude-managed-agents, inputs/openai-workspace-agents-chatgpt
 
-The prediction is about the productization of the harness, not merely the availability of better models or custom prompts. A qualifying offering should bundle several of the following into a reusable agent package: system instructions, tools, connectors or MCP servers, cloud execution environment, permissions, secrets handling, memory or state, evaluation or quality gates, and a task-specific workflow.
+This bet tracks the productization of the harness itself, beyond stronger models or custom prompts. A qualifying offering bundles several pieces into one reusable agent package: system instructions, tools or MCP servers, a cloud runtime, permissions and secrets handling, memory or state, quality gates, and a task-specific workflow.
 
-"Major AI platform" includes OpenAI, Anthropic, Google, Microsoft, AWS, Meta, or another broadly adopted AI/cloud provider with credible enterprise distribution. The offering can be first-party, partner-provided, or marketplace-listed, but it must be usable by customers as an off-the-shelf specialist rather than as a tutorial for building their own agent loop.
+"Major AI platform" covers OpenAI, Anthropic, Google, Microsoft, AWS, Meta, or another widely adopted AI or cloud provider with real enterprise reach. The offering can be first-party, partner-built, or marketplace-listed, as long as customers can run it as a ready-made specialist rather than following a tutorial to assemble their own loop.
 
-Resolve true if the platform lets customers select and run a preconfigured specialist agent for a domain such as software maintenance, CMS/frontend implementation, sales operations, finance reporting, security review, customer support, or data analysis, with metered pricing tied to usage or execution. Resolve false if agents remain mostly organization-internal custom builds, templates that still require substantial setup, or generic chat assistants without a rented harness boundary. Resolve ambiguous if the capability exists only in a private pilot with no public documentation by the resolution date.
+Resolve true if a platform lets customers pick and run a preconfigured specialist for a domain such as software maintenance, CMS/frontend work, sales operations, finance reporting, security review, customer support, or data analysis, billed through usage or execution. Resolve false if agents stay mostly internal custom builds, templates requiring heavy setup, or generic chat assistants with no rented harness boundary. Resolve ambiguous if it exists only in a private pilot without public documentation by the resolution date.
 
 ---
 
@@ -812,13 +722,9 @@ Resolve true if the platform lets customers select and run a preconfigured speci
 - **related_claims**: claims/agent-harness-absorbs-complexity
 - **related_projects**: projects/agent-harness
 
-Codex and Claude's macOS apps are now my primary engineering environment.
+Codex and Claude's macOS apps are now my primary engineering environment. VS Code is still part of my setup, mostly for direct file tasks like quick manual inspection, targeted edits, or moments when I specifically want an editor view.
 
-VS Code is still part of the loop, but mostly for direct file-related tasks: quick manual inspection, targeted edits, or work where I specifically want an editor surface. The center of gravity has shifted elsewhere.
-
-For most engineering work, I now prefer to start in Codex or Claude. Codex is the default when the task benefits from the immersive browser view, because it makes implementation, local verification, and UI inspection feel like one continuous workspace rather than separate tools I have to manually coordinate. Claude remains useful as another high-quality agentic engineering surface, especially when I want a different model's judgment or interaction style.
-
-The decision is less about brand loyalty than workflow shape. The thing I want to inhabit is no longer just a file tree plus terminal. It is the loop that moves from intent to context gathering, patch, test, browser inspection, correction, and handoff.
+For most engineering work I start inside Codex or Claude. Codex is my default whenever browser-backed inspection matters, because its integrated browser keeps implementation, local verification, and UI checks in one workspace rather than splitting them across tools I have to juggle by hand. Claude stays in rotation as a second agentic engineering environment whenever I want a different model's judgment or working style. This comes down to workflow shape rather than brand preference: I want to work inside the full loop from intent and context gathering to patch, tests, browser checks, fixes, and handoff, rather than sitting inside a file tree with a terminal bolted on.
 
 ---
 
@@ -826,7 +732,7 @@ The decision is less about brand loyalty than workflow shape. The thing I want t
 
 > Long-form evergreen posts with per-section freshness.
 
-### Prompting disciplines
+### Prompting is splitting into distinct disciplines
 
 - **URL**: /posts/prompting-disciplines (Markdown: /posts/prompting-disciplines.md)
 - **Source**: content/posts/prompting-disciplines.md
@@ -835,97 +741,45 @@ The decision is less about brand loyalty than workflow shape. The thing I want t
 - **related_thoughts**: agent-surfaces-are-feedback-loop-shaped, design-will-be-seed-driven, the-work-should-not-stop-when-i-sleep, agent-harness-is-the-new-ide
 - **inputs**: openai-deep-research, anthropic-context-engineering-agents, figma-make-ai-design-controls, figma-first-draft-style-controls, mixed-initiative-generative-ai-interfaces, interaction-augmented-instruction, adobe-firefly-agentic-creative-control
 
-Prompting is beginning to feel like too small a word for the thing it describes.
+Prompting is starting to feel too small a word for the work it covers. It still brings to mind a narrow scene: someone writes a better instruction into a text box, waits for a better reply, and repeats until the output looks decent. That scene still happens and works well for everyday tasks, yet it falls short once an agent can search, inspect files, call tools, edit code, run tests, generate variants, open browsers, spawn subagents, pause for approval, and return with a record of what changed.
 
-It still suggests a fairly narrow scene: a person writes a better instruction into a text box, waits for a better answer, and repeats until the answer feels good enough. That scene still exists, and sometimes it is exactly the right scale. But it is no longer enough to describe what happens when an agent can search, inspect files, call tools, edit artifacts, run tests, generate variants, open browsers, spawn subagents, pause for approval, and return with a record of what changed.
-
-In those settings, the prompt is less like an isolated instruction and more like the first move in a working arrangement. The interesting question is not only what to say to the model. It is what kind of loop the human and the agent are entering together.
-
-That is the shape I have been calling prompting disciplines.
-
-A prompting discipline is a repeatable way of working with an agent that is shaped by the desired outcome, the domain's standards of proof, the speed of the feedback loop, and the interface through which human intent can be expressed. The same person may need to prompt like a casual chat user in one moment, a researcher in the next, a systems designer after that, and an art director later. Those are not merely different phrasings. They are different relationships between human judgment and machine capability.
-
-The distinction matters because the wrong discipline makes the work fail in recognizable ways. Visual work treated like a systems pipeline becomes slow, over-specified, and lifeless. Long-horizon systems work treated like a moodboard drifts into plausible nonsense. Research treated like chat becomes a confident answer without enough evidence.
-
-The practical skill, then, is choosing the right loop for the work.
+In those settings, a prompt works less as a standalone instruction and more as the opening move in a working arrangement. What matters is the kind of loop the human and the agent enter together. I've started calling these repeatable patterns prompting disciplines: distinct ways of working with an agent based on the outcome, the domain's standard of proof, the speed of the feedback loop, and the interface used to express intent. The same person might work like a casual chat user in one moment, a researcher in the next, a systems designer after that, and an art director later. Picking the wrong loop breaks the work in predictable ways: visual work run like a systems pipeline turns slow and stiff, long-horizon systems work treated like a moodboard drifts into plausible mistakes, and research treated like chat produces confident answers without enough proof.
 
 ## The chat discipline {#chat-discipline last_verified="2026-07-01"}
 
-The chat discipline is the simplest and most familiar one.
+The chat discipline is the most familiar one, covering stateless or lightly stateful apps where you open ChatGPT, ask about whatever is in front of you, get a useful reply, and move on. "Quick" doesn't mean the thread has to be short, since a chat can wander through plenty of context; it means the scope stays contained. You aren't asking the agent to operate a harness, maintain a project, run a validation suite, or own a multi-step workflow. You want an answer, a quick translation, a comparison, a draft, a suggestion, or a second pair of eyes.
 
-It is the discipline of stateless or lightly stateful chat apps: open ChatGPT, ask the thing in front of you, get a useful answer, and move on. The task is not deep research, durable automation, or complex delegation. It is everyday assistance for a topic at hand.
-
-"Quick" does not mean the thread has to be short. A chat session can become long, wandering, and full of context. The quickness is in the scope of the work. The user is not asking the agent to operate a harness, maintain a project, run a validation plan, or carry responsibility across a whole workflow. They are asking for a relevant answer, a transformation, a small explanation, a translation, a comparison, a draft, a suggestion, or a second set of eyes.
-
-This is why chat is so natural on mobile. The phone is already the device of passing context: a sign, a menu, a screenshot, a half-remembered question, a message that needs softening, a photo that needs interpreting, a phrase in another language, an image idea that should be made now rather than saved for later. The best chat interactions feel ephemeral in the right way. They resolve the little problem currently occupying attention.
-
-That does not make the chat discipline trivial. It has its own craft. The user has to supply just enough context, ask for the right level of answer, and notice when the question is becoming too large for the medium. The failure mode is scope creep: a small conversation quietly turns into a fake research project or a fake workstream, while the interface still behaves like a chat box.
-
-The chat discipline is useful precisely because it stays close to the surface of life. It is not the discipline for real day-to-day work automation. It is the discipline for getting unstuck, checking a thought, making a quick artifact, analyzing something in front of you, or letting a capable assistant handle a small cognitive errand before the focus shifts.
+That explains why chat fits phones so well. Mobile devices already handle passing context: a sign, a menu, a screenshot, a half-remembered question, a message that needs a gentler tone, or a photo that needs interpreting. Good chat interactions stay ephemeral and clear the small errand occupying your attention right now. The discipline still has its own failure mode, though: scope creep, where a casual conversation turns into a makeshift research project or workstream inside an interface that wasn't built to manage state. Keeping chat close to everyday questions is what makes it reliable.
 
 ## The research discipline {#research-discipline last_verified="2026-07-01"}
 
-Research is close to chat, but it has state.
+Research looks close to chat from a distance, yet it carries state and begins with not knowing the answer. You may have a question, a suspicion, or a decision to support without knowing where the evidence leads. In that way it resembles visual exploration more than systems work, because the result has to be discovered rather than executed against a finished specification.
 
-The research discipline begins with not knowing the answer. The human may know the question, the suspicion, the decision they are trying to support, or the shape of the uncertainty, but the outcome is not yet clear. In that sense it is closer to the visual discipline than the systems discipline: the work is exploratory, and the result has to be discovered rather than executed from a known spec.
+The loop runs through searching, inspecting, checking, and reframing. An agent gathers candidate sources, extracts claims, spots conflicts, and sketches a provisional map. The human reads enough primary material to challenge that map, asks for missing perspectives, discards weak sources, and redirects the question. Rather than handing off a prompt and waiting for a finished verdict, research depends on keeping a tight cycle between gathering evidence and questioning it.
 
-The loop is search, inspect, validate, reframe. The agent searches, brings back candidate sources, extracts claims, notices conflicts, and proposes a provisional map. The human reads enough of the evidence to challenge it, asks for missing views, rejects weak sources, changes the question, or pushes into a subtopic. The important motion is not "go away and return with the answer." It is a tighter sequence of evidence-gathering and evidence-critique.
-
-That makes research more durable than chat, but less autonomous than the systems discipline. A research thread should remember what has already been checked, which sources were trusted or rejected, what definitions are in play, and which uncertainties remain open. But orchestration still belongs to the human. The agent can suggest next searches, but the human decides whether the inquiry should broaden, narrow, stop, or change direction.
-
-[Deep research-style products](https://openai.com/index/introducing-deep-research/) point at this discipline, but the important feature is not only that the model can spend longer searching. It is that the work is evidence-shaped. The agent should expose what it found, where it found it, why it believes it, what might contradict it, and which parts still need manual inspection.
-
-The failure mode of research prompting is premature synthesis. The agent turns a messy evidence field into a clean answer too early, and the human receives fluency instead of understanding. A good research discipline keeps critique alive on both sides. The agent critiques the human's framing by surfacing counterexamples and missing distinctions. The human critiques the agent's evidence by inspecting sources, checking provenance, and refusing to let the answer outrun the material.
-
-Research is for market scans, technical comparisons, literature reviews, product exploration, policy questions, purchasing decisions, and any inquiry where the path matters because the answer is not self-validating. It can take five minutes or five hours, but its characteristic shape is not duration. It is stateful exploration under human orchestration.
+A good research thread keeps track of what has already been checked, which sources passed scrutiny, which definitions apply, and which questions remain open, while keeping orchestration with the human. [Deep research-style products](https://openai.com/index/introducing-deep-research/) point toward this discipline by spending longer searching, yet the real value lies in making the work inspectable: showing what was found, where it came from, what contradicts it, and what still needs manual checking. Its main failure mode is premature synthesis, where a messy set of facts gets smoothed into a polished answer too early, trading understanding for fluency. Research works for market scans, technical comparisons, literature reviews, and policy questions where the path matters because the answer can't verify itself.
 
 ## The systems discipline {#systems-discipline last_verified="2026-07-01"}
 
-The systems discipline is the easiest one for me to trust with long horizons.
+Systems work is the easiest mode for me to trust over long stretches, and also the least glamorous because most of the effort happens up front rather than inside chat. Before an agent starts editing, someone has to inspect the current state, inventory the inputs, name the entities, define the fields, write acceptance criteria, and set up validation checks. Progress gets much easier once you stop keeping the whole system in your head and turn the domain into files and rules the agent can verify.
 
-It is also the least glamorous, because its natural rhythm is preparation rather than conversation. Before the agent does the important work, someone has to understand the state, create the inventory, clean the inputs, name the entities, define the fields, write the acceptance criteria, and build the validation surface. The work improves when the human stops trying to hold the whole system in their head and turns the domain into something inspectable.
+That preparation is what lets systems-oriented agents run for hours inside a solid harness. Instead of improvising a pleasing reply, the agent operates inside bounded constraints: read these sources, normalize these records, refactor these modules, check against this schema, produce a diff, run the tests, flag anomalies, and ask for help at defined thresholds. [Anthropic's context-engineering framing](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents) fits naturally here, since long-horizon work turns prompting into custody over instructions, tools, external data, message history, and pruning what stays visible.
 
-This is why systems-shaped agent work can run for hours when the harness is good. The agent is not being asked to find a pleasing answer by improvisation. It is being asked to operate inside a bounded system: read these sources, normalize these records, refactor these modules, migrate these files, derive these candidates, check them against this schema, produce this diff, run these tests, report these anomalies, and ask for help only at defined thresholds. The prompt launches the run, but the discipline lives in the preparation around it. During the run itself, orchestration mostly belongs to the agent.
-
-[Anthropic's context-engineering framing](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents) is useful here because it makes the shift explicit. As agents move into longer time horizons, prompt engineering becomes the management of the whole context state: instructions, tools, external data, message history, and the repeated pruning of what should remain visible. The important work is not only phrasing. It is custody over the context the agent is allowed to reason from.
-
-Validation and verification are central in this mode. A long-running agent should not return with a confident story about what it probably did. It should return with changed files, inventories, test output, failed cases, uncertain cases, assumptions it refused to make, and the exact places where human judgment is needed. The stronger the validation surface, the less the human needs to supervise moment by moment.
-
-Periodic review through subagents fits naturally here. A reviewer agent can inspect the current diff while the main agent continues, audit the plan against the requirements, or search for drift, regressions, and missing tests. Trust comes less from the model being careful in the abstract and more from a system that keeps pushing the work back through checks.
-
-This discipline covers software, data pipelines, migrations, indexing, knowledge bases, schemas, test suites, generated artifacts, agent state, and the harness itself. It is for any work where a large stateful system has to be changed under validation. The visible result can be surprisingly large, but the result is credible only when every step has somewhere to be verified.
+Verification carries the whole weight in this mode. A long-running agent shouldn't return with a confident story about what it thinks happened; it should return changed files, test output, failing cases, assumptions it refused to make, and the exact points needing human judgment. Periodic review subagents fit well here too, checking diffs against requirements or watching for regressions while the main agent keeps working. Software, data pipelines, migrations, schemas, test suites, generated artifacts, and the harness itself all belong in this discipline, where visible output counts only when every step has a concrete check behind it.
 
 ## The visual discipline {#visual-discipline last_verified="2026-07-01"}
 
-Visual work wants almost the opposite rhythm.
+Visual work asks for the opposite rhythm. Where systems work is slow, deliberate, and verification-heavy, visual work is fast, tactile, and driven by taste. The usual cycle of prompt, wait, inspect, and prompt again feels too clumsy here because it forces spatial, comparative, and pre-verbal intent into paragraphs. Half the time I don't know what I want until I'm looking at a version that is almost right.
 
-If the systems discipline is slow, passive, and verification-heavy, the visual discipline is fast, tactile, and taste-heavy. The familiar pattern of "prompt, wait, inspect, prompt again" is still too thin for this kind of work. It treats visual intent as though it were a paragraph-shaped substance, when much of it is spatial, comparative, referential, and pre-verbal. Often I do not know what I want until I can see the version that is almost right.
+In this mode, the interface matters as much as the model. A capable visual tool shouldn't rely on text alone; it should let me generate several variants side by side, pin a promising direction, drag spacing controls, lock typography, brush over a section that feels off, fork a branch, and keep design-system tokens visible as constraints. Current tools already lean in that direction. [Figma Make](https://www.figma.com/make/) pairs prompt-to-prototype flows with canvas edits, annotations, version history, and point-and-edit controls, while Figma's [First Draft controls](https://help.figma.com/hc/en-us/articles/23955143044247-Use-First-Draft-with-Figma-AI) let users adjust color, border radius, spacing, and typography directly after generation. [Adobe Firefly's creative agent](https://news.adobe.com/news/2026/04/adobe-new-creative-agent) combines conversation with reference material and direct controls in the same spirit.
 
-This is where the interface matters as much as the model. A useful visual agent should not only accept text. It should let me create four variants at once, pin a promising direction, drag a slider for spacing, lock typography, select only the hero section, brush over the part that feels wrong, fork a version, compare branches, blend two references, and keep the design system seed visible as a constraint. The text prompt becomes one channel in a richer control surface.
+Visual work needs a tight loop because taste carries high bandwidth and serializes badly into text. A designer can reject a layout in half a second for reasons that would take three weak paragraphs to describe, whereas a slider, selection, or side-by-side thumbnail expresses that intent right away. Research on [interaction-augmented instruction](https://arxiv.org/html/2510.26069v2) makes the same point formally: text works for rough direction, while fine-grained referential intent often needs GUI interaction. The main failure mode isn't ugliness so much as premature convergence, where the human adapts to the first plausible output and stops exploring. Here the human acts like an art director or editor, keeping alternatives alive while the agent makes exploration cheap.
 
-The tools are already moving this way. [Figma Make](https://www.figma.com/make/) emphasizes prompt-to-prototype work with design context, canvas edits, annotations, version history, point-and-edit, Make kits, connectors, and plan mode. Figma's [First Draft controls](https://help.figma.com/hc/en-us/articles/23955143044247-Use-First-Draft-with-Figma-AI) make the same idea concrete: after a prompt creates a design, the user can preview themes and adjust color, border radius, spacing, and typography through controls. [Adobe Firefly's agentic creative direction](https://news.adobe.com/news/2026/04/adobe-new-creative-agent) points in the same direction, where conversation sits alongside precision adjustments, reference material, models, and persistent control.
+## Four loops instead of one skill {#four-loops last_verified="2026-07-01"}
 
-The visual discipline needs the shortest possible loop between human taste and agent generation. Not because taste is mystical, but because taste is high-bandwidth and hard to serialize. A designer can reject a direction in half a second for reasons that would take several weak paragraphs to explain. A slider, selection, thumbnail, or side-by-side comparison can carry intent more efficiently than another sentence. Research on [interaction-augmented instruction](https://arxiv.org/html/2510.26069v2) makes a related point in formal terms: text prompts are convenient, but fine-grained and referential intent often needs GUI interaction too.
+Put side by side, these four disciplines explain why talking about "good prompting" in the abstract feels outdated. In chat, you keep the task small and immediate, measuring progress by whether the moment in front of you gets clearer. In research, you keep the inquiry honest through cycles of searching, checking, and reframing so the evidence doesn't collapse into a neat answer too early. In systems work, you earn distance by front-loading specs, schemas, and validation checks so an agent can move reliably across durable state. In visual work, you earn quality by staying close, shortening the gap between seeing, adjusting, and regenerating so taste can steer before committing to one artifact.
 
-The failure mode of visual prompting is not only ugliness. It is premature convergence. One result arrives, the human adapts to it, and the design space collapses around whatever the model happened to sample first. A better visual discipline keeps alternatives alive longer and lets the human steer through a space of possibilities before committing to one artifact.
-
-The human role here is not spec owner. It is closer to art director, curator, editor, or taste filter. The agent's job is not to obey one perfect instruction, but to keep the design space cheap enough to explore.
-
-## Four loops, not one skill {#four-loops last_verified="2026-07-01"}
-
-These four disciplines are enough to show why "good prompting" is starting to feel too generic.
-
-In the chat discipline, the human keeps the task small and situated. The feedback loop is conversational because the artifact is often temporary: an answer, an interpretation, a small draft, a generated image, or a useful next thought. Progress is measured by whether the immediate situation becomes clearer.
-
-In the research discipline, the human keeps the inquiry honest. The feedback loop is search, inspect, validate, and reframe because the artifact is an evolving understanding. Progress is measured by whether the evidence field becomes clearer without collapsing too early into a polished answer.
-
-In the systems discipline, the human earns distance by front-loading structure. The better the inventory, spec, schema, validation plan, and review harness, the longer the agent can work without continuous steering. The feedback loop is slow because the artifact is cumulative. Progress has to be checked against durable constraints.
-
-In the visual discipline, the human earns quality by staying close. The shorter the loop between seeing, selecting, adjusting, and regenerating, the more precisely taste can enter the system. The feedback loop is fast because the artifact is exploratory. Progress depends on keeping possibilities alive long enough for judgment to sharpen.
-
-That contrast is the useful core of the concept for now. Prompting disciplines are not mainly about how to talk to the model. They are about arranging the conditions under which the model's work can become useful.
-
-Sometimes that means a chat that lasts two minutes and disappears from attention. Sometimes it means a research thread where the human keeps pulling the inquiry back to the evidence. Sometimes it means a careful spec and a machine that runs for hours. Sometimes it means a canvas that updates in seconds. The same word, prompting, covers all four, but the work underneath is already diverging.
+Prompting disciplines are less about clever wording than about arranging the conditions where a model's output becomes reliable. Sometimes that looks like a two-minute chat you forget immediately, sometimes a careful research thread pulling back to sources, sometimes a spec-driven run that executes for hours, and sometimes a canvas updating every few seconds. One word still covers all four, even though the craft behind each one keeps pulling apart.
 
 ---
 
@@ -937,105 +791,39 @@ Sometimes that means a chat that lasts two minutes and disappears from attention
 - **related_thoughts**: agent-surfaces-are-feedback-loop-shaped
 - **inputs**: cheap-expertise-expert-data-gig-economy, outlier-ai-expert-platform, dataannotation-ai-training-domains, mercor-expert-ai-training-projects, time-ai-gig-workers-fairwork
 
-There is a new kind of job growing in the side streets of the AI economy, not yet named cleanly enough to become visible. "Data annotation" makes it sound like someone drawing boxes around cars, "AI training" sounds too ceremonial, as though the worker has been invited into the laboratory, and "freelance expert work," while closer, still misses the machinery that gives the work its peculiar shape.
+A new kind of job is growing around the edges of the AI economy without a clean name yet. "Data annotation" still conjures someone drawing boxes around cars, "AI training" sounds a bit too grand (as if workers were invited into the lab), and "freelance expert work" misses the brokered machinery running the whole arrangement. The label that fits better is the all-domain gig economy: a market where almost any form of professional expertise can be called up briefly and remotely to correct, rank, challenge, or test an AI model.
 
-The phrase I keep reaching for is the all-domain gig economy: a market in which almost any form of human expertise can be summoned, briefly and remotely, to correct, rank, challenge, or otherwise discipline an AI model.
-
-This is not the old crowdwork story with a little more jargon sprinkled on top, though that older layer still exists and the labor politics around it remain bleak in many places. The newer layer has a different appetite, one that wants lawyers to catch bad legal reasoning, doctors to inspect clinical answers, software engineers to judge generated code, translators to notice the sentence that sounds fluent only to someone who does not really speak the language, mathematicians to test proofs, accountants to flag a misapplied standard, and teachers, scientists, designers, analysts, journalists, and consultants to expose the ways a model can be wrong while sounding uncannily employable.
-
-On the screen, the task may look almost trivial, whether it asks someone to rank two answers, write a prompt that would make the model fail, correct a response, build a rubric, explain why an answer is unsafe or incomplete, or review another worker's judgment. But the purchased commodity is not keystrokes so much as discrimination: the trained ability to say, with reasons, that this answer is not merely awkward but wrong in a way the field recognizes.
-
-That is the quiet economic novelty: AI has not only created a market for data, but a market for intermittent expertise.
+This goes well beyond older crowdwork, even though that layer still exists with bleak labor conditions in many places. Today's buyers want lawyers to catch flawed legal reasoning, doctors to review clinical answers, engineers to inspect generated code, translators to catch sentences that sound fluent only to non-native ears, mathematicians to verify proofs, and accountants to flag misapplied standards. On screen, the task can look plain enough: rank two answers, write a prompt that makes the model fail, build a rubric, or review someone else's call. What the lab actually buys is trained discrimination, the ability to explain why an answer is wrong in a way a practitioner recognizes right away.
 
 ## The broker layer {#broker-layer last_verified="2026-05-31"}
 
-The work usually does not appear as a clean contract between an AI lab and a professional, but through brokers. A person creates an account, proves enough competence to enter a pool, waits to be matched, and receives bursts of work when some customer suddenly needs exactly their slice of knowledge.
+Most of this work flows through brokers rather than direct contracts between labs and professionals. A worker creates an account, passes screening tests to enter a pool, waits to be matched, and picks up bursts of tasks when a customer suddenly needs their slice of expertise. [Outlier](https://outlier.ai/), run by Scale AI, connects specialists with AI companies to provide feedback on language models. [DataAnnotation](https://dataannotation.tech/) advertises domains spanning coding, writing, law, medicine, finance, accounting, chemistry, biology, physics, mathematics, and bilingual work. [Mercor](https://www.mercor.com/experts/) invites professionals to review model outputs, write examples that model expert reasoning, and score quality against rubrics. On the enterprise side, [Scale AI](https://scale.com/generative-ai-data-foundry), [Invisible Technologies](https://invisibletech.ai/ai-training), [Turing](https://www.turing.com/services/llm-frontier-knowledge-processing), [Toloka](https://toloka.ai/ru), [Surge AI](https://www.surgehq.ai/rlhf), and [Appen](https://www.appen.com/generative-ai) sell similar packages of evaluation, red-teaming, preference ranking, rubric writing, and benchmark design.
 
-[Outlier](https://outlier.ai/) describes itself as a Scale AI-operated platform connecting experts with leading AI companies to provide human feedback that improves language models. [DataAnnotation](https://dataannotation.tech/) advertises AI training domains that now range from coding and general writing to law, medicine, finance, accounting, chemistry, biology, physics, mathematics, and bilingual work. [Mercor](https://www.mercor.com/experts/) tells professionals they can review LLM outputs, create examples that teach models how experts think, and evaluate quality using clear standards.
-
-On the enterprise side, [Scale AI](https://scale.com/generative-ai-data-foundry), [Invisible Technologies](https://invisibletech.ai/ai-training), [Turing](https://www.turing.com/services/llm-frontier-knowledge-processing), [Toloka](https://toloka.ai/ru), [Surge AI](https://www.surgehq.ai/rlhf), and [Appen](https://www.appen.com/generative-ai) all sell versions of the same service: human expertise arranged into training data, evaluation, red-teaming, preference ranking, rubric writing, or benchmark construction.
-
-From the worker's side, this can feel less like a job than like being on a casting list, because a project appears when a lab needs better chemistry reasoning this week, multilingual safety judgments next week, or finance benchmark tasks before a model release. Then, without ceremony, it disappears.
-
-Demand is discontinuous, access is mediated, and the platform may know why a worker has no tasks while the worker knows only that the dashboard is quiet and that a credential can matter enormously one day and not at all the next.
-
-This is why "gig economy" is not merely decorative language: the platforms promise flexibility, remote work, and payment for output. They also inherit the old asymmetries of platform labor, including opaque allocation, unpaid qualification tests, weak recourse, sudden deactivation, inconsistent demand, and quality metrics the worker may never fully see.
-
-TIME's reporting on Oxford Fairwork research found that AI-related cloudwork platforms were still far from basic fair-work standards, with unpaid time spent looking for work, taking tests, and applying for tasks cutting into real wages. That matters because expert work may command higher rates than old microtasking without a better hourly number doing much to repair the structure around it.
+From a worker's seat, the schedule feels less like employment and more like waiting on a casting call. A project opens when a lab needs chemistry reasoning this week or finance benchmarks before a release, then disappears without warning. Demand comes in bursts, allocation is opaque, and the worker often sees only an empty dashboard while credentials matter heavily one month and not at all the next. The "gig economy" label earns its keep here: platforms offer remote flexibility and task pay while carrying over familiar asymmetries, including unpaid screening tests, unclear quality scores, weak recourse, and sudden deactivation. TIME's reporting on Oxford Fairwork research found that AI cloudwork platforms still fell far short of basic fair-work standards, with unpaid time spent chasing tasks and completing qualifications eating into real wages. Higher advertised hourly rates for specialists don't fix that surrounding structure by themselves.
 
 ## Why this had to become all-domain {#why-all-domain last_verified="2026-05-31"}
 
-This market is expanding because general models have become broad enough to be wrong almost everywhere.
+The market keeps expanding because general models are now broad enough to fail in almost every field. Back when models stumbled over basic homework, generalist feedback caught most issues. Now the mistakes are subtle and domain-specific: a confident legal memo resting on the wrong jurisdiction, a math solution slipping in one false step, idiomatic-looking code breaking a local architecture rule, or a calm medical summary missing a clinical risk. As surface fluency climbs, spotting deep errors gets harder and more valuable.
 
-When a model could barely answer a school exercise, generic feedback could carry a surprising amount of the burden, but now the failures are more local and therefore more expensive to see. A model can write a confident legal memo whose conclusion rests on a bad jurisdictional assumption, solve most of a math problem before smuggling in a false step, produce code that looks idiomatic while violating the local architecture, or summarize a medical scenario in a tone of calm usefulness while missing the clinical risk.
-
-The better the model becomes at surface plausibility, the more valuable it becomes to find people who can detect deep wrongness.
-
-That pressure makes the market all-domain almost by necessity, because AI labs do not only want a universal model that chats nicely. They want systems that can operate inside workflows such as coding, research, customer support, medicine, law, finance, education, operations, scientific discovery, logistics, design, and whatever else customers will pay to automate or accelerate.
-
-Each workflow carries local standards, tacit norms, edge cases, and professional failure modes, which means the model needs examples, evaluations, and corrections from people who know those standards from the inside.
-
-This is also why the line between evaluation and training starts to dissolve, since what looks, from the worker's side, like a judgment about one model response may later be folded back into the machinery that produces the next one.
-
-A hard benchmark question, a careful rubric, a correction, a preference ranking, or a red-team note begins as an attempt to measure or repair a failure, yet each can also become part of the material from which future behavior is learned, so the same act of judgment may begin as a test and end as a lesson.
-
-Robert Wolfe and Aayushi Dangol's 2026 paper ["Cheap Expertise"](https://arxiv.org/abs/2605.03295) gives the deeper shift a useful name, an expert data gig economy, and its argument is uncomfortable because it says plainly what the market prefers to keep softened by platform copy.
-
-Human expertise is being treated as an extractable resource, valuable insofar as it can improve the return on AI systems. The platforms are not only buying answers but the residue of professional formation: the ways a trained person notices, doubts, ranks, corrects, and explains.
+Labs want systems that perform inside real workflows across coding, research, medicine, law, finance, logistics, design, and operations, each with its own unwritten norms and failure modes. That also blurs the line between evaluation and training. A worker's rubric, benchmark problem, correction, or red-team note may start as a test for one model and end up recycled into the data that trains the next one. Robert Wolfe and Aayushi Dangol's 2026 paper ["Cheap Expertise"](https://arxiv.org/abs/2605.03295) names this pattern plainly as an expert data gig economy: platforms treat professional judgment as an extractable resource, buying the residue of years of training in how a specialist notices, doubts, ranks, and explains.
 
 ## The strange middle job {#strange-middle-job last_verified="2026-05-31"}
 
-The all-domain gig job sits in an awkward middle position, since it is not ordinary employment, not quite consulting because the client often does not want advice about its own business, and not teaching because the student is not a person and the lesson may be absorbed invisibly into a model. It is not quality assurance in the ordinary sense, because the thing under test may be a general-purpose system whose eventual uses are unknown, and it is not exactly piecework because the valuable piece is often a sliver of professional judgment that took years to acquire.
+These roles sit in an awkward middle ground. They aren't regular employment, aren't quite consulting (since the client rarely wants advice on its own business), and aren't teaching (since the student is a model that absorbs the lesson without credit). They also don't fit ordinary QA or simple piecework, because the product being sold is often a small slice of judgment that took years to build.
 
-For some people, this is genuinely useful work: a retired lawyer can review model answers from home, a programmer between jobs can evaluate generated code, a bilingual professional can turn linguistic judgment into flexible income, and a domain specialist in a low-opportunity region can access global demand without moving.
-
-Some advertised rates for highly credentialed work are high enough to matter even in rich labor markets, which is one reason the category should not be dismissed as merely exploitative or merely marginal.
-
-But the structure is precarious in a way that is not incidental, because the platform wants availability without obligation and the AI company wants expertise without hiring the expert. The worker gets flexibility without much predictability.
-
-Their output may improve systems that later compete with the profession that trained them, their name may not attach to the work, and their judgment becomes valuable precisely because it can be lifted out of the person and made to circulate.
-
-This is why the phenomenon is hard to place in the usual argument about AI and jobs, because it is not simply "AI will take all jobs," and it is not the sunnier counterclaim that "AI will create better jobs."
-
-The sequence is stranger: AI first turns work into evaluable fragments, then buys those fragments from people who still know how the work is supposed to go, then uses those fragments to make the model better at the job-shaped task.
-
-The first effect is not replacement, but decomposition.
+For plenty of workers, the flexibility is still worth having. A retired lawyer can review answers from home, an engineer between roles can evaluate code, a bilingual specialist can earn extra income, and an expert in a smaller market can reach global demand without relocating. Some advertised rates for credentialed domains are high enough to matter even in wealthy economies, so dismissing the entire category as mere exploitation misses part of the picture. At the same time, the arrangement stays precarious by design: platforms want on-demand availability without employment obligations, labs want expertise without hiring, and workers contribute output that may improve systems competing with the fields that trained them. Rather than replacing jobs overnight, the first step is decomposition—breaking work into evaluable fragments, buying those fragments from people who still know how the job works, and feeding them back into model training.
 
 ## Expertise as a callable resource {#callable-resource last_verified="2026-05-31"}
 
-If this grows, expertise becomes more liquid and less institutionally housed, because a hospital, law firm, university, bank, newsroom, or software company used to hold expertise inside employment, apprenticeship, review processes, archives, and professional norms. The all-domain gig economy pulls pieces of that expertise into a marketplace where they can be invoked by task.
+As this grows, expertise becomes more portable and less tied to institutions. Hospitals, law firms, universities, banks, newsrooms, and software companies used to house expertise inside employment, apprenticeship, peer review, and professional norms. Brokered task markets pull pieces of that knowledge out so they can be called per task. There is an upside to that liquidity, because institutions aren't always good stewards of talent and often trap capable people behind bad management, geography, early retirement, or credential rituals.
 
-There is a liberating version of this story, because institutions are not always good stewards of talent. Some experts are underused, badly managed, geographically trapped, retired too early, or excluded by credential rituals that only loosely track ability.
-
-A brokered AI-training market can discover useful people and pay them for work that would otherwise have no buyer.
-
-There is also a corrosive version, and it is not hard to imagine. Institutions do not merely store expertise; they help make it through feedback loops, accountability, memory, peer challenge, standards of care, and consequences.
-
-A task platform can ask a doctor to judge a model answer without reproducing the social machinery that made the doctor careful, or ask a lawyer for a rubric while stripping it from the professional obligations that give legal judgment its gravity. It can ask a software engineer to correct generated code while detaching the task from maintenance, ownership, and the future cost of the decision.
-
-The market wants the signal without the institution, which means that sometimes it will be efficient and sometimes it will be a way of laundering institutional expertise into a cheaper, less accountable form.
-
-That is the core tension: the all-domain gig economy may expand access to skilled work while weakening the conditions under which skill remains skill, paying people for judgment while teaching companies to treat judgment as a consumable ingredient.
+There is also a downside that is hard to miss. Institutions don't merely store expertise; they produce it through feedback loops, accountability, peer challenge, standards of care, and real consequences. Asking a doctor to rate a model reply without the clinical setting that makes doctors careful, or paying an engineer to fix a generated patch detached from maintaining it a year later, extracts the judgment signal while leaving the accountability behind. That leaves an uneasy balance: task markets widen access to paid expert work while teaching companies to treat professional judgment as a consumable ingredient.
 
 ## What happens next {#what-happens-next last_verified="2026-05-31"}
 
-The near future almost certainly contains more of this, not less, because frontier AI systems need higher-quality feedback as they move into higher-value tasks. Simple labels are not enough for models meant to reason through contracts, debug production systems, plan experiments, tutor students, draft financial analyses, or operate software.
+As frontier systems take on higher-stakes work in contracts, debugging, experiments, finance, and software operations, demand for expert feedback will keep climbing. Synthetic data and automated graders will soak up more of the routine volume, pushing human contributors toward harder cases, environment design, rubric writing, and edge-case audits. The unit of labor is already moving from labeling an item to encoding what competent work inside a domain requires.
 
-Synthetic data and AI graders will absorb some of the volume, but they do not eliminate the need for humans. They move humans to different points in the loop: auditors of hard cases, designers of environments, writers of rubrics, judges of edge conditions, and suppliers of examples that are difficult to fake.
-
-The work will move up the stack, so that a contributor who today compares two answers may tomorrow design a simulated workflow, specify what success looks like, and judge an agent's performance across multiple steps.
-
-The unit of labor shifts from "label this item" to "encode what competent work in this domain requires," which is a more powerful transaction and a more consequential one.
-
-This will affect more jobs than it currently seems to because most white-collar work contains some evaluable core; not the whole job, not the relationships, politics, trust, taste, liability, institutional memory, or embodied context. But enough of the work can be turned into cases, rubrics, examples, corrections, and pass-fail judgments that AI companies will keep buying expert fragments wherever models need to improve.
-
-The important question is not whether the all-domain gig economy exists, because it does, but whether it becomes a trapdoor under professional labor or a better interface between human judgment and machine capability.
-
-That depends on choices that are still open: whether workers are paid for qualification time, whether platforms explain allocation and quality decisions, whether experts retain any claim over reusable training artifacts, whether sensitive domains demand stronger accountability, whether professional communities notice that their knowledge is being extracted, and whether AI labs treat human feedback as disposable input or as skilled labor with obligations attached.
-
-For now, the market is young enough to look like a side hustle and important enough to be infrastructure, which is the strange part, because somewhere between the unreleased model and the polished product, a statistician is writing a trick question, a nurse is flagging a dangerous answer, a programmer is explaining why the patch is wrong, and a translator is saving a model from the false confidence of fluency.
-
-The future of work is not only being automated, but sampled.
+Most white-collar roles contain enough evaluable pieces (even without capturing relationships, politics, trust, taste, liability, or physical context) that AI labs will keep buying expert fragments wherever models need improvement. Whether this market becomes a trapdoor under skilled labor or a workable bridge between human judgment and machine capability depends on choices that are still open: paying for qualification time, explaining allocation and scoring, giving experts some say over reusable training artifacts, and treating specialist feedback as skilled labor rather than disposable input. For now, the market looks like a side hustle on the surface while acting as infrastructure underneath, where a statistician writes a trick question, a nurse catches a risky answer, a programmer explains a broken patch, and a translator prevents false fluency from shipping. The future of work isn't only being automated; it is being sampled.
 
 ---
 
@@ -1045,91 +833,47 @@ The future of work is not only being automated, but sampled.
 - **Source**: content/posts/the-site-is-the-instrument.md
 - **Metadata**: Tags: #systems #agents #writing #thinkinglabs
 
-Most personal sites begin with a question of presentation. What should the homepage say? Which work should be featured? How should the archive be arranged so a stranger understands the shape of a life in a few polite clicks?
+Most personal sites start with questions about presentation: what the homepage should say, which projects belong up front, and how to arrange the archive so a visitor gets the picture in a few polite clicks. thinkinglabs started somewhere else, asking where truth should live before worrying about how any page would look.
 
-thinkinglabs began somewhere else. The first question was not what the site should look like, but where truth should live.
+That sounds overly serious for a small website, yet it dictated every other choice. If the web page itself is the source of truth, everything important hides inside a renderer, a CMS, or a hosted database. If a database is the source of truth, history becomes hard to inspect, review, and diff. If a private notes app is the source of truth, the public site turns into a performance after the fact. The answer here is plain on purpose: the source is a git repository of markdown files. The website, JSON feeds, SQLite index, MCP server, Open Graph images, and `llms.txt` are all projections built from that source. They can be broken, deleted, and rebuilt whenever needed, while the markdown remains the durable record.
 
-That sounds severe for a small website. It is also the only question that made the rest of the design feel inevitable. If the web page is the source of truth, then everything important hides inside a renderer, a CMS, a dashboard, or a hosted database. If the database is the source of truth, then the history becomes hard to read, hard to review, and easy to quietly corrupt. If the notes app is the source of truth, then the public version is a performance after the fact.
-
-The answer here is deliberately plain: the source is a git repository full of markdown files. The website, the JSON feeds, the SQLite index, the MCP server, the Open Graph images, and the agent-readable `llms.txt` file are all projections from that source. They can be rebuilt. They can be wrong. They can be thrown away and regenerated. The markdown is the durable object.
-
-That one constraint gave the project its character. thinkinglabs is not quite a blog, not quite a portfolio, and not quite a knowledge base. It is closer to a public workbench: a place where claims can be made precise, predictions can be scored, decisions can be reversed, questions can remain open, and agents can read the same structure a human sees without scraping the furniture.
+That single rule makes thinkinglabs feel less like a standard blog, portfolio, or knowledge base and more like a public workbench where claims stay specific, predictions get scored, decisions can be reversed, questions stay open, and agents read the same structured source a person sees.
 
 ## A site for being wrong carefully {#wrong-carefully last_verified="2026-05-09"}
 
-The phrase that kept returning during the build was "being wrong in public." Not as a gesture of theatrical humility, and not as a personal brand. More like an engineering requirement.
+Throughout the build I kept coming back to the idea of being wrong in public, not as a display of humility or personal branding, just as a practical engineering requirement. A private belief can drift for years without meeting reality, whereas a public prediction eventually hits a due date, a claim can be contradicted, and a decision can be superseded by a better one. Once a site has room for those reversals, the aim stops being to look consistently finished and becomes leaving enough structure behind that later inspection works cleanly.
 
-A private belief can drift for years without ever encountering the world. A public prediction eventually has to resolve. A public claim can be contradicted. A public decision can be superseded by a better one. Once the system has a place for those reversals, the point of publishing changes. The goal is no longer to look consistently finished. The goal is to leave enough structure behind that later inspection is possible.
-
-That is why the repository has separate kinds instead of one undifferentiated stream of posts. A thought is allowed to be rough. A claim is not. A prediction needs a due date and a confidence value. A decision needs context, status, and possible reversal. A question needs enough shape that someone else, or someone else's agent, can decide whether an answer is useful. An input records the outside material that changed the work.
-
-The distinction matters because each object has a different failure mode. A thought fails when it becomes too expensive to write. A claim fails when it becomes too vague to test. A prediction fails when it never has to meet a date. A decision fails when nobody can reconstruct why it made sense at the time. A site that wants to support all of those objects has to make room for their different kinds of accountability.
-
-This is the quiet ambition of thinkinglabs: not to publish more, but to make the cost of returning to an old belief lower than the cost of forgetting it.
+That is why the repository separates content into distinct kinds instead of one stream of posts. A thought can stay rough, while a claim has to be testable. A prediction needs a due date and confidence score. A decision records context, status, and reversal conditions. A question needs enough shape for a reader (or an agent) to judge whether an answer is useful, and an input tracks the outside source that changed my mind. Each kind fails in its own way: thoughts fail when they become expensive to write, claims fail when they are too vague to test, predictions fail when they skip a due date, and decisions fail when nobody can reconstruct why they made sense at the time. Separating them makes returning to an old belief cheaper than forgetting it.
 
 ## Markdown as the durable object {#markdown-durable-object last_verified="2026-05-09"}
 
-The architecture records are blunt about the storage decision. `content/<kind>/*.md` is canonical and sacred. Everything else is derived.
+The architecture notes are blunt about storage: `content/<kind>/*.md` is canonical, and everything else is derived. That choice isn't nostalgia for plain text; it is a bet on auditability. Markdown in git stays searchable with `rg`, editable in any text editor, reviewable in pull requests, bisect-able through history, and readable without running any application. The format knows nothing about the site, which is why it can outlive the site.
 
-That choice is not nostalgia for simple tools. It is a bet on auditability. Markdown in git has properties that are still annoyingly hard to beat: it can be searched with `rg`, edited in any plain text editor, reviewed in a pull request, bisected through history, copied without an export flow, and understood without a running application. The format does not know anything about the site. That is exactly why it can outlive the site.
-
-Each file carries YAML frontmatter validated by a per-kind Zod schema. The body stays prose. This is the compromise the system keeps making: structure where structure earns its keep, freedom where premature structure would make authoring brittle. A claim needs a confidence number. A post needs a title and dates. A thought mostly needs enough metadata to be found again.
-
-The derived SQLite index exists because agents and local tools need fast queries: full-text search, tags, typed links, and eventually semantic lookup. But the index is intentionally disposable. It is rebuilt into `dist/index.sqlite`; it is not the place where knowledge lives. A bug in an indexer can produce a bad view. It cannot corrupt the source.
-
-That boundary is the whole design in miniature. Let machines build useful surfaces. Do not let the useful surface become the source.
+Each file carries YAML frontmatter validated by a per-kind Zod schema, while the body remains normal prose. That keeps structure where it pays off (confidence scores, dates, links, status) without making casual authoring brittle. The derived SQLite index (`dist/index.sqlite`) exists so local tools and agents get fast full-text search, tag lookups, and typed graph queries, yet it remains disposable by design: a bug in the indexer can break a view, never corrupt the source. Machines build helpful surfaces, and the source stays safely underneath.
 
 ## Agents should read better than they write {#agents-read-better last_verified="2026-05-09"}
 
-The project also exists because the audience for a website has changed. Some readers are still people with browsers. Some are language models, scripts, crawlers, and assistants trying to answer a narrower question than "what is on this page?"
+The audience for a website has widened beyond people in browsers to include language models, scripts, crawlers, and assistants looking for specific facts. HTML works fine for humans and badly as a contract for agents. An agent shouldn't have to guess that a large heading is a claim title, a muted label is a confidence score, or a gallery card maps to a content kind.
 
-HTML is a fine surface for humans. It is a poor contract for agents. An agent should not have to infer that a large heading is a claim title, that a muted label is a confidence score, or that a card in a gallery corresponds to a content kind. It should not need to scrape a visual layout at all if the same repository can produce a structured surface.
-
-That is why thinkinglabs ships a small set of machine-readable entry points alongside the pages. `llms.txt` lists the public surfaces. `/api/<kind>.json` exposes collection data. The personal MCP server gives agents stable resource URIs such as `thinkinglabs://claims`, `thinkinglabs://predictions/calibration`, and `thinkinglabs://posts/{slug}`, and the remote endpoint exists so an external agent can connect without cloning the repository first.
-
-The important part is not the protocol fashion of the week. It is the direction of dependency. The machine surfaces are not a second product bolted onto the side of the website. They are sibling projections from the same markdown source. When the source changes, the pages and the agent views change together.
-
-That makes the site feel less like a publication and more like an operating surface. Humans get typography, whitespace, and a calm path through the material. Agents get stable names, typed objects, and JSON. Both are reading the same work.
+That is why thinkinglabs ships machine-readable doors right alongside the HTML pages: `llms.txt` lists public surfaces, `/api/<kind>.json` exposes typed collections, and the personal MCP server provides stable resources such as `thinkinglabs://claims`, `thinkinglabs://predictions/calibration`, and `thinkinglabs://posts/{slug}`. The protocol matters less than the dependency direction. Machine surfaces aren't a second product bolted onto the side; they are sibling projections from the same markdown source, so pages and agent views stay aligned automatically. Humans get typography and whitespace, agents get typed objects and JSON, and both read the same work.
 
 ## The write gate {#write-gate last_verified="2026-05-09"}
 
-The project is full of agents, but it is not built on the fantasy that agents should quietly mutate the public record.
+For a repo full of agents, it deliberately refuses to let agents mutate the public record on their own. Five background agents scan the corpus for dormant projects, decisions due for review, resolvable predictions, stale post sections, and triaged question submissions. Their job stops at proposing: they write deterministic entries into `.proposal-queue.json` and never edit `content/` directly.
 
-Five background agents can scan the corpus: one notices dormant projects, one reviews decisions, one tries to resolve predictions, one flags stale post sections, and one triages submitted answers to questions. Their job is to propose. They enqueue typed proposals into `.proposal-queue.json`. They do not write to `content/`.
-
-That is not a lack of ambition. It is the ambition.
-
-The repo is a knowledge system, and a knowledge system is not improved by making corruption cheaper. The useful agentic pattern here is not "let the model do everything." It is "let the model notice more than I would notice unaided, then make the human confirmation step cheap enough that it actually happens."
-
-The review flow is intentionally ordinary: proposals appear, a human accepts, edits, rejects, defers, or merges, and only then does a handler patch the markdown. Rejections are remembered so the same suggestion does not return forever. Accepted AI-assisted effects can be recorded as provenance. The mechanism is small, but it encodes a larger preference: unattended agents should widen attention, not seize authority.
-
-This is also why the build pipeline matters. A content edit is not done because a file was saved. It is done when the schemas pass, the site builds, the feeds regenerate, the structured data checks out, the index rebuilds, and the tests still tell the same story. The local commands are part of the editorial process, not a separate engineering ritual.
+In a knowledge system, making corruption cheaper isn't progress. The useful pattern is letting agents catch more drift than I would notice alone while keeping human confirmation cheap enough that it actually happens. Proposals appear in an interactive queue where I can accept, edit, reject, defer, or merge them, with rejections remembered so the same suggestion doesn't nag forever and accepted AI edits recorded as provenance. The build pipeline enforces the same discipline: saving a file isn't finished until schemas pass, the site builds, feeds regenerate, structured data validates, the index rebuilds, and tests stay green.
 
 ## The shape arrived in layers {#shape-arrived-in-layers last_verified="2026-05-09"}
 
-The shape did not arrive as a single revelation, and it would be false to describe it as though the design were waiting intact behind the curtain. It arrived in layers: first as a storage decision, then as a set of object kinds, then as a public surface that could be read by people without losing its usefulness to machines, and finally as a calmer visual language that stopped trying to explain the system and began to let the system be felt.
+The design didn't arrive in one flash of clarity. It grew in layers: first a storage rule, then a set of object kinds, then public surfaces readable by both humans and machines, and finally a calmer visual language that lets the system speak without over-explaining itself. Looking back, progress felt quick mostly because earlier constraints narrowed later choices. Once markdown was canonical, each kind carried its own evidence standard, and agents proposed without editing directly, most remaining decisions became straightforward to make and respect.
 
-What made the work feel quick, in retrospect, was not speed so much as accumulated constraint. Once markdown had become the durable source, once each kind of object had been given its own burden of evidence, once agents were allowed to notice without being allowed to silently rewrite, the remaining choices were no longer open in the vague and exhausting way early choices are open; they were narrower, more demanding, and easier to respect.
-
-There is a lesson in that sequence that I want to remember, because software often looks mysterious when the visible thing appears near the end, even though the visible thing is usually only the residue of decisions that have become precise enough to execute. The homepage is just the last surface to admit what the system already believes.
-
-The current visual language follows that belief. The landing page is a quiet gallery of object kinds rather than a hero section explaining the site to itself. The about page calls it a public working surface. The agents page describes the structured doors. The privacy page says, plainly, that the static site is not trying to observe its readers. Even the design system insists on restraint: fewer panels, more whitespace, less dashboard, more artifact.
-
-That restraint is not decoration. It is a way of keeping the metadata from becoming louder than the work.
+The visual system follows that same restraint. The homepage opens directly onto the object kinds instead of a long pitch, the about page calls the site a public working surface, the agents page lists the structured entry points, and the privacy page states plainly that the static site doesn't track readers. Fewer panels, more whitespace, less dashboard chrome, and more focus on the writing itself keep metadata from drowning out the work.
 
 ## What this first post is for {#first-post last_verified="2026-05-09"}
 
-This post is the first real post in `content/posts/`, which makes it both a beginning and a test object.
+As the first entry in `content/posts/`, this essay doubles as a real test object for the post schema, section freshness stamps, listings, and build pipeline instead of relying on a dummy fixture. More importantly, it documents why the site exists before it accumulates new habits of its own.
 
-It tests the post schema. It tests section freshness stamps. It gives the posts listing something true to count. It gives the build pipeline a real essay instead of a fixture. It gives the site a small origin story that can be linked, queried, indexed, and revisited when the architecture no longer feels obvious.
-
-More importantly, it records the reason this place exists before the place starts accumulating reasons of its own.
-
-thinkinglabs is a bet that a personal site can be more than a shelf for finished thoughts. It can be an instrument: something that makes a certain kind of work easier to do honestly. It can ask for confidence when I make a prediction, evidence when I make a claim, context when I make a decision, and a date when I say a section is still fresh. It can let agents help without letting them silently rewrite the record. It can make the public version close enough to the working version that publishing stops feeling like a second job.
-
-That is the hope, at least. The better test will come later, when some confident claim here turns out to be wrong, when a prediction resolves badly, when a decision reverses, when a section goes stale, or when an agent proposes a change I would have missed. The site will be doing its job if those moments feel less like embarrassment and more like maintenance.
-
-The first post, then, is not a ribbon cutting. It is a note taped to the bench: this is what the instrument was built to measure.
+thinkinglabs is a bet that a personal site can do more than store finished essays. It can work as an instrument that makes honest thinking easier to keep up with: asking for confidence on predictions, evidence on claims, context on decisions, and dates on fresh sections, while letting agents widen attention without silently rewriting history. The real test comes later, when confident claims turn out wrong, predictions miss, decisions reverse, sections go stale, or an agent catches something I overlooked. If those moments feel less like embarrassment and more like routine maintenance, the instrument is doing its job.
 
 ---
 
@@ -1451,7 +1195,7 @@ The reporting is a reminder that the expert version of AI gig work inherits olde
 
 > Short first-party notes about what seems to be happening.
 
-### Agent work is becoming supervisory: the scarce act is increasingly deciding what to ask, inspect, accept, or redirect, not typing the implementation.
+### Agent work is becoming supervisory: the scarce effort is deciding what to ask, inspect, accept, or redirect, rather than typing the implementation.
 
 - **URL**: /observations/agent-work-is-becoming-supervisory (Markdown: /observations/agent-work-is-becoming-supervisory.md)
 - **Source**: content/observations/agent-work-is-becoming-supervisory.md
@@ -1459,11 +1203,11 @@ The reporting is a reminder that the expert version of AI gig work inherits olde
 - **related_thoughts**: thoughts/agent-harness-is-the-new-ide
 - **related_projects**: projects/thinkinglabs
 
-The work still contains engineering judgment, but the high-friction motion has shifted. I spend more of the loop shaping the task boundary, reviewing diffs, and deciding whether the output deserves to become source.
+Engineering judgment is still right there in the work, just spent on different steps. Most of my effort goes into setting clear task boundaries, reviewing diffs, and deciding whether a change belongs in source.
 
 ---
 
-### Frontier models such as GPT-5.5 and Claude Opus 4.7 are now good enough at detailed, complex instruction following that a well-structured harness can behave like a practical workflow engine.
+### Frontier models such as GPT-5.5 and Claude Opus 4.7 follow detailed, complex instructions reliably enough that a well-structured harness can act as a practical workflow engine.
 
 - **URL**: /observations/frontier-models-follow-complex-instructions (Markdown: /observations/frontier-models-follow-complex-instructions.md)
 - **Source**: content/observations/frontier-models-follow-complex-instructions.md
@@ -1471,17 +1215,17 @@ The work still contains engineering judgment, but the high-friction motion has s
 - **related_thoughts**: thoughts/agent-harnesses-are-state-machines
 - **related_projects**: projects/agent-harness
 
-The model capability matters, but the harness is the multiplier. Detailed skills let broad instructions decompose into domain-specific operating procedures, so the agent can follow a long workflow without the top-level prompt becoming unreadable.
+Model capability matters, while the harness multiplies what it can do reliably. Focused skills break broad instructions into domain-specific operating steps, letting an agent work through a long procedure without turning the top-level prompt into an unreadable wall of text.
 
 ---
 
-### GitHub has scaling pressure that can show up as a broken experience through intermittent errors, and agent-generated repository volume is one likely contributor.
+### GitHub shows scaling pressure that surfaces as intermittent errors, and agent-generated repository volume is likely one contributor.
 
 - **URL**: /observations/github-scaling-pressure-from-agent-generated-repos (Markdown: /observations/github-scaling-pressure-from-agent-generated-repos.md)
 - **Source**: content/observations/github-scaling-pressure-from-agent-generated-repos.md
 - **Metadata**: Tags: #agents #github #infrastructure #workflows
 - **related_thoughts**: thoughts/agent-harnesses-will-move-onto-the-shelf
 
-The failure mode is not just individual users creating more projects. Agents make repo creation cheap enough that experimentation, research scaffolding, and autonomous prototyping can produce a much larger tail of repositories, branches, issues, and automation events than the pre-agent workflow implied.
+This goes beyond individual developers spinning up a few extra projects. Agents make creating repositories so cheap that experiments, research scaffolding, and autonomous prototypes produce a much heavier tail of repos, branches, issues, and automation events than pre-agent workflows ever expected.
 
 ---

@@ -1,5 +1,5 @@
 ---
-title: "Agent surfaces are feedback-loop shaped"
+title: "Choosing an agent surface comes down to the length of the feedback loop"
 created: 2026-05-14
 updated: 2026-05-14
 tags:
@@ -10,12 +10,8 @@ claims: []
 inputs: []
 ---
 
-Agent surfaces are feedback-loop shaped.
+Different agent interfaces make sense for different lengths of feedback loop. Tagging Claude or Codex inside Slack works best when the loop is very short: I send a request, the agent replies with a confirmation, and the task is either finished or visibly queued somewhere else. Chat channels work well there because the interaction is lightweight, shared with the team, and already sits where requests naturally come up.
 
-Tagging Claude or Codex in a communication channel like Slack makes the most sense when the loop is almost embarrassingly short: I send a request, the agent replies with a confirmation, and the work either is done or is clearly queued somewhere else. The channel is useful because the interaction is lightweight, shared, and close to the place where the request naturally appears.
+As soon as a task needs more than a turn or two of back-and-forth, a desktop app or CLI becomes the better place to work. It keeps the whole loop together in one spot: context, files, diffs, logs, tests, failures, retries, and all the small corrections that get a patch into decent shape. Local development still supports the richest loops because the agent runs inside the same environment as the code it is changing.
 
-As soon as the work needs more than one or two turns of correction, the center of gravity moves. A desktop app or CLI is still the better interface for iterative agent work because it gives the loop somewhere to live: context, files, diffs, logs, tests, failures, retries, and all the small course corrections that make the work real. Local development with agents enables the most sophisticated feedback loops because the agent is sitting inside the same environment as the artifact it is changing.
-
-Cloud agents sit between those poles. They are easier to manage across parallel work streams, which matters when several pieces can move independently, but they are slower and more distant because each stream has to spin up inside a virtual machine before it can become useful. That trade is often worth it for parallelism, but it is not the same thing as immediacy.
-
-The right surface is not "chat versus IDE versus cloud." It is the shortest loop that can still hold the work.
+Cloud agents sit somewhere between chat and local tools. They make it easier to run several independent tasks in parallel, though they feel slower and more distant because each run has to boot its own virtual machine before it can do anything useful. That tradeoff is often worth making when parallelism matters more than immediacy. In practice, picking a surface isn't a debate between chat, IDE, and cloud; it's picking the shortest feedback loop that can still cover the work.

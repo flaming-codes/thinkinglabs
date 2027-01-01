@@ -21,8 +21,8 @@ tags:
   - identity
 ---
 
-This is the calibration version of the longer [thought](/thoughts/openai-hybrid-human-agent-social-infrastructure). It resolves true if OpenAI publicly ships or announces a connected identity/interaction layer that goes beyond private account settings or a simple app directory.
+This is the calibration version of the longer [thought](/thoughts/openai-hybrid-human-agent-social-infrastructure). It resolves true if OpenAI publicly ships or announces a connected identity and interaction layer that goes beyond private account settings or a basic app directory.
 
-A qualifying launch should include persistent human profiles or handles plus at least two of: discoverable agent/app identities, cross-user or cross-organization agent/app invocation, shareable agentic work artifacts, public or semi-public activity/reputation/provenance signals, or explicit OpenAI platform language about coordinating human-agent or agent-agent interaction.
+A qualifying launch needs persistent human profiles or handles plus at least two of the following: discoverable agent or app identities, cross-user or cross-organization invocation, shareable agentic work artifacts, public or semi-public activity, reputation, or provenance signals, or explicit platform language around coordinating human-agent and agent-agent interaction.
 
-Resolve false if ChatGPT, Codex, Apps, Workspace Agents, and commerce remain separate surfaces without a persistent human-agent social layer. Resolve ambiguous if the pattern appears only in private pilots or enterprise-only administration.
+Resolve false if ChatGPT, Codex, Apps, Workspace Agents, and commerce stay separate products without a shared human-agent identity layer. Resolve ambiguous if the pattern appears only inside private pilots or enterprise-only administration.

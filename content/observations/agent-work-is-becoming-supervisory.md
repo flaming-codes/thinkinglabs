@@ -1,5 +1,5 @@
 ---
-observation: "Agent work is becoming supervisory: the scarce act is increasingly deciding what to ask, inspect, accept, or redirect, not typing the implementation."
+observation: "Agent work is becoming supervisory: the scarce effort is deciding what to ask, inspect, accept, or redirect, rather than typing the implementation."
 observed: 2026-05-15
 source: "Tom"
 context: "Pattern noticed while using desktop and cloud coding agents across this repository."
@@ -13,4 +13,4 @@ tags:
   - workflows
 ---
 
-The work still contains engineering judgment, but the high-friction motion has shifted. I spend more of the loop shaping the task boundary, reviewing diffs, and deciding whether the output deserves to become source.
+Engineering judgment is still right there in the work, just spent on different steps. Most of my effort goes into setting clear task boundaries, reviewing diffs, and deciding whether a change belongs in source.

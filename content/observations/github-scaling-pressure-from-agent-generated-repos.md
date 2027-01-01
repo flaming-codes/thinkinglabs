@@ -1,8 +1,8 @@
 ---
-observation: "GitHub has scaling pressure that can show up as a broken experience through intermittent errors, and agent-generated repository volume is one likely contributor."
+observation: "GitHub shows scaling pressure that surfaces as intermittent errors, and agent-generated repository volume is likely one contributor."
 observed: 2026-05-15
 source: "Tom"
-context: "Read-mode note: OpenClaw-like workflows, autonomous research loops, and independent prototyping can generate large numbers of repositories, pushing GitHub in ways that feel visible at the product edge."
+context: "Read-mode note: OpenClaw-like workflows, autonomous research loops, and independent prototyping generate large numbers of repositories, putting visible pressure on GitHub."
 related_claims: []
 related_thoughts:
   - thoughts/agent-harnesses-will-move-onto-the-shelf
@@ -14,4 +14,4 @@ tags:
   - workflows
 ---
 
-The failure mode is not just individual users creating more projects. Agents make repo creation cheap enough that experimentation, research scaffolding, and autonomous prototyping can produce a much larger tail of repositories, branches, issues, and automation events than the pre-agent workflow implied.
+This goes beyond individual developers spinning up a few extra projects. Agents make creating repositories so cheap that experiments, research scaffolding, and autonomous prototypes produce a much heavier tail of repos, branches, issues, and automation events than pre-agent workflows ever expected.

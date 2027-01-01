@@ -1,5 +1,5 @@
 ---
-title: Agents enable radical simplicity
+title: "How agent harnesses absorb complexity into plain instructions"
 created: 2026-05-10T00:00:00.000Z
 updated: 2026-05-10T00:00:00.000Z
 tags:
@@ -18,10 +18,8 @@ claims:
 inputs: []
 ---
 
-Agents enable radical simplicity.
+For an internal prototyping setup at Wild, I asked Codex to draw a flow diagram of a system we already use every day. When the diagram came back, what caught my eye wasn't the drawing itself so much as what it revealed: the flows and decision trees inside that project are dense, full of real branching and conditional behavior. None of that complexity lives in a service mesh or an orchestration engine. It lives as prompts and skills right inside the project's agent harness.
 
-For an internal prototyping setup, I asked Codex to draw a flow diagram of an existing system already in use inside Wild. The diagram came back, and the thing that struck me was not the picture itself but what it revealed: the flows and decision trees inside that project are dense, branching, conditional. Real software-shaped complexity. None of it lives in a service mesh or an orchestration engine. It lives as prompts and skills inside that project's agent harness.
+That's what makes agentic setups unusually simple in practice. Decision logic that would normally call for a state machine, a sprawling config file, a small DSL, or a feature-flag service can sit as a few clear paragraphs of plain English next to the code it controls. The branching stays just as complex, while the operational footprint shrinks because there is no extra system to deploy, monitor, version, or explain to someone joining the project. In a setup like that, the prompt is both the specification and the implementation.
 
-The harness absorbs the complexity that would otherwise need its own scaffolding. Decision logic that used to require a state machine, a config file, a small DSL, or a feature-flag service is now a few paragraphs of natural-language instruction sitting next to the code it acts on. The branching is real, but the surface area collapses. There is no extra system to deploy, monitor, version, or onboard people to. The prompt is the spec is the implementation.
-
-This is what I mean by radical simplicity: not "fewer features," but fewer moving parts per unit of capability. The agent is the runtime that lets a small set of well-written instructions stand in for what used to demand a small platform. The cost moves from infrastructure to writing well, which is a trade I will take every time.
+When people talk about simplicity in software they often mean doing less, which misses what is happening here. It means carrying fewer moving parts for the same capability, because the agent runtime lets a small set of well-written instructions replace what used to require a small platform. That moves the cost from maintaining infrastructure to writing clearly, which is a trade I'm very happy to make.
