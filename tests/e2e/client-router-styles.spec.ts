@@ -14,10 +14,16 @@ test.describe("detail pages", () => {
     expect(response, "listing response").not.toBeNull();
     expect(response!.status()).toBe(200);
 
-    await page.getByRole("link", { name: "The agent harness is the new IDE" }).click();
+    await page
+      .getByRole("link", {
+        name: "The agent harness is becoming the primary environment for software work",
+      })
+      .click();
     await expect(page).toHaveURL(/\/thoughts\/agent-harness-is-the-new-ide\/?$/);
     await expect(
-      page.getByRole("heading", { name: "The agent harness is the new IDE" }),
+      page.getByRole("heading", {
+        name: "The agent harness is becoming the primary environment for software work",
+      }),
     ).toBeVisible();
     await expect(page.locator(".detail-prose")).not.toHaveCSS("max-width", "none");
 

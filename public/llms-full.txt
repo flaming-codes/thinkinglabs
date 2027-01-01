@@ -259,7 +259,7 @@ Models like GPT-5.5 and Claude Opus 4.7 now follow detailed instructions well en
 
 ---
 
-### Agent harnesses are turning into products you can pull off a shelf
+### Agent harnesses are becoming shelf products
 
 - **URL**: /thoughts/agent-harnesses-will-move-onto-the-shelf (Markdown: /thoughts/agent-harnesses-will-move-onto-the-shelf.md)
 - **Source**: content/thoughts/agent-harnesses-will-move-onto-the-shelf.md

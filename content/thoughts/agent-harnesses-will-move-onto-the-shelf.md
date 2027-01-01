@@ -1,5 +1,5 @@
 ---
-title: "Agent harnesses are turning into products you can pull off a shelf"
+title: "Agent harnesses are becoming shelf products"
 created: 2026-05-14
 updated: 2026-05-14
 tags:
