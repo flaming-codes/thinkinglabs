@@ -47,7 +47,7 @@ export function sceneFocus(image: ImageMetadata): readonly [number, number] {
   return [x, y];
 }
 
-/** Whether ink reads better than white on the part of the photo that a title crosses. */
+/** Whether ink reads better than white wherever a title can stand on the photo. */
 export function sceneIsBright(image: ImageMetadata): boolean {
   return (known[sceneId(image)]?.tone ?? 0) > 0.2;
 }

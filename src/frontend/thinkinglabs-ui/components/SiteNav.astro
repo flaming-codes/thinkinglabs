@@ -90,7 +90,7 @@ const current = (href: string) =>
     border-radius: var(--tl-radius-pill);
     background: var(--tl-bg);
     color: var(--tl-ink);
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 500;
     line-height: 1;
     cursor: pointer;
@@ -109,7 +109,7 @@ const current = (href: string) =>
   .tl-menu {
     position: fixed;
     inset: 0 0 0 auto;
-    width: min(27rem, 100%);
+    width: min(20rem, 100%);
     max-width: none;
     height: 100%;
     max-height: none;
@@ -159,10 +159,6 @@ const current = (href: string) =>
     text-decoration: none;
   }
 
-  .tl-menu a::first-letter {
-    text-transform: uppercase;
-  }
-
   .tl-menu a[aria-current] {
     text-decoration: underline;
     text-decoration-thickness: 1px;
@@ -170,10 +166,9 @@ const current = (href: string) =>
   }
 
   .tl-menu-main a {
-    padding: 5px 0;
-    font-size: clamp(22px, 3.1svh, 27px);
-    letter-spacing: -0.03em;
-    line-height: 1.25;
+    padding: 6px 0;
+    font-size: 16px;
+    line-height: 1.4;
   }
 
   .tl-menu-more {
@@ -187,8 +182,8 @@ const current = (href: string) =>
   }
 
   .tl-menu-more a {
-    padding: 7px 0;
-    font-size: 15px;
+    padding: 6px 0;
+    font-size: 14px;
     line-height: 1.4;
   }
 

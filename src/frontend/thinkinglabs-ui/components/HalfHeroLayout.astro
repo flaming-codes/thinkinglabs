@@ -4,7 +4,7 @@ import { resolvePageHero } from "../lib/entity-hero.ts";
 import PageShell from "./PageShell.astro";
 
 interface Props {
-  /** Heading that passes from the paper into the glass. */
+  /** Heading that passes from the glass onto the paper. */
   title: string;
   /** Resolves `<heroSlug>-hero.<ext>`, falling back to the generic `hero.<ext>`. */
   heroSlug?: string | undefined;
@@ -16,7 +16,7 @@ const { title, heroSlug, scenes } = Astro.props;
 ---
 
 {/*
-  Shared listing/now scaffold. The glass stands still on the right while the entries scroll on the
+  Shared listing/now scaffold. The glass stands still on the left while the entries scroll on the
   paper beside it. On phones the glass is a banner at the top and the entries follow below.
 */}
 <PageShell layout="list" image={resolvePageHero(heroSlug)} scenes={scenes}>

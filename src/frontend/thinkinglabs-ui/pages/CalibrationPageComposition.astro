@@ -225,17 +225,19 @@ const outcomeLabel = (outcome: boolean | null) =>
     font-variant-numeric: tabular-nums;
   }
 
-  @media (max-width: 47.999rem) {
-    .tl-metric-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
+  @media (max-width: 63.999rem) {
     .tl-calibration-row {
       grid-template-columns: 3rem minmax(0, 1fr);
     }
 
     .tl-calibration-row .is-sub {
       grid-column: 2;
+    }
+  }
+
+  @media (max-width: 47.999rem) {
+    .tl-metric-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
     .tl-embed-form {

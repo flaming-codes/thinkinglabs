@@ -15,10 +15,10 @@ Do not add visual UI components here. If a component affects the page's rendered
 
 All visual UI components live here. The key building blocks are:
 
-- **`PageShell.astro`** - the page frame: header, glass stage and `<main>`. Its `layout` prop picks the grid (`read`, `list`, `home`, `canvas`).
+- **`PageShell.astro`** - the page frame: header, glass stage and `<main>`. Its `layout` prop picks the grid (`read`, `side`, `list`, `home`, `canvas`).
 - **`GlassStage.astro`** - the photo behind reeded glass. Renders a plain `<img>` with drawn flutes and a JSON config; `lib/reeded-glass.ts` swaps in the live version where it can run.
 - **`SiteNav.astro`** - the site header: a solid "Menu" button that opens a native popover, with home as its first entry.
-- **`DetailPage.astro`** - title, text and link groups for any reading page. `body="article"` sets one text column beside the facts, `body="sections"` leaves `.tl-row` sections to the page, `body="wide"` gives tools and tables more room.
+- **`DetailPage.astro`** - title, text and link groups for any reading page. A `deck` moves the photo to the right and sets the introduction beside it. `body="article"` sets one text column beside the facts, `body="sections"` leaves `.tl-row` sections to the page, `body="wide"` gives tools and tables more room.
 - **`EntityDetail.astro`** - wraps `DetailPage.astro` and adds entity-facing relation prop names. Use only for content-kind detail pages backed by repository source data.
 - **`HalfHeroLayout.astro`** - listing layout: entries scroll on the paper, the glass stands still beside them.
 - **`EntityFacts.astro`** - renders a `<dl>` of facts for the column beside the text.

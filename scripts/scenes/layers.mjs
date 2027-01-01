@@ -253,25 +253,39 @@ async function buildLayers(key, recipe, masks) {
 const tiny = async (file, quality) =>
   (await sharp(file).resize(64).webp({ quality, effort: 6 }).toBuffer()).toString("base64");
 
-/** Average brightness (linear light) of the part of the photo that a title crosses. */
-async function tone(key, [fx]) {
+/** Where titles stand on the glass: shape of the pane, then the spot in it (left, right, top, bottom). */
+const TITLE_SPOTS = [
+  [0.8, 0.86, 1, 0.44, 0.56],
+  [1.2, 0.88, 1, 0.44, 0.56],
+  [0.8, 0, 0.12, 0.44, 0.56],
+  [0.85, 0.02, 0.4, 0.87, 0.97],
+  [0.53, 0.02, 0.75, 0.9, 0.98],
+];
+
+/** Average brightness (linear light) of the darkest spot of the photo that a title can stand on. */
+async function tone(key, [fx, fy]) {
   const { data: p, info } = await sharp(photoPath(key))
-    .resize(64, 64, { fit: "fill" })
+    .resize(480)
     .removeAlpha()
     .toColourspace("srgb")
     .raw()
     .toBuffer({ resolveWithObject: true });
+  const { width: w, height: h, channels } = info;
   const linear = (v) => (v <= 10 ? v / 3294.6 : ((v / 255 + 0.055) / 1.055) ** 2.4);
-  const left = Math.round(Math.max(0, fx * 0.4) * 64);
-  let sum = 0;
-  let count = 0;
-  for (let y = 22; y < 42; y++)
-    for (let x = left; x < left + 14; x++) {
-      const i = (y * 64 + x) * info.channels;
-      sum += 0.2126 * linear(p[i]) + 0.7152 * linear(p[i + 1]) + 0.0722 * linear(p[i + 2]);
-      count++;
-    }
-  return Number((sum / count).toFixed(3));
+  const spots = TITLE_SPOTS.map(([aspect, x0, x1, y0, y1]) => {
+    const [cw, ch] = [Math.min(w, h * aspect), Math.min(h, w / aspect)];
+    const [left, top] = [(w - cw) * fx, (h - ch) * fy];
+    let sum = 0;
+    let count = 0;
+    for (let y = Math.floor(top + ch * y0); y < Math.min(h, top + ch * y1); y++)
+      for (let x = Math.floor(left + cw * x0); x < Math.min(w, left + cw * x1); x++) {
+        const i = (y * w + x) * channels;
+        sum += 0.2126 * linear(p[i]) + 0.7152 * linear(p[i + 1]) + 0.0722 * linear(p[i + 2]);
+        count++;
+      }
+    return sum / count;
+  });
+  return Number(Math.min(...spots).toFixed(3));
 }
 
 const wanted = Object.entries(recipes).filter(([key]) => !only.length || only.includes(key));

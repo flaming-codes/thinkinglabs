@@ -1,59 +1,86 @@
 /**
- * Page layouts of the reeded-glass design. Paper on the left, one photo behind fluted glass on the
- * right, and a title that passes through the edge between them.
+ * Page layouts of the reeded-glass design. One photo behind fluted glass stands in a thin frame of
+ * paper, the text beside or below it, and a small title passes through the edge between them.
  *
- * Every column hangs off three lines: the page margin, the line where titles and running text start
- * (`--tl-text-left`), and the edge of the glass (`--tl-pane-left`).
+ * The photo is on the left of the landing page and listings (half the screen) and of documents
+ * (three quarters), and on the right of pages that introduce themselves. On phones it spans the screen.
+ *
+ * Every column hangs off three lines: the page margin, the line where running text starts
+ * (`--tl-text-left`), and the edge of the glass that the title crosses (`--tl-edge`).
  */
 .tl-page {
-  --tl-page-margin: max(clamp(20px, 2.6vw, 44px), var(--tl-safe-left));
-  --tl-page-edge: max(clamp(16px, 1.6vw, 24px), var(--tl-safe-right));
-  --tl-page-top: calc(clamp(14px, 1.6vw, 22px) + var(--tl-safe-top));
-  --tl-pane-left: 40vw;
-  --tl-text-left: 30vw;
-  --tl-pane-height: max(100svh, 30rem);
-  --tl-measure: 35rem;
-  --tl-glass-strip: 72px;
-  --tl-glass-opens: 1;
+  --tl-frame: 8px;
+  --tl-frame-left: max(var(--tl-frame), var(--tl-safe-left));
+  --tl-frame-right: max(var(--tl-frame), var(--tl-safe-right));
+  --tl-frame-top: max(var(--tl-frame), var(--tl-safe-top));
+  --tl-page-margin: max(16px, var(--tl-safe-left));
+  --tl-page-edge: max(16px, var(--tl-safe-right));
+  --tl-page-top: calc(16px + var(--tl-safe-top));
+  /* Kept free on the right so that text never runs below the menu button. */
+  --tl-menu-room: 7rem;
+  --tl-edge: 50vw;
+  --tl-pane-left: var(--tl-frame-left);
+  --tl-pane-right: calc(100vw - var(--tl-edge));
+  --tl-stage-height: max(100svh, 30rem);
+  --tl-text-left: calc(var(--tl-edge) + 8px);
+  --tl-text-size: 16px;
+  --tl-measure: 34rem;
+  --tl-title-size: clamp(21px, 1.7vw, 28px);
   --tl-title-over: var(--tl-media-ink);
   --tl-title-veil: color-mix(in srgb, var(--tl-media-ink-dark) 54%, transparent);
+  /* Title colors left and right of the edge, and the side from which the veil comes. */
+  --tl-title-start: var(--tl-title-over);
+  --tl-title-end: var(--tl-ink);
+  --tl-veil-from: 270deg;
 
   position: relative;
   min-height: 100svh;
   color: var(--tl-ink);
 }
 
-/* The landing title stands in the middle of the screen, and so does the edge it passes through. */
-.tl-page.tl-page[data-layout="home"] {
-  --tl-pane-left: 50vw;
+.tl-page[data-layout="read"] {
+  --tl-edge: 75vw;
+  --tl-page-margin: max(5.5vw, 16px, var(--tl-safe-left));
+  --tl-text-left: 29.65vw;
 }
 
-.tl-page[data-layout="list"] {
-  --tl-pane-left: 56vw;
-  --tl-text-left: 46vw;
-  --tl-glass-opens: 0;
+.tl-page[data-layout="side"] {
+  --tl-pane-left: 50vw;
+  --tl-pane-right: var(--tl-frame-right);
+  --tl-text-size: 15px;
+  --tl-measure: 28rem;
+  --tl-title-start: var(--tl-ink);
+  --tl-title-end: var(--tl-title-over);
+  --tl-veil-from: 90deg;
 }
 
 @media (max-width: 63.999rem) {
-  .tl-page:not([data-layout="list"]) {
+  .tl-page[data-layout="read"] {
     --tl-text-left: var(--tl-page-margin);
+  }
+
+  .tl-page[data-layout="side"] {
+    --tl-text-left: 30vw;
+    /* Close to square, as a tall slice would cut through what the photo shows. */
+    --tl-stage-height: min(100svh, max(62vw, 30rem));
   }
 }
 
 @media (max-width: 47.999rem) {
-  .tl-page,
-  .tl-page[data-layout="list"] {
+  .tl-page:not([data-layout="home"]) {
+    --tl-pane-left: var(--tl-frame-left);
+    --tl-pane-right: var(--tl-frame-right);
+    --tl-page-margin: max(16px, var(--tl-safe-left));
     --tl-text-left: var(--tl-page-margin);
-    --tl-glass-strip: 0px;
+    --tl-text-size: 16px;
+    --tl-menu-room: var(--tl-page-edge);
+    --tl-stage-height: max(54svh, 17rem);
+    --tl-title-start: var(--tl-title-over);
+    --tl-title-end: var(--tl-title-over);
   }
 
-  .tl-page {
-    --tl-pane-left: 34vw;
-  }
-
-  .tl-page[data-layout="list"] {
-    --tl-pane-left: 30vw;
-    --tl-pane-height: max(36svh, 13rem);
+  .tl-page[data-layout="read"] {
+    --tl-stage-height: max(86svh, 22rem);
   }
 }
 
@@ -90,14 +117,13 @@
   position: absolute;
   z-index: 0;
   inset: 0 0 auto;
-  height: var(--tl-pane-height);
-  overflow: hidden;
+  height: var(--tl-stage-height);
   pointer-events: none;
 }
 
 .tl-glass-pane {
   position: absolute;
-  inset: 0 0 0 var(--tl-pane-left);
+  inset: var(--tl-frame-top) var(--tl-pane-right) var(--tl-frame) var(--tl-pane-left);
   overflow: hidden;
   background: var(--tl-media-bg);
 }
@@ -117,20 +143,13 @@
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(90deg, var(--tl-title-veil) 50%, transparent 88%),
+    linear-gradient(var(--tl-veil-from), var(--tl-title-veil) 36%, transparent 78%),
     var(--tl-glass-flutes) 0 0 / 24px 100%;
-}
-
-@media (max-width: 63.999rem) {
-  .tl-glass-pane::after {
-    background:
-      linear-gradient(var(--tl-title-veil) 0 0),
-      var(--tl-glass-flutes) 0 0 / 24px 100%;
-  }
 }
 
 .tl-glass canvas {
   position: absolute;
+  z-index: 1;
   inset: 0;
   width: 100%;
   height: 100%;
@@ -142,73 +161,63 @@
   transition: opacity 360ms ease;
 }
 
-.tl-glass.is-live .tl-glass-pane {
-  opacity: 0;
-  transition: opacity 0ms 360ms;
-}
-
-/* The pane stays in place beside a list. On reading pages it only follows once it can slide aside. */
+/* The pane stays in place beside a list and leaves with the first screen of a document. */
 .tl-page[data-layout="list"] .tl-glass {
   position: fixed;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .tl-glass.is-live {
-    position: fixed;
-    height: 100lvh;
-  }
+  height: 100%;
 }
 
 @media (max-width: 47.999rem) {
   .tl-glass-pane::after {
-    background-size:
-      auto,
-      16px 100%;
+    background:
+      linear-gradient(var(--tl-title-veil) 0 0),
+      var(--tl-glass-flutes) 0 0 / 16px 100%;
   }
 
-  .tl-page[data-layout="list"] .tl-glass,
-  .tl-page[data-layout="list"] .tl-glass.is-live {
+  .tl-page[data-layout="list"] .tl-glass {
     position: absolute;
-    height: var(--tl-pane-height);
+    height: var(--tl-stage-height);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tl-glass.is-live canvas {
+    transition: none;
   }
 }
 
 /* ---------- title ---------- */
 
+/* Centered on the edge of the glass, so it is half in front of the photo and half on the paper. */
 .tl-title {
-  /* From the start of the title to the edge of the glass. Titles too short to reach the edge move
-     towards it until their last letters are behind the glass. */
-  --tl-title-reach: calc(var(--tl-pane-left) - var(--tl-text-left));
-  --tl-title-cross: min(var(--tl-title-reach), 100% - 1.1em);
-
   width: max-content;
-  max-width: min(10.4em, 100vw - var(--tl-text-left) - var(--tl-page-edge));
-  margin: 0 0 -0.16em;
+  max-width: min(30em, 2 * (100vw - var(--tl-edge)) - 2 * var(--tl-page-edge));
+  margin: 0 0 -0.2em var(--tl-edge);
   /* The gradient only paints inside the box, so the box has to hold the descenders too. */
-  padding-bottom: 0.16em;
-  transform: translateX(max(0px, var(--tl-title-reach) - 100% + 1.1em));
-  background: linear-gradient(90deg, var(--tl-ink) var(--tl-title-cross), var(--tl-title-over) 0);
+  padding-bottom: 0.2em;
+  transform: translateX(-50%);
+  background: linear-gradient(90deg, var(--tl-title-start) 50%, var(--tl-title-end) 0);
   background-clip: text;
   color: transparent;
-  font-size: clamp(36px, 3.5vw, 54px);
+  font-size: var(--tl-title-size);
   font-weight: 400;
-  line-height: 1.06;
-  letter-spacing: -0.045em;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  text-align: center;
   text-wrap: balance;
 }
 
 .tl-title[data-long] {
-  max-width: min(14.5em, 100vw - var(--tl-text-left) - var(--tl-page-edge));
-  font-size: clamp(28px, 2.5vw, 38px);
-  line-height: 1.12;
-  letter-spacing: -0.035em;
+  font-size: clamp(19px, 1.45vw, 23px);
+  line-height: 1.3;
+  letter-spacing: -0.018em;
 }
 
 .tl-title[data-long="very"] {
-  max-width: min(18em, 100vw - var(--tl-text-left) - var(--tl-page-edge));
-  font-size: clamp(25px, 2.1vw, 32px);
-  line-height: 1.16;
-  letter-spacing: -0.03em;
+  max-width: min(36em, 2 * (100vw - var(--tl-edge)) - 2 * var(--tl-page-edge));
+  font-size: clamp(17px, 1.25vw, 20px);
+  line-height: 1.38;
+  letter-spacing: -0.012em;
 }
 
 :root[data-glass="live"] .tl-title {
@@ -216,20 +225,14 @@
   color: var(--tl-ink);
 }
 
+/* On phones the photo spans the screen and the title stands in its lower left corner. */
 @media (max-width: 47.999rem) {
-  .tl-title {
-    --tl-title-cross: var(--tl-title-reach);
-
+  .tl-page:not([data-layout="home"]) .tl-title {
+    width: auto;
+    max-width: 100%;
+    margin-inline: 0;
     transform: none;
-    font-size: 34px;
-  }
-
-  .tl-title[data-long] {
-    font-size: 27px;
-  }
-
-  .tl-title[data-long="very"] {
-    font-size: 24px;
+    text-align: left;
   }
 }
 
@@ -239,9 +242,8 @@
     --tl-title-veil: transparent;
   }
 
-  .tl-title {
+  .tl-page .tl-title {
     padding: 0.25em 0.4em 0.3em;
-    margin-left: -0.4em;
     background: var(--tl-bg);
     color: var(--tl-ink);
   }
@@ -249,23 +251,26 @@
 
 /* ---------- opening screen of documents ---------- */
 
+/* The title stands halfway down. A line about the page stands beside the glass: its section and
+   date at the foot of it, or an introduction level with the title. */
 .tl-opening {
   display: grid;
-  grid-template-columns: calc(var(--tl-text-left) - var(--tl-page-margin)) minmax(0, 1fr);
-  align-content: center;
-  align-items: first baseline;
-  min-height: var(--tl-pane-height);
-  padding: 6rem 0 12svh var(--tl-page-margin);
+  grid-template: 1fr auto 1fr / minmax(0, 1fr);
+  min-height: var(--tl-stage-height);
+}
+
+.tl-opening .tl-title {
+  grid-area: 2 / 1;
 }
 
 .tl-kicker {
   display: grid;
+  grid-area: 3 / 1;
+  align-self: end;
   justify-items: start;
-  max-width: 17rem;
-  margin: 0;
-  padding-right: 1.5rem;
+  margin: 0 0 var(--tl-frame) calc(var(--tl-edge) + 8px);
   color: var(--tl-muted);
-  font-size: 15px;
+  font-size: 13px;
   line-height: 1.5;
 }
 
@@ -273,65 +278,68 @@
   color: var(--tl-ink);
 }
 
+.tl-page[data-layout="side"] .tl-opening {
+  align-items: first baseline;
+}
+
+.tl-page[data-layout="side"] .tl-kicker {
+  grid-area: 2 / 1 / 4 / 1;
+  align-self: first baseline;
+  max-width: min(20rem, 50vw - 8.5rem);
+  margin: 0 0 2rem var(--tl-page-margin);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* Without room beside the title an introduction stands below it. */
 @media (max-width: 63.999rem) {
-  .tl-opening {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 1.25rem;
-  }
-
-  .tl-kicker {
-    max-width: calc(var(--tl-pane-left) - var(--tl-page-margin));
-    padding-right: 0.75rem;
-  }
-}
-
-/* On phones an introduction needs more width than the paper beside the glass has, so it follows
-   below the glass. */
-@media (max-width: 47.999rem) {
-  .tl-opening:has(.tl-deck) {
-    grid-template-rows: var(--tl-pane-height) auto;
-    gap: 0;
-    padding-block: 0;
-  }
-
-  .tl-opening:has(.tl-deck) .tl-title {
-    grid-row: 1;
-    align-self: center;
-  }
-
-  .tl-opening:has(.tl-deck) .tl-kicker {
-    display: block;
-    grid-row: 2;
-    max-width: none;
-    padding: var(--tl-fade) var(--tl-page-edge) var(--tl-fade) 0;
-    font-size: 17px;
-    line-height: 1.6;
-  }
-
-  .tl-opening:has(.tl-deck) .tl-kicker::before {
-    content: "";
-    position: sticky;
-    z-index: 2;
-    top: 0;
-    display: block;
-    height: var(--tl-fade);
-    margin-top: calc(-1 * var(--tl-fade));
-    background: linear-gradient(var(--tl-bg) 62%, transparent);
-    pointer-events: none;
+  .tl-page[data-layout="side"] .tl-kicker {
+    grid-area: 3 / 1;
+    align-self: start;
+    max-width: min(20rem, 50vw - 1.5rem - var(--tl-page-margin));
+    margin-top: 2.5rem;
   }
 }
 
 @media (max-width: 47.999rem) {
-  /* The fade above an introduction needs room to leave with it; the document reuses that room. */
-  .tl-opening:has(.tl-deck) + .tl-document {
-    margin-top: calc(-1 * var(--tl-fade));
+  .tl-page .tl-opening {
+    display: flex;
+    flex-direction: column;
+    justify-content: end;
+    align-items: start;
+    min-height: 0;
+    padding-inline: var(--tl-page-margin) var(--tl-page-edge);
+  }
+
+  .tl-page .tl-opening .tl-title {
+    display: flex;
+    flex-direction: column;
+    justify-content: end;
+    order: -1;
+    min-height: var(--tl-stage-height);
+    padding-bottom: calc(var(--tl-frame) + 10px);
+    margin-bottom: 0;
+  }
+
+  .tl-page .tl-opening .tl-kicker {
+    align-self: start;
+    max-width: 34rem;
+    margin: 1.75rem 0 0;
+  }
+
+  .tl-page[data-layout="read"] .tl-kicker time {
+    display: none;
+  }
+
+  .tl-page[data-layout="side"] .tl-kicker {
+    font-size: 16px;
   }
 }
 
 /* ---------- document rows: a label column beside the text column ---------- */
 
 .tl-document {
-  padding: clamp(5rem, 14svh, 9rem) 0 clamp(7rem, 20svh, 12rem);
+  padding: clamp(4.5rem, 11svh, 7rem) 0 clamp(7rem, 20svh, 12rem);
 }
 
 .tl-row {
@@ -342,7 +350,7 @@
     );
   align-items: start;
   padding-left: var(--tl-page-margin);
-  padding-right: calc(var(--tl-glass-strip) + var(--tl-page-edge));
+  padding-right: var(--tl-menu-room);
 }
 
 .tl-row > :first-child {
@@ -362,23 +370,34 @@
 .tl-row > h2,
 .tl-row > header > h2 {
   margin: 0;
-  font-size: 17px;
-  font-weight: 500;
-  line-height: 1.4;
-  letter-spacing: -0.012em;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
   text-wrap: balance;
 }
 
 .tl-row > header > p {
-  margin: 0.3rem 0 0;
+  margin: 0.2rem 0 0;
   color: var(--tl-muted);
-  font-size: 14px;
+  font-size: 13px;
   line-height: 1.5;
+}
+
+/* Beside a photo on the right the text hangs below it, each heading on top of its text. */
+.tl-page[data-layout="side"] .tl-row {
+  grid-template-columns: minmax(0, var(--tl-measure));
+  gap: 0.9rem;
+  padding-left: var(--tl-text-left);
+}
+
+.tl-page[data-layout="side"] .tl-row > :first-child {
+  max-width: none;
+  padding-right: 0;
 }
 
 /* Tools and reference tables need a little more room than running text. */
 .tl-document.is-wide {
-  --tl-measure: 44rem;
+  --tl-measure: 38rem;
 }
 
 @media (max-width: 63.999rem) {
@@ -390,11 +409,6 @@
   .tl-row > :first-child {
     max-width: none;
     padding-right: 0;
-  }
-
-  .tl-row > h2:first-child,
-  .tl-row > header:first-child > h2 {
-    font-size: 19px;
   }
 }
 
@@ -426,20 +440,20 @@
 
 .tl-facts-column {
   display: grid;
-  gap: 0.6rem;
-  font-size: 14px;
+  gap: 0.45rem;
+  font-size: 13px;
   line-height: 1.5;
 }
 
 .tl-facts {
   display: grid;
-  gap: 0.6rem;
+  gap: 0.45rem;
   margin: 0;
 }
 
 .tl-facts > div {
   display: grid;
-  grid-template-columns: 5.75rem minmax(0, 1fr);
+  grid-template-columns: 5rem minmax(0, 1fr);
   gap: 0.75rem;
 }
 
@@ -456,10 +470,6 @@
 .tl-facts dd span,
 .tl-facts dd time {
   display: block;
-}
-
-.tl-facts dd > span::first-letter {
-  text-transform: uppercase;
 }
 
 .tl-facts .is-sub {
@@ -485,8 +495,8 @@
 .detail-prose {
   max-width: var(--tl-measure);
   color: var(--tl-prose-ink);
-  font-size: 17px;
-  line-height: 1.65;
+  font-size: var(--tl-text-size);
+  line-height: 1.6;
   text-wrap: pretty;
   overflow-wrap: break-word;
 }
@@ -504,18 +514,16 @@
 .detail-prose :is(h2, h3) {
   margin: 2.4em 0 0;
   color: var(--tl-ink);
-  font-size: 21px;
-  font-weight: 500;
-  line-height: 1.3;
-  letter-spacing: -0.02em;
+  font-size: inherit;
+  font-weight: 650;
+  line-height: 1.5;
   text-wrap: balance;
   scroll-margin-top: 6rem;
 }
 
 .detail-prose h3 {
   margin-top: 1.9em;
-  font-size: 17px;
-  letter-spacing: -0.01em;
+  font-weight: 500;
 }
 
 .detail-prose :is(h2, h3) + * {
@@ -561,10 +569,10 @@
 }
 
 .detail-prose .is-lead {
-  color: var(--tl-ink);
-  font-size: 21px;
-  line-height: 1.45;
-  letter-spacing: -0.015em;
+  color: var(--tl-muted);
+  font-size: 19px;
+  line-height: 1.5;
+  letter-spacing: -0.008em;
 }
 
 .detail-prose .is-quiet {
@@ -652,7 +660,7 @@
   margin: 0;
   padding: 0;
   border-top: 1px solid var(--tl-line);
-  font-size: 15px;
+  font-size: 14px;
   line-height: 1.5;
   list-style: none;
 }
@@ -708,33 +716,39 @@
 
 /* ---------- listings ---------- */
 
-.tl-page[data-layout="list"] > main {
-  width: var(--tl-pane-left);
-  padding-bottom: clamp(5rem, 14svh, 8rem);
-}
-
+/* The first screen holds the title and, level with it on the far right, what the list is about.
+   The entries start on the next screen. */
 .tl-list-opening {
   display: grid;
-  grid-template-columns: calc(var(--tl-text-left) - var(--tl-page-margin)) max-content;
+  grid-template: 1fr auto 1fr / minmax(0, 1fr);
   align-items: first baseline;
-  padding: calc(17svh - 1.5rem) 0 0 var(--tl-page-margin);
+  min-height: 100svh;
 }
 
 .tl-list-opening .tl-title {
-  grid-column: 2;
-  grid-row: 1;
+  grid-area: 2 / 1;
   max-width: none;
   white-space: nowrap;
 }
 
 .tl-list-deck {
-  grid-column: 1;
-  grid-row: 1;
-  max-width: 29rem;
-  padding-right: 2.5rem;
-  font-size: 16px;
-  line-height: 1.55;
+  grid-area: 2 / 1 / 4 / 1;
+  align-self: first baseline;
+  width: min(20rem, 22.8vw - var(--tl-page-edge));
+  margin-left: 77.2vw;
+  font-size: 13px;
+  line-height: 1.45;
   text-wrap: pretty;
+}
+
+/* Without room on the far right it stands below the title instead. */
+@media (max-width: 74.999rem) {
+  .tl-list-deck {
+    grid-area: 3 / 1;
+    align-self: start;
+    width: min(20rem, 50vw - 24px);
+    margin: 2.5rem 0 0 var(--tl-text-left);
+  }
 }
 
 .tl-list-deck p {
@@ -749,10 +763,10 @@
 .tl-stats {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem 1.5rem;
-  margin: 1.25rem 0 0;
+  gap: 0.25rem 1.1rem;
+  margin: 1.4rem 0 0;
   color: var(--tl-muted);
-  font-size: 14px;
+  font-size: 13px;
 }
 
 .tl-stats > div {
@@ -767,8 +781,9 @@
 }
 
 .tl-list-body {
-  max-width: 44rem;
-  padding: clamp(4rem, 12svh, 7rem) 2.5rem 0 var(--tl-page-margin);
+  width: min(29rem, 50vw - 24px);
+  margin-left: var(--tl-text-left);
+  padding-bottom: clamp(5rem, 14svh, 8rem);
 }
 
 .tl-list-body section + section,
@@ -777,9 +792,9 @@
 }
 
 .tl-list-body h2 {
-  margin: 0 0 0.9rem;
+  margin: 0 0 1.5rem;
   color: var(--tl-muted);
-  font-size: 15px;
+  font-size: 13px;
   font-weight: 400;
   line-height: 1.5;
 }
@@ -787,41 +802,45 @@
 .tl-list-body > footer,
 .tl-list-body .is-quiet {
   color: var(--tl-muted);
-  font-size: 15px;
-  line-height: 1.6;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* Plain links in a listing stand in the same open rows as its entries. */
+.tl-list-body .tl-lines,
+.tl-list-body .tl-lines > * {
+  border: 0;
+}
+
+.tl-list-body :is(.tl-lines > *, .tl-line-link) {
+  padding-block: 0.25rem;
 }
 
 .tl-entries {
   margin: 0;
   padding: 0;
-  border-top: 1px solid var(--tl-line);
   list-style: none;
-}
-
-.tl-entries > li {
-  border-bottom: 1px solid var(--tl-line);
 }
 
 .tl-entry {
   display: block;
-  padding: 1.05rem 0 1.1rem;
+  padding: 0.8rem 0;
   text-decoration: none !important;
 }
 
 .tl-entry h3 {
   margin: 0;
-  font-size: 18px;
+  font-size: 14px;
   font-weight: 450;
-  line-height: 1.35;
-  letter-spacing: -0.018em;
+  line-height: 1.4;
   text-wrap: pretty;
 }
 
 .tl-entry p {
-  margin: 0.3rem 0 0;
+  margin: 0.2rem 0 0;
   color: var(--tl-muted);
-  font-size: 15px;
-  line-height: 1.5;
+  font-size: 13px;
+  line-height: 1.45;
   text-wrap: pretty;
 }
 
@@ -832,24 +851,44 @@
 }
 
 @media (max-width: 47.999rem) {
-  .tl-page[data-layout="list"] > main {
-    width: auto;
-  }
-
   .tl-list-opening {
     display: flex;
     flex-direction: column-reverse;
+    justify-content: end;
     align-items: start;
-    gap: 2.25rem;
-    padding: calc(var(--tl-pane-height) - 58px) var(--tl-page-margin) 0;
+    min-height: 0;
+    padding-inline: var(--tl-page-margin) var(--tl-page-edge);
+  }
+
+  .tl-list-opening .tl-title {
+    display: flex;
+    flex-direction: column;
+    justify-content: end;
+    min-height: var(--tl-stage-height);
+    padding-bottom: calc(var(--tl-frame) + 10px);
+    margin-bottom: 0;
   }
 
   .tl-list-deck {
-    padding-right: 0;
+    align-self: start;
+    width: auto;
+    max-width: 26rem;
+    margin: 2rem 0 0;
+    font-size: 14px;
   }
 
   .tl-list-body {
-    padding: var(--tl-fade) var(--tl-page-margin) 0;
+    width: auto;
+    margin-left: 0;
+    padding: var(--tl-fade) var(--tl-page-edge) clamp(5rem, 14svh, 8rem) var(--tl-page-margin);
+  }
+
+  .tl-entry h3 {
+    font-size: 15px;
+  }
+
+  .tl-entry p {
+    font-size: 14px;
   }
 }
 
@@ -857,39 +896,34 @@
 
 .tl-landing {
   /* Half the height of the one-line title, so that its middle is the middle of the screen. */
-  --tl-landing-size: clamp(36px, 3.5vw, 54px);
-  --tl-title-half: calc(var(--tl-landing-size) * 0.53);
+  --tl-title-size: clamp(28px, 2.3vw, 38px);
+  --tl-title-half: calc(var(--tl-title-size) * 0.6);
 
   display: grid;
   grid-template: calc(50svh - var(--tl-title-half)) calc(
       2 * var(--tl-title-half)
     ) auto 1fr / minmax(0, 1fr);
   min-height: 100svh;
-  padding-left: var(--tl-page-margin);
 }
 
 .tl-landing .tl-title {
-  --tl-title-cross: 50%;
-
   grid-row: 2;
   align-self: start;
-  margin-left: calc(50vw - var(--tl-page-margin));
-  transform: translateX(-50%);
-  font-size: var(--tl-landing-size);
+  letter-spacing: -0.035em;
   white-space: nowrap;
 }
 
-/* Crosses the edge like the title: quiet on the paper, in the title's color over the photo. */
+/* Crosses the edge like the title, in its color over the photo and quiet on the paper. */
 .tl-tagline {
   grid-row: 3;
   width: max-content;
-  max-width: 17rem;
-  margin: 0.9rem 0 0 calc(50vw - var(--tl-page-margin));
+  max-width: 16rem;
+  margin: 0.6rem 0 0 var(--tl-edge);
   transform: translateX(-50%);
-  background: linear-gradient(90deg, var(--tl-muted) 50%, var(--tl-title-over) 0);
+  background: linear-gradient(90deg, var(--tl-title-over) 50%, var(--tl-muted) 0);
   background-clip: text;
   color: transparent;
-  font-size: 15px;
+  font-size: 13px;
   line-height: 1.5;
   text-align: center;
   text-wrap: balance;
@@ -912,11 +946,13 @@
   }
 }
 
+/* The links stand at the foot of the glass. */
 .tl-landing nav {
   grid-row: 4;
   align-self: end;
   justify-self: start;
-  padding: 1.5rem 0 calc(1.75rem + var(--tl-safe-bottom));
+  margin-left: calc(var(--tl-edge) + 12px);
+  padding: 1.5rem 0 calc(0.5rem + var(--tl-safe-bottom));
 }
 
 .tl-landing ul {
@@ -932,14 +968,10 @@
 /* The rows open up with the height of the screen; no link gets lower than 24px. */
 .tl-landing nav a {
   display: inline-block;
-  padding: clamp(3px, 0.85svh, 8px) 0;
-  font-size: 14px;
+  padding: clamp(3px, 0.6svh, 6px) 0;
+  font-size: 13px;
   line-height: 19px;
   text-decoration: none;
-}
-
-.tl-landing nav a::first-letter {
-  text-transform: uppercase;
 }
 
 @media (hover: hover) {
@@ -954,17 +986,18 @@
     display: none;
   }
 
-  .tl-landing nav {
-    padding-block: 0.75rem calc(0.75rem + var(--tl-safe-bottom));
-  }
-
   .tl-landing ul {
     grid-template-rows: none;
     grid-auto-flow: row;
   }
 
+  .tl-landing nav {
+    padding-top: 0.5rem;
+  }
+
   .tl-landing nav a {
-    padding-block: clamp(2.5px, (50svh - 18rem - var(--tl-safe-bottom)) / 24, 7px);
+    padding-block: clamp(2.5px, (50svh - 18rem - var(--tl-safe-bottom)) / 24, 6px);
+    font-size: 14px;
   }
 }
 
@@ -1038,8 +1071,7 @@
   }
 
   .tl-page {
-    --tl-pane-height: auto;
-    --tl-glass-strip: 0px;
+    --tl-stage-height: auto;
   }
 
   .tl-page .tl-title {
@@ -1053,7 +1085,8 @@
     padding-block: 2rem;
   }
 
-  .tl-page[data-layout="list"] > main {
+  .tl-page .tl-list-body {
     width: auto;
+    margin-left: 0;
   }
 }

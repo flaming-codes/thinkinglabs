@@ -27,7 +27,7 @@ with the `--tl-safe-top|right|bottom|left` tokens from `styles.css`:
 Size in-flow blocks with `svh`, not `dvh`. iOS Safari changes `dvh` as its
 toolbar collapses, which resizes the block mid-scroll and shifts everything
 below it. The document is the scroller
-on every page. The live glass is a fixed layer sized with `lvh`.
+on every page. On phones the glass scrolls away with the page.
 
 Put hand-written `:hover` styles behind `@media (hover: hover)` (Tailwind's
 `hover:` variant already does). iOS keeps `:hover` on the last tapped element,

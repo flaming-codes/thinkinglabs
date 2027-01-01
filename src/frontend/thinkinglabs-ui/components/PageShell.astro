@@ -7,11 +7,11 @@ import SiteNav from "./SiteNav.astro";
 /**
  * Outermost frame of every page: the site header with its menu, the photo behind reeded glass,
  * and the main landmark. `layout` decides where the glass stands (see `reeded.css`):
- * `read` for documents, `list` for listings, `home` for the landing page, and `canvas` for
- * full-screen tools without a photo.
+ * `read` for documents, `side` for pages that introduce themselves, `list` for listings, `home`
+ * for the landing page, and `canvas` for full-screen tools without a photo.
  */
 interface Props {
-  layout?: "read" | "list" | "home" | "canvas" | undefined;
+  layout?: "read" | "side" | "list" | "home" | "canvas" | undefined;
   image?: ImageMetadata | undefined;
   darkImage?: ImageMetadata | undefined;
   /** Alternative text for the photo; leave empty when it is only atmosphere. */

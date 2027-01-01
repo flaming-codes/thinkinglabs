@@ -31,7 +31,7 @@ const [x, y] = sceneFocus(image);
 ---
 
 {/*
-  The photo on the right of every page. As plain HTML it is an image behind drawn flutes; where a
+  The photo beside the paper on every page. As plain HTML it is an image behind drawn flutes; where a
   graphics device is available the canvas takes over with real optics (`lib/reeded-glass.ts`).
 */}
 <div class="tl-glass" data-glass>
@@ -49,8 +49,8 @@ const [x, y] = sceneFocus(image);
         style={`object-position:${x * 100}% ${y * 100}%`}
       />
     </picture>
+    <canvas aria-hidden="true"></canvas>
   </div>
-  <canvas aria-hidden="true"></canvas>
   <script type="application/json" is:inline data-glass-config set:html={JSON.stringify(config).replaceAll("<", "\\u003c")} />
 </div>
 

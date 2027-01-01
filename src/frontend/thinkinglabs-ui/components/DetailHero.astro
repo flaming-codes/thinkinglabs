@@ -4,7 +4,7 @@ import type { DetailMetadataItem } from "../lib/detail-metadata.ts";
 import { parentSection } from "../lib/site-links.ts";
 
 interface Props {
-  /** Document heading; starts on paper and passes through the edge of the glass. */
+  /** Document heading; passes through the edge of the glass. */
   title: string;
   /** Short line beside the title. */
   deck?: string | undefined;
@@ -28,10 +28,6 @@ const long = title.length > 130 ? "very" : title.length > 72 ? "" : undefined;
 </header>
 
 <style>
-  .tl-kicker-parent::first-letter {
-    text-transform: uppercase;
-  }
-
   .tl-kicker p {
     margin: 0;
   }

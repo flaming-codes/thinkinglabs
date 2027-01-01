@@ -284,13 +284,13 @@
       },
       "kind": "function",
       "namespaces": ["value"],
-      "line": 115,
+      "line": 110,
       "column": 17,
       "declarations": [
         {
           "file": "src/frontend/thinkinglabs-ui/lib/glass-shader.ts",
           "kind": "function",
-          "line": 115,
+          "line": 110,
           "column": 17
         }
       ]
@@ -305,13 +305,13 @@
       },
       "kind": "function",
       "namespaces": ["value"],
-      "line": 35,
+      "line": 32,
       "column": 23,
       "declarations": [
         {
           "file": "src/frontend/thinkinglabs-ui/lib/reeded-glass.ts",
           "kind": "function",
-          "line": 35,
+          "line": 32,
           "column": 23
         }
       ]

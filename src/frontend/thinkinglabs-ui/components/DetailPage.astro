@@ -60,7 +60,9 @@ const hasMeta = Astro.slots.has("meta");
 const hasAside = Astro.slots.has("aside");
 ---
 
-<PageShell image={heroImage} darkImage={heroDarkImage} imageAlt={heroAlt}>
+<PageShell
+  layout={deck ? "side" : "read"}
+  image={heroImage} darkImage={heroDarkImage} imageAlt={heroAlt}>
   {hasNav ? <slot name="nav" slot="nav" /> : <SiteNav slot="nav" />}
 
   <DetailHero title={title} deck={deck} kicker={kicker} />

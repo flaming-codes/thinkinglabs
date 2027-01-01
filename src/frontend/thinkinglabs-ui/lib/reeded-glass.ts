@@ -16,18 +16,15 @@ export interface GlassConfig {
 
 const TURN_MS = 1150;
 const SHARPEN_MS = 380;
+/** Matches the fade of the canvas in reeded.css. */
+const FADE_MS = 380;
 const HOVER_IN_MS = 60;
 const HOVER_OUT_MS = 260;
 const PHONE_WIDTH = 768;
 const MAX_PIXEL_RATIO = 2;
-/** Part of the first screen, in viewport heights, over which the pane slides away on reading pages. */
-const DOOR_LENGTH = 0.3;
-const DOOR_LENGTH_PHONE = 0.22;
-
-const ease = (value: number) => {
-  const v = Math.min(1, Math.max(0, value));
-  return v * v * (3 - 2 * v);
-};
+/** Far enough to the side to be off any canvas. */
+const AWAY = 9000;
+const clamp = (value: number) => Math.min(1, Math.max(0, value));
 /** Share of a distance to cover this frame so that motion looks the same at any frame rate. */
 const follow = (rate: number, dt: number) => 1 - Math.exp(-dt * rate);
 
@@ -38,7 +35,7 @@ export async function mountReededGlass(root: HTMLElement, config: GlassConfig): 
   /* Text that crosses the edge: the title bends with the flutes, small print stays straight to be readable. */
   const texts = Array.from(
     document.querySelectorAll<HTMLElement>("[data-glass-title], [data-glass-note]"),
-    (element) => ({ element, bends: element.hasAttribute("data-glass-title"), right: 0 }),
+    (element) => ({ element, bends: element.hasAttribute("data-glass-title"), clip: "" }),
   );
   if (!canvas || !pane) return;
 
@@ -64,12 +61,9 @@ export async function mountReededGlass(root: HTMLElement, config: GlassConfig): 
 
   let width = 0;
   let height = 0;
-  let thin = 0;
-  let edge = 0;
-  let opens = false;
   let fixed = false;
-  let scroll = 0;
   let live = false;
+  let handedOver = false;
   let frames = 0;
   let last = 0;
   let running = false;
@@ -88,14 +82,35 @@ export async function mountReededGlass(root: HTMLElement, config: GlassConfig): 
   const drawTexts = () => {
     const context = titleCanvas.getContext("2d");
     if (!texts.length || !context) return;
-    const scale = Math.min(2.5, 3600 / width);
+    const scale = Math.min(2.5, 3600 / Math.max(width, height));
     titleCanvas.width = Math.round(width * scale);
     titleCanvas.height = Math.round(height * scale);
     context.setTransform(scale, 0, 0, scale, 0, 0);
+    context.globalCompositeOperation = "source-over";
     context.fillStyle = "black";
     context.fillRect(0, 0, width, height);
-    const top = canvas.getBoundingClientRect().top + (fixed ? -scrollY : 0);
+    const frame = canvas.getBoundingClientRect();
+    const top = frame.top + (fixed ? -scrollY : 0);
     const range = document.createRange();
+    for (const { element } of texts) {
+      /* Only the shadow of these blocks lands on the canvas: a soft patch around each run of lines. */
+      const size = Number.parseFloat(getComputedStyle(element).fontSize);
+      range.selectNodeContents(element);
+      context.beginPath();
+      for (const line of range.getClientRects())
+        context.rect(
+          line.left - frame.left - size / 2 - AWAY,
+          line.top - top - size / 4,
+          line.width + size,
+          line.height + size / 2,
+        );
+      context.shadowColor = "blue";
+      context.shadowBlur = size * 0.9 * scale;
+      context.shadowOffsetX = AWAY * scale;
+      context.fill();
+    }
+    context.shadowColor = "transparent";
+    context.globalCompositeOperation = "lighter";
     for (const item of texts) {
       const style = getComputedStyle(item.element);
       context.fillStyle = item.bends ? "red" : "lime";
@@ -111,10 +126,15 @@ export async function mountReededGlass(root: HTMLElement, config: GlassConfig): 
           range.setStart(text, i);
           range.setEnd(text, i + 1);
           const box = range.getClientRects()[0];
-          if (box) context.fillText(letter, box.left, box.top - top + ascent);
+          if (box) context.fillText(letter, box.left - frame.left, box.top - top + ascent);
         }
       }
-      item.right = item.element.getBoundingClientRect().right;
+      /* The glass draws the letters it covers, so the page leaves those out. */
+      const own = item.element.getBoundingClientRect();
+      const left = own.left < frame.left ? 0 : Math.max(0, frame.right - own.left);
+      const right = own.left < frame.left ? Math.max(0, own.right - frame.left) : 0;
+      item.clip = `inset(-20% ${right || -20}px -20% ${left || -20}px)`;
+      if (item.bends) u.lettering.value = clamp(Number.parseFloat(style.fontSize) / 48);
     }
     titleTexture.dispose();
     titleTexture.needsUpdate = true;
@@ -124,7 +144,6 @@ export async function mountReededGlass(root: HTMLElement, config: GlassConfig): 
     width = canvas.clientWidth;
     height = canvas.clientHeight;
     if (!width || !height) return;
-    const phone = width < PHONE_WIDTH;
     renderer.setPixelRatio(Math.min(devicePixelRatio || 1, MAX_PIXEL_RATIO));
     renderer.setSize(width, height, false);
     target.setSize(canvas.width, canvas.height);
@@ -132,17 +151,12 @@ export async function mountReededGlass(root: HTMLElement, config: GlassConfig): 
     u.turn.value = 1;
     const style = getComputedStyle(root);
     fixed = style.position === "fixed";
-    opens = fixed && style.getPropertyValue("--tl-glass-opens").trim() === "1";
-    const strip = Number.parseFloat(style.getPropertyValue("--tl-glass-strip")) || 0;
-    const rest = pane.getBoundingClientRect().left;
-    thin = strip ? width - strip : width + 90;
-    if (!live) edge = rest;
     u.size.value.set(width, height);
-    u.rest.value = rest;
-    u.flute.value = phone ? 16 : 24;
-    u.paper.value.setStyle(getComputedStyle(document.body).backgroundColor);
+    /* Whole flutes only, so that the glass ends cleanly on both sides. */
+    u.flute.value = width / Math.round(width / (innerWidth < PHONE_WIDTH ? 16 : 24));
     u.gain.value = Number.parseFloat(style.getPropertyValue("--tl-glass-gain")) || 1;
     drawTexts();
+    if (handedOver) for (const { element, clip } of texts) element.style.clipPath = clip;
     wake();
   };
 
@@ -193,6 +207,14 @@ export async function mountReededGlass(root: HTMLElement, config: GlassConfig): 
     console.warn("Reeded glass is off:", error);
   };
 
+  /** Once the live picture has faded in, the page stops drawing the letters under it. */
+  const handOver = () => {
+    if (failed || !root.isConnected) return;
+    document.documentElement.dataset["glass"] = "live";
+    handedOver = true;
+    measure();
+  };
+
   const frame = (now: number) => {
     const dt = Math.min(0.05, last ? (now - last) / 1000 : 0.016);
     last = now;
@@ -207,20 +229,7 @@ export async function mountReededGlass(root: HTMLElement, config: GlassConfig): 
     if (at.distanceTo(pointer) > 0.0005 && !calm.matches) moving = true;
     if (Math.abs(goal - u.presence.value) > 0.002) moving = true;
 
-    /* Scroll: on reading pages the pane slides aside and stays as a strip. */
-    const wantedScroll = scrollY / Math.max(1, innerHeight);
-    scroll += (wantedScroll - scroll) * (calm.matches ? 1 : follow(14, dt));
-    if (Math.abs(wantedScroll - scroll) > 0.0005) moving = true;
-    else scroll = wantedScroll;
-    const door = opens ? ease(scroll / (width < PHONE_WIDTH ? DOOR_LENGTH_PHONE : DOOR_LENGTH)) : 0;
-    const goalEdge = u.rest.value + (thin - u.rest.value) * door;
-    edge += (goalEdge - edge) * (calm.matches ? 1 : follow(30, dt));
-    if (Math.abs(goalEdge - edge) > 0.3) moving = true;
-    else edge = goalEdge;
-    u.edge.value = edge;
-    u.strip.value = ease((door - 0.55) / 0.45);
     u.scrollY.value = fixed ? scrollY : 0;
-    u.progress.value = scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight);
 
     /* Change of scene. */
     if (u.turn.value < 1) {
@@ -231,7 +240,7 @@ export async function mountReededGlass(root: HTMLElement, config: GlassConfig): 
     u.ink.value += (ink - u.ink.value) * (u.turn.value === 1 ? 1 : follow(6, dt));
     if (sharper && u.turn.value === 1) startTurn(sharper, true, now);
 
-    const visible = edge < width && canvas.getBoundingClientRect().bottom > 0;
+    const visible = canvas.getBoundingClientRect().bottom > 0;
     canvas.style.visibility = visible ? "" : "hidden";
     if (visible) {
       u.current.value = target.texture;
@@ -240,9 +249,6 @@ export async function mountReededGlass(root: HTMLElement, config: GlassConfig): 
       renderer.setRenderTarget(null);
       renderer.render(finish, camera);
     }
-    if (live)
-      for (const { element, right } of texts)
-        element.style.clipPath = `inset(-20% ${Math.max(-40, right - edge)}px -20% -20%)`;
 
     /* Pipelines may still be compiling during the first frames, so keep the plain image until then. */
     if (!live) {
@@ -250,8 +256,7 @@ export async function mountReededGlass(root: HTMLElement, config: GlassConfig): 
       if (++frames === 3) {
         live = true;
         root.classList.add("is-live");
-        document.documentElement.dataset["glass"] = "live";
-        measure();
+        window.setTimeout(handOver, calm.matches ? 0 : FADE_MS);
       }
     }
     if (!moving) stop();
@@ -289,10 +294,11 @@ export async function mountReededGlass(root: HTMLElement, config: GlassConfig): 
       if (event.pointerType === "touch" || calm.matches) return;
       const box = canvas.getBoundingClientRect();
       pointer.set(
-        (event.clientX - box.left) / box.width,
-        1 - (event.clientY - box.top) / box.height,
+        clamp((event.clientX - box.left) / box.width),
+        clamp(1 - (event.clientY - box.top) / box.height),
       );
-      present = event.clientX >= edge ? 1 : 0;
+      const inside = event.clientX >= box.left && event.clientX <= box.right;
+      present = inside && event.clientY >= box.top && event.clientY <= box.bottom ? 1 : 0;
       wake();
     },
     { passive: true },

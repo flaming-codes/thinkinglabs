@@ -5,7 +5,7 @@ desc: How the photo pane, the title that passes through its edge and the page gr
 status: active
 owner: Tom Wild
 audience: [agents, engineering]
-last_verified: 2026-12-31
+last_verified: 2027-01-01
 ttl_days: 180
 layer: content
 code_refs:
@@ -26,12 +26,23 @@ tags: [content, rendering, images, accessibility]
 
 # Reeded glass layouts
 
-Every page is paper on the left and one photo behind fluted glass on the right.
-The page heading starts on the paper and passes through the edge of the glass.
-`reeded.css` hangs all columns off three lines: page margin, `--tl-text-left`
-(titles and running text) and `--tl-pane-left` (edge of the glass). Reading text
-stays at `--tl-measure` (35rem, 17px); facts get the column left of it. On the
-landing page the title and the edge both stand in the middle of the screen.
+Every page is one photo behind fluted glass in an 8px frame of paper, small type
+and much empty space. The small page heading stands on the edge of the glass,
+half in front of the photo and half on the paper. `PageShell`'s `layout` decides
+where the pane stands:
+
+- `home`, `list`: left half of the screen. A listing starts below the first
+  screen and scrolls beside the pane, which stays in place.
+- `read`: left three quarters, for documents. Facts and text follow below it.
+- `side`: right half, for pages with an introduction (`deck`), which stands on the
+  left. `DetailPage` picks it whenever it gets a `deck`.
+
+On phones the pane spans the screen with the heading in its lower left corner;
+only the landing page keeps its edge in the middle.
+
+`reeded.css` hangs all columns off `--tl-page-margin`, `--tl-text-left` (running
+text) and `--tl-edge` (the side of the pane that the heading crosses). Reading
+text stays at `--tl-measure` (34rem, 16px). Nothing is set below 13px.
 
 ## Two versions of the glass
 
@@ -42,12 +53,15 @@ colors, with `prefers-contrast: more` and in data-saver mode. Where possible
 fallback) and sets `data-glass="live"` on `<html>`. It draws only while something
 moves. With reduced motion there is no parallax and changes are instant.
 
-The heading is always real text. The live version clips it at the edge and
-draws the rest into the glass (`data-glass-title` bends with the flutes; small
-print marked `data-glass-note`, such as the landing tagline, is drawn straight), so it must stay readable there: white or ink is
-chosen per photo (`sceneIsBright`), and the photo is dimmed or lifted right
-behind the letters. The plain version uses `--tl-title-veil` for the same job.
-Keep at least 3:1 when changing either.
+The heading is always real text. Once the live version has faded in, the page
+clips the heading at the edge and the glass draws the covered part
+(`data-glass-title` bends with the flutes, less so the smaller it is; small print
+marked `data-glass-note`, such as the landing tagline, is drawn straight). It must
+stay readable there: letters are white, or ink where the photo is bright at every
+spot a heading can stand (`sceneIsBright`, measured by `tone` in
+`scripts/scenes/layers.mjs`), and a soft patch dims or lifts the photo behind
+them. The plain version uses `--tl-title-veil` for the same job. Headings are
+small, so keep at least 4.5:1 when changing either.
 
 Links with `data-glass-scene="<sceneId>"` turn the flutes to that page's photo on
 hover and focus. The page must list the photo in `scenes`.
