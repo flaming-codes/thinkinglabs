@@ -34,8 +34,48 @@ test.describe("one text column on a wide screen", () => {
       const title = await page.locator("h1").boundingBox();
       expect(title!.x + title!.width / 2).toBeCloseTo(720, 0);
       expect(
-        await textEdges(page, ".tl-foot > p, .tl-facts dt, .tl-row h2, .detail-prose > p"),
+        await textEdges(page, ".tl-foot p, .tl-facts dt, .tl-row h2, .detail-prose > p"),
       ).toEqual([732]);
     });
   }
+
+  for (const route of ["/posts/prompting-disciplines", "/posts", "/thoughts"]) {
+    test(`${route} keeps its facts below the first screen`, async ({ page }) => {
+      await page.goto(route);
+      const facts = await page.locator(".tl-facts-block").boundingBox();
+      expect(facts!.y).toBeGreaterThanOrEqual(900 + 96);
+    });
+  }
+
+  test("the thoughts open with a photo across the whole screen and space below it", async ({
+    page,
+  }) => {
+    await page.goto("/thoughts");
+    const pane = await page.locator("[data-glass-pane]").boundingBox();
+    expect(pane!.width).toBeGreaterThan(1400);
+    expect(pane!.width / pane!.height).toBeGreaterThan(2);
+    expect(pane!.y + pane!.height).toBeLessThan(600);
+  });
+
+  test("both halves of a title scroll together", async ({ page }) => {
+    await page.goto("/posts");
+    const glass = page.locator(".tl-title-glass");
+    test.skip(
+      !(await glass
+        .waitFor({ timeout: 8000 })
+        .then(() => true)
+        .catch(() => false)),
+      "no graphics device",
+    );
+    const gap = () =>
+      glass.evaluate(
+        (node) =>
+          node.getBoundingClientRect().top -
+          document.querySelector("h1")!.getBoundingClientRect().top,
+      );
+    const before = await gap();
+    await page.evaluate(() => scrollTo(0, 240));
+    expect(await gap()).toBe(before);
+    expect(await glass.evaluate((node) => Boolean(node.closest(".tl-glass")))).toBe(false);
+  });
 });

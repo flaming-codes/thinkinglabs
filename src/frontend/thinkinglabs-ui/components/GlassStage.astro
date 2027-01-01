@@ -1,7 +1,7 @@
 ---
 import type { ImageMetadata } from "astro";
 import type { GlassConfig } from "../lib/reeded-glass.ts";
-import { resolveScene, sceneFocus, sceneId } from "../lib/scenes.ts";
+import { resolveScene, sceneId } from "../lib/scenes.ts";
 
 interface Props {
   /** Photo behind the glass. */
@@ -12,13 +12,15 @@ interface Props {
   alt?: string | undefined;
   /** Photos of linked pages, shown while their link (`data-glass-scene`) is pointed at. */
   scenes?: readonly ImageMetadata[] | undefined;
+  /** The photo runs across the whole screen and needs more pixels. */
+  wide?: boolean | undefined;
 }
 
-const { image, darkImage, alt = "", scenes = [] } = Astro.props;
+const { image, darkImage, alt = "", scenes = [], wide = false } = Astro.props;
 const images = [image, ...(darkImage ? [darkImage] : []), ...scenes];
 const unique = new Map(images.map((entry) => [sceneId(entry), entry]));
 const resolved = await Promise.all(
-  [...unique].map(async ([id, entry]) => [id, await resolveScene(entry)] as const),
+  [...unique].map(async ([id, entry]) => [id, await resolveScene(entry, wide)] as const),
 );
 const config: GlassConfig = {
   first: sceneId(image),
@@ -27,9 +29,17 @@ const config: GlassConfig = {
 };
 const first = config.scenes[config.first]!;
 const dark = config.dark ? config.scenes[config.dark] : undefined;
-const [x, y] = sceneFocus(image);
+const {
+  focus: [x, y],
+  zoom,
+} = first;
+const position = `${x * 100}% ${y * 100}%`;
 /* CSS filters work on encoded values, the live glass on light. */
-const exposure = first.exposure ** (1 / 2.2);
+const style = [
+  `object-position:${position}`,
+  `--tl-exposure:${(first.exposure ** (1 / 2.2)).toFixed(3)}`,
+  ...(zoom === 1 ? [] : [`--tl-zoom:${zoom}`, `transform-origin:${position}`]),
+].join(";");
 ---
 
 {/*
@@ -48,7 +58,7 @@ const exposure = first.exposure ** (1 / 2.2);
         loading="eager"
         decoding="async"
         fetchpriority="high"
-        style={`object-position:${x * 100}% ${y * 100}%;--tl-exposure:${exposure.toFixed(3)}`}
+        style={style}
       />
     </picture>
     <canvas aria-hidden="true"></canvas>

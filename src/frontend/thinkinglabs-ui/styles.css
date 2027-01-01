@@ -26,6 +26,7 @@
   --tl-color-scrim: rgba(7, 9, 13, 0.28);
   --tl-glass-gain: 1;
   --tl-exposure: 1;
+  --tl-zoom: 1;
   /* Shading of one flute for the plain image that stands in for the live glass. */
   --tl-glass-flutes: linear-gradient(
     90deg,

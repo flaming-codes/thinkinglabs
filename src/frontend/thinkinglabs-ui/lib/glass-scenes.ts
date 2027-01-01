@@ -11,6 +11,7 @@ export interface LoadedScene {
   readonly key: THREE.Texture;
   readonly aspect: number;
   readonly focus: readonly [number, number];
+  readonly zoom: number;
   readonly bright: boolean;
   readonly exposure: number;
 }
@@ -69,6 +70,7 @@ async function build(id: string, scene: GlassScene, tiny: boolean): Promise<Load
     key: toTexture(key ?? flatKey(), false),
     aspect: photo.naturalWidth / photo.naturalHeight,
     focus: scene.focus,
+    zoom: scene.zoom,
     bright: scene.bright,
     exposure: scene.exposure,
   };

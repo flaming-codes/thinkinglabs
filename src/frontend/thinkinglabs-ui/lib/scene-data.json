@@ -65,40 +65,71 @@
     "focus": [0.6, 0.4]
   },
   "thoughts/agent-harnesses-are-state-machines": {
-    "focus": [0.95, 0.5]
+    "focus": [0.95, 0.5],
+    "wide": {
+      "focus": [0.95, 0.5],
+      "exposure": 0.31
+    }
   },
   "thoughts/agent-harnesses-will-move-onto-the-shelf": {
     "focus": [0.8, 0.5],
-    "exposure": 0.88
+    "exposure": 0.88,
+    "wide": {
+      "focus": [0.8, 0.85],
+      "zoom": 1.35,
+      "exposure": 0.85
+    }
   },
   "thoughts/agent-surfaces-are-feedback-loop-shaped": {
     "focus": [0.9, 0.3]
   },
   "thoughts/agents-enable-radical-simplicity": {
-    "focus": [0.9, 0.5]
+    "focus": [0.9, 0.5],
+    "wide": {
+      "focus": [0.75, 0.55],
+      "zoom": 1.08,
+      "exposure": 0.33
+    }
   },
   "thoughts/agents-make-forensic-journalism-more-ordinary": {
     "focus": [0.15, 0.2],
     "exposure": 0.54
   },
   "thoughts/ai-code-output-is-not-software-progress": {
-    "focus": [0.45, 0.25]
+    "focus": [0.45, 0.25],
+    "wide": {
+      "focus": [0.45, 0.45],
+      "exposure": 0.72
+    }
   },
   "thoughts/app-stores-will-evolve-into-agent-markets": {
     "focus": [0.4, 0.5]
   },
   "thoughts/design-will-be-seed-driven": {
     "focus": [0.7, 0.62],
-    "exposure": 0.92
+    "exposure": 0.92,
+    "wide": {
+      "focus": [0.55, 0.65],
+      "zoom": 1.6,
+      "exposure": 0.68
+    }
   },
   "thoughts/expensive-ai-code-review-is-not-insane": {
-    "focus": [0.6, 0.3]
+    "focus": [0.6, 0.3],
+    "wide": {
+      "focus": [0.5, 0.46],
+      "exposure": 0.85
+    }
   },
   "thoughts/openai-hybrid-human-agent-social-infrastructure": {
     "focus": [0.6, 0.4]
   },
   "thoughts/the-work-should-not-stop-when-i-sleep": {
     "focus": [0.8, 0.5],
-    "exposure": 0.78
+    "exposure": 0.78,
+    "wide": {
+      "focus": [0.75, 0.5],
+      "exposure": 0.55
+    }
   }
 }

@@ -20,23 +20,21 @@ const scenes = page.sections.flatMap(({ rows = [] }) =>
 );
 ---
 
-<HalfHeroLayout title={page.title} heroSlug={page.slug} scenes={scenes}>
-  <Fragment slot="deck">
-    <p>{page.deck}</p>
+<HalfHeroLayout title={page.title} heroSlug={page.slug} hero={page.hero} scenes={scenes}>
+  <p slot="deck">{page.deck}</p>
 
-    {
-      page.stats.length > 0 ? (
-        <dl class="tl-facts">
-          {page.stats.map((stat) => (
-            <div>
-              <dt>{stat.label}</dt>
-              <dd>{stat.value}</dd>
-            </div>
-          ))}
-        </dl>
-      ) : null
-    }
-  </Fragment>
+  {
+    page.stats.length > 0 ? (
+      <dl slot="facts" class="tl-facts tl-facts-block">
+        {page.stats.map((stat) => (
+          <div>
+            <dt>{stat.label}</dt>
+            <dd>{stat.value}</dd>
+          </div>
+        ))}
+      </dl>
+    ) : null
+  }
 
   {
     page.sections.map((section) => {

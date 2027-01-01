@@ -2,6 +2,7 @@
 import type { ImageMetadata } from "astro";
 import PageShell from "./PageShell.astro";
 import DetailHero from "./DetailHero.astro";
+import DetailFacts from "./DetailFacts.astro";
 import DetailFooter from "./DetailFooter.astro";
 import SiteNav from "./SiteNav.astro";
 import type { DetailMetadataItem } from "../lib/detail-metadata.ts";
@@ -13,12 +14,14 @@ export type { AgentAccessConfig, DetailMetadataItem, DetailLink, DetailLinkGroup
 interface Props {
   /** Page title; the document heading that passes through the glass. */
   title: string;
-  /** Introduction at the foot of the glass. */
+  /** Introduction at the foot of the first screen. */
   deck?: string | undefined;
-  /** Facts at the foot of the glass. Empty/omitted hides them. */
+  /** Facts below the first screen. Empty/omitted hides them. */
   metadata?: DetailMetadataItem[] | undefined;
   /** Optional tag list, shown as one more fact. */
   tags?: string[] | undefined;
+  /** `half` stands beside the paper; `wide` runs across the whole screen with paper below it. */
+  hero?: "half" | "wide" | undefined;
   /** Photo behind the glass. */
   heroImage: ImageMetadata;
   /** Photo for the dark theme, when it differs. */
@@ -44,6 +47,7 @@ const {
   heroImage,
   heroDarkImage,
   heroAlt,
+  hero,
   body = "article",
   linkGroups = [],
   agentAccess,
@@ -56,14 +60,16 @@ const hasMeta = Astro.slots.has("meta");
 const hasAside = Astro.slots.has("aside");
 ---
 
-<PageShell image={heroImage} darkImage={heroDarkImage} imageAlt={heroAlt}>
+<PageShell image={heroImage} darkImage={heroDarkImage} imageAlt={heroAlt} hero={hero}>
   {hasNav ? <slot name="nav" slot="nav" /> : <SiteNav slot="nav" />}
 
-  <DetailHero title={title} deck={deck} metadata={metadata} tags={tags} agentAccess={agentAccess}>
-    {hasMeta && <slot name="meta" slot="meta" />}
-  </DetailHero>
+  <DetailHero title={title} deck={deck} />
 
   <div class:list={["tl-document", { "is-wide": body === "wide" }]}>
+    <DetailFacts metadata={metadata} tags={tags} agentAccess={agentAccess}>
+      {hasMeta && <slot name="meta" slot="meta" />}
+    </DetailFacts>
+
     {
       body === "article" ? (
         <div class="tl-row">

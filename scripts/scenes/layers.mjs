@@ -6,9 +6,10 @@
 // Per photo it writes, next to each other under src/assets/scenes/:
 //   <photo>-plate.webp  the photo with its front layer filled in from the surroundings
 //   <photo>-key.webp    red: front layer mask, green: front depth, blue: back depth
-// and refreshes scene-data.json (focus, ink, exposure) and scene-previews.json (tiny copies for instant hovers).
+// and refreshes scene-data.json (focus, ink, exposure, wide) and scene-previews.json (tiny copies for instant hovers).
 // `focus` picks the crop, `ink` sets the title in ink instead of white, and `exposure` scales
 // the light of the whole photo so that its title reads at 4.5:1; there is no patch behind the letters.
+// `wide` holds other values (and a `zoom`) for pages where the photo runs across the whole screen.
 // The masks come from Apple's Vision framework, so this step needs a Mac. Its output is committed.
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -290,8 +291,8 @@ const sceneData = existsSync(dataFile) ? JSON.parse(readFileSync(dataFile, "utf8
 const previews = existsSync(previewFile) ? JSON.parse(readFileSync(previewFile, "utf8")) : {};
 await Promise.all(
   wanted.map(async ([key, recipe]) => {
-    const { focus, ink, exposure } = recipe;
-    sceneData[key] = { focus, ink, exposure };
+    const { focus, ink, exposure, wide } = recipe;
+    sceneData[key] = { focus, ink, exposure, wide };
     previews[key] = [
       await tiny(photoPath(key), 62),
       await tiny(join(out, `${key}-plate.webp`), 50),

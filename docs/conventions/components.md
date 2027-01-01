@@ -18,10 +18,10 @@ All visual UI components live here. The key building blocks are:
 - **`PageShell.astro`** - the page frame: header, glass stage and `<main>`. Its `layout` prop picks the grid (`read`, `list`, `home`, `canvas`).
 - **`GlassStage.astro`** - the photo behind reeded glass. Renders a plain `<img>` with drawn flutes and a JSON config; `lib/reeded-glass.ts` swaps in the live version where it can run.
 - **`SiteNav.astro`** - the site header: a solid icon button that opens a native popover. The menu covers the page and holds one plain list, with home as its first entry.
-- **`DetailPage.astro`** - title, text and link groups for any reading page. The `deck` and the facts stand at the foot of the glass. `body="article"` sets the slot as one column of text, `body="sections"` leaves `.tl-row` sections to the page, `body="wide"` gives tools and tables more room.
+- **`DetailPage.astro`** - title, text and link groups for any reading page. The `deck` stands at the foot of the first screen, the facts (`DetailFacts.astro`) below it. `hero="wide"` runs the photo across the whole screen (thoughts). `body="article"` sets the slot as one column of text, `body="sections"` leaves `.tl-row` sections to the page, `body="wide"` gives tools and tables more room.
 - **`EntityDetail.astro`** - wraps `DetailPage.astro` and adds entity-facing relation prop names. Use only for content-kind detail pages backed by repository source data.
-- **`HalfHeroLayout.astro`** - listing layout: entries scroll on the paper, the glass stands still beside them.
-- **`EntityFacts.astro`** - renders a `<dl>` of facts for the column beside the text.
+- **`HalfHeroLayout.astro`** - listing layout: entries scroll on the paper, the glass stands still beside them. The `facts` slot comes first below the first screen; `hero="wide"` works as on `DetailPage`.
+- **`EntityFacts.astro`** - renders a `<dl>` of facts for the block below the first screen.
 - **`EntitySection.astro`** - a heading in the left column with its content on the text line.
 - **`MetricTile.astro`** - a labeled metric display tile.
 - Other components (`CalibrationChart`, `NetworkGraph3D`, etc.) - domain-specific visualizations and interactive elements.

@@ -53,7 +53,7 @@ const hasQuestions = thought.questions.length > 0;
 const hasHistory = thought.history.length > 1;
 ---
 
-<EntityDetail title={thought.title} dates={dates} heroImage={heroImage} relations={relations}>
+<EntityDetail title={thought.title} dates={dates} heroImage={heroImage} hero="wide" relations={relations}>
   <EntityFacts slot="meta" facts={facts} />
 
   {thought.paragraphs.map((paragraph) => <p>{paragraph}</p>)}

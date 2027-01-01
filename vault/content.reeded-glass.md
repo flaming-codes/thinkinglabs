@@ -14,8 +14,12 @@ code_refs:
     kind: function
     namespace: value
   - file: src/frontend/thinkinglabs-ui/lib/glass-shader.ts
-    symbol: createGlassPasses
+    symbol: createGlassLayer
     kind: function
+    namespace: value
+  - file: src/frontend/thinkinglabs-ui/lib/glass-title.ts
+    symbol: GlassTitle
+    kind: class
     namespace: value
   - file: src/frontend/thinkinglabs-ui/lib/scenes.ts
     symbol: resolveScene
@@ -29,7 +33,14 @@ tags: [content, rendering, images, accessibility]
 Every page opens the same way: one photo behind fluted glass fills the left half of
 the screen in an 8px frame of paper, and the small page heading stands on the edge
 of the glass, half in front of the photo and half on the paper. What belongs to the
-page (links, an introduction, facts) stands at the foot of the glass, right of it.
+page (links, an introduction) stands at the foot of the glass, right of it. Facts
+(`.tl-facts-block`) come first below the first screen, with `--tl-space-block` above
+and below them.
+
+Thoughts try another shape, `hero="wide"`: the photo runs across the screen for about
+two thirds of its height, the title stands on its middle, and the rest of the first
+screen stays empty. To go back, drop `hero: "wide"` in `ThoughtsListingPageComposition`
+and `hero="wide"` in `ThoughtDetailPageComposition`.
 
 All other text shares one column, `--tl-column`, that starts just right of the glass
 and carries on below the first screen. Headings stand on top of their text in that
@@ -54,14 +65,20 @@ colors, with `prefers-contrast: more` and in data-saver mode. Where possible
 fallback) and sets `data-glass="live"` on `<html>`. It draws only while something
 moves. With reduced motion there is no parallax and changes are instant.
 
+Every change of photo is a layer of its own (`createGlassLayer`) that turns in over the
+ones below. A new change never stops one that is on its way: up to six overlap, at
+least 110ms apart, and a layer that has arrived drops all below it.
+
 The heading is always real text. Once the live version has faded in, the page
-clips the heading at the edge and the glass draws the covered part
-(`data-glass-title` bends with the flutes, less so the smaller it is; small print
-marked `data-glass-note`, such as the landing tagline, is drawn straight). It must
+clips the heading at the edge, and `lib/glass-title.ts` draws the covered part bent by
+the flutes on a small canvas beside the heading. That canvas belongs to the page, not to
+the glass: where the glass stands still, letters drawn into it would trail the scroll by
+a frame. The landing tagline stays plain text. Headings must
 stay readable there without any shadow or patch behind the letters. Three settings
 per photo in `scripts/scenes/recipes.json` see to that: `focus` picks a crop that is
 calm at the right edge, halfway down; `ink` sets the letters in ink instead of white;
-`exposure` scales the light of the whole photo. Headings are small, so check that
+`exposure` scales the light of the whole photo. `wide` holds other values, and a `zoom`,
+for pages with `hero="wide"`. Headings are small, so check that
 they reach 4.5:1 at desktop, tablet and phone size in both themes.
 
 Links with `data-glass-scene="<sceneId>"` turn the flutes to that page's photo on
@@ -72,6 +89,6 @@ hover and focus. The page must list the photo in `scenes`.
 A photo works without layers. For depth, add it to `scripts/scenes/recipes.json`
 and run `pnpm scenes <photo>` on a Mac (it uses Apple's Vision framework). It
 writes `-plate.webp` and `-key.webp` under `src/assets/scenes/` and refreshes
-`scene-data.json` (focus, ink, exposure) and `scene-previews.json`. Commit the output.
+`scene-data.json` (focus, ink, exposure, wide) and `scene-previews.json`. Commit the output.
 See [[content.hero-images]] for where photos live and [[content.mobile]] for
 phone rules.

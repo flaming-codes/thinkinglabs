@@ -1,6 +1,6 @@
 ---
 import type { ImageMetadata } from "astro";
-import { sceneIsBright } from "../lib/scenes.ts";
+import { sceneSettings } from "../lib/scenes.ts";
 import GlassStage from "./GlassStage.astro";
 import SiteNav from "./SiteNav.astro";
 
@@ -16,22 +16,25 @@ interface Props {
   darkImage?: ImageMetadata | undefined;
   /** Alternative text for the photo; leave empty when it is only atmosphere. */
   imageAlt?: string | undefined;
+  /** `half` stands beside the paper; `wide` runs across the whole screen with paper below it. */
+  hero?: "half" | "wide" | undefined;
   /** Photos of linked pages, shown while their link is pointed at. */
   scenes?: readonly ImageMetadata[] | undefined;
 }
 
-const { layout = "read", image, darkImage, imageAlt, scenes } = Astro.props;
-const tone = (photo: ImageMetadata | undefined) => photo && (sceneIsBright(photo) ? "bright" : "dim");
+const { layout = "read", hero = "half", image, darkImage, imageAlt, scenes } = Astro.props;
+const tone = (photo: ImageMetadata | undefined) => photo && (sceneSettings(photo, hero === "wide").bright ? "bright" : "dim");
 ---
 
 <div
   class="tl-page"
   data-layout={layout}
+  data-hero={hero}
   data-tone={tone(image)}
   data-dark-tone={tone(darkImage ?? image)}
 >
   <slot name="nav"><SiteNav /></slot>
-  {image && <GlassStage image={image} darkImage={darkImage} alt={imageAlt} scenes={scenes} />}
+  {image && <GlassStage image={image} darkImage={darkImage} alt={imageAlt} scenes={scenes} wide={hero === "wide"} />}
   <main id="main-content" tabindex="-1">
     <slot />
   </main>

@@ -9,7 +9,6 @@ import {
   float,
   floor,
   fract,
-  max,
   mix,
   sin,
   smoothstep,
@@ -27,6 +26,8 @@ type Float = THREE.Node<"float">;
 type Vec2 = THREE.Node<"vec2">;
 type Vec3 = THREE.Node<"vec3">;
 type Vec4 = THREE.Node<"vec4">;
+const progress = (value: number) => uniform(value);
+type Progress = ReturnType<typeof progress>;
 
 /** Photo slot: textures and crop of the scene on show. */
 function createSlot(scene: LoadedScene) {
@@ -36,35 +37,21 @@ function createSlot(scene: LoadedScene) {
     key: texture(scene.key),
     aspect: uniform(scene.aspect),
     focus: uniform(new THREE.Vector2(...scene.focus)),
+    zoom: uniform(scene.zoom),
     exposure: uniform(scene.exposure),
   };
 }
 
-/** Values the runtime changes between frames. Lengths are CSS pixels unless noted. */
-export function createGlassUniforms(scene: LoadedScene, titleTexture: THREE.Texture) {
-  const blank = new THREE.Texture();
+/** Values of the glass itself, shared by all photos behind it. Lengths are CSS pixels unless noted. */
+export function createGlassUniforms() {
   return {
-    slot: createSlot(scene),
-    /** Text at its place on the page: the title in red, small print in green. */
-    title: texture(titleTexture),
-    /** Last finished frame, and the frame before the current change of scene. */
-    current: texture(blank),
-    previous: texture(blank),
+    /** Finished picture of the frame. */
+    current: texture(new THREE.Texture()),
     size: uniform(new THREE.Vector2(1, 1)),
     flute: uniform(24),
-    /** Page scroll that the title has to follow. */
-    scrollY: uniform(0),
-    /** How strongly flutes bend the title, 0 to 1. Small letters take less. */
-    lettering: uniform(1),
-    /** Change of scene: progress, direction (0 left to right), and kind (1 only sharpens the preview). */
-    turn: uniform(1),
-    direction: uniform(0),
-    sharpen: uniform(0),
     /** Pointer in the frame from the bottom left, 0 to 1, and how present it is. */
     pointer: uniform(new THREE.Vector2(0.5, 0.5)),
     presence: uniform(0),
-    /** Title colour over the photo: 0 white, 1 ink. */
-    ink: uniform(scene.bright ? 1 : 0),
     /** Photo brightness; lower in the dark theme. */
     gain: uniform(1),
   };
@@ -73,13 +60,31 @@ export function createGlassUniforms(scene: LoadedScene, titleTexture: THREE.Text
 /** The set of values made by `createGlassUniforms`. */
 export type GlassUniforms = ReturnType<typeof createGlassUniforms>;
 
-/** Put a scene into the photo slot. */
-export function fillSlot({ slot }: GlassUniforms, scene: LoadedScene): void {
+/** One photo that turns in over whatever is below it. Several can be on their way at once. */
+export interface GlassLayer {
+  scene: LoadedScene;
+  readonly slot: ReturnType<typeof createSlot>;
+  /** Picture of the layers below. */
+  readonly below: ReturnType<typeof texture>;
+  /** Progress of the turn, direction (0 left to right), and kind (1 only sharpens the preview). */
+  readonly turn: Progress;
+  readonly direction: Progress;
+  readonly sharpen: Progress;
+  start: number;
+  length: number;
+  readonly mesh: THREE.Mesh;
+}
+
+/** Put a scene into the photo slot of a layer. */
+export function fillLayer(layer: GlassLayer, scene: LoadedScene): void {
+  const { slot } = layer;
+  layer.scene = scene;
   slot.photo.value = scene.photo;
   slot.plate.value = scene.plate;
   slot.key.value = scene.key;
   slot.aspect.value = scene.aspect;
   slot.focus.value.set(...scene.focus);
+  slot.zoom.value = scene.zoom;
   slot.exposure.value = scene.exposure;
 }
 
@@ -97,8 +102,20 @@ function fullscreen(fragment: () => Vec4): THREE.Mesh {
   return mesh;
 }
 
-/** Build the two passes: the photo behind the flutes, then the finished page background. */
-export function createGlassPasses(u: GlassUniforms): { behind: THREE.Mesh; finish: THREE.Mesh } {
+const flip = (p: Vec2) => vec2(p.x, p.y.oneMinus());
+
+/** Copies the finished picture to the screen. */
+export function createScreenPass(u: GlassUniforms): THREE.Mesh {
+  return fullscreen(() => vec4(u.current.sample(flip(uv())).rgb, 1));
+}
+
+/** Build a layer: a photo behind the flutes, and how it turns in over the layers below. */
+export function createGlassLayer(u: GlassUniforms, scene: LoadedScene): GlassLayer {
+  const slot = createSlot(scene);
+  const below = texture(new THREE.Texture());
+  const turn = progress(1);
+  const direction = progress(0);
+  const sharpen = progress(0);
   const offset = u.pointer.sub(0.5).mul(vec2(...PARALLAX));
 
   /** Which flute a pixel is in, where in it (-1 to 1), and how strongly it bends. The pointer wipes flutes clear. */
@@ -115,8 +132,8 @@ export function createGlassPasses(u: GlassUniforms): { behind: THREE.Mesh; finis
 
   /** Frame position to photo position, like `object-fit: cover` with a little overscan for the parallax. */
   const place = (p: Vec2, aspect: Float): Vec2 => {
-    const { aspect: photo, focus } = u.slot;
-    const scale = vec2(aspect.div(photo).min(1), photo.div(aspect).min(1));
+    const { aspect: photo, focus, zoom } = slot;
+    const scale = vec2(aspect.div(photo).min(1), photo.div(aspect).min(1)).div(zoom);
     return p
       .sub(0.5)
       .mul(OVERSCAN)
@@ -127,7 +144,7 @@ export function createGlassPasses(u: GlassUniforms): { behind: THREE.Mesh; finis
 
   /** Split a photo point into the back and front layers after parallax. */
   const split = (q: Vec2) => {
-    const { key } = u.slot;
+    const { key } = slot;
     const move = (depth: Float) => q.add(offset.mul(depth.sub(0.3)));
     const back = move(key.sample(q).level(float(2)).b).toVar();
     const guess = key.sample(q).level(float(1)).g;
@@ -136,8 +153,8 @@ export function createGlassPasses(u: GlassUniforms): { behind: THREE.Mesh; finis
   };
   const backColor = (at: Vec2, covered: Float): Vec3 =>
     mix(
-      u.slot.photo.sample(at).level(float(1.2)),
-      u.slot.plate.sample(at),
+      slot.photo.sample(at).level(float(1.2)),
+      slot.plate.sample(at),
       smoothstep(0, 0.06, covered),
     ).rgb;
 
@@ -153,29 +170,28 @@ export function createGlassPasses(u: GlassUniforms): { behind: THREE.Mesh; finis
     const a = backColor(red.back, red.covered);
     const b = backColor(blue.back, blue.covered);
     const back = vec3(a.r, a.g.add(b.g).mul(0.5), b.b);
-    const front = u.slot.photo.sample(near.front).rgb;
+    const front = slot.photo.sample(near.front).rgb;
     return mix(back, front, smoothstep(0.12, 0.88, near.mask))
       .mul(u.gain)
-      .mul(u.slot.exposure);
+      .mul(slot.exposure);
   };
-  const flip = (p: Vec2) => vec2(p.x, p.y.oneMinus());
 
-  const behind = fullscreen(() => {
+  const mesh = fullscreen(() => {
     const p = uv();
     const g = flute(p);
     const power = g.power.toVar();
     const out = vec4(1).toVar();
     /* On a change every flute turns like a slat, one after the other: old face out, new face in. */
     const across = g.centre.div(u.size.x).clamp(0, 1);
-    const delay = mix(across, across.oneMinus(), u.direction);
-    const turned = smoothstep(0, 1, u.turn.mul(2.5).sub(delay.mul(1.5)).clamp(0, 1));
-    const s = mix(turned, float(1), u.sharpen).toVar();
+    const delay = mix(across, across.oneMinus(), direction);
+    const turned = smoothstep(0, 1, turn.mul(2.5).sub(delay.mul(1.5)).clamp(0, 1));
+    const s = mix(turned, float(1), sharpen).toVar();
     const slat = cos(s.mul(Math.PI)).toVar();
     const isNew = step(slat, g.t).toVar();
     const squeeze = (t: Float) => t.mul(2).sub(1).clamp(-1, 1);
     const newT = squeeze(g.t.sub(slat).div(slat.oneMinus().max(0.001)));
     const oldT = squeeze(g.t.add(1).div(slat.add(1).max(0.001)));
-    const t = mix(newT, g.t, u.sharpen).toVar();
+    const t = mix(newT, g.t, sharpen).toVar();
     const x = g.centre.add(t.mul(u.flute).mul(0.5));
     const seen = view(p, mix(x, g.centre, power), bend(t, power)).toVar();
 
@@ -189,10 +205,10 @@ export function createGlassPasses(u: GlassUniforms): { behind: THREE.Mesh; finis
     color.addAssign(vec3(0.75, 0.86, 1).mul(shine).mul(u.gain));
     out.assign(vec4(color, 1));
 
-    If(u.turn.lessThan(1), () => {
+    If(turn.lessThan(1), () => {
       const oldX = g.centre.add(oldT.mul(u.flute).mul(0.5)).div(u.size.x);
-      const old = u.previous.sample(flip(vec2(oldX, p.y)));
-      const same = u.previous.sample(flip(p));
+      const old = below.sample(flip(vec2(oldX, p.y)));
+      const same = below.sample(flip(p));
       const side = sin(s.mul(Math.PI));
       const rim = g.t.sub(slat).mul(5);
       const face = mix(
@@ -201,28 +217,11 @@ export function createGlassPasses(u: GlassUniforms): { behind: THREE.Mesh; finis
         isNew,
       ).add(exp(rim.mul(rim).negate()).mul(side).mul(0.1).mul(u.gain));
       const turning = vec4(face, 1);
-      const fading = mix(same, out, smoothstep(0, 1, u.turn));
-      out.assign(mix(turning, fading, u.sharpen));
+      const fading = mix(same, out, smoothstep(0, 1, turn));
+      out.assign(mix(turning, fading, sharpen));
     });
     return out;
   });
 
-  const finish = fullscreen(() => {
-    const p = uv();
-    const g = flute(p);
-    const seen = u.current.sample(flip(p));
-    const color = seen.rgb.toVar();
-    const throughFlute = g.centre.add(bend(g.t, g.power).mul(u.flute).mul(0.3));
-    const titleX = mix(g.x, throughFlute, g.power.mul(u.lettering));
-    const titleY = p.y.sub(u.scrollY.div(u.size.y));
-    const bent = u.title.sample(vec2(titleX.div(u.size.x), titleY)).r;
-    /* Light is mixed linearly here, which fattens white letters and thins dark ones. Even that out. */
-    const print = max(bent, u.title.sample(vec2(p.x, titleY)).g);
-    const even = mix(print.mul(print), print.oneMinus().mul(print.oneMinus()).oneMinus(), u.ink);
-    const letters = even.mul(step(0, titleY));
-    color.assign(mix(color, mix(vec3(1), vec3(0.004, 0.005, 0.007), u.ink), letters));
-    return vec4(color, 1);
-  });
-
-  return { behind, finish };
+  return { scene, slot, below, turn, direction, sharpen, start: 0, length: 1, mesh };
 }

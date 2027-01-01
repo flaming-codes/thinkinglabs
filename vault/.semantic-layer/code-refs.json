@@ -278,20 +278,41 @@
       "note_id": "content.reeded-glass",
       "ref": {
         "file": "src/frontend/thinkinglabs-ui/lib/glass-shader.ts",
-        "symbol": "createGlassPasses",
+        "symbol": "createGlassLayer",
         "kind": "function",
         "namespace": "value"
       },
       "kind": "function",
       "namespaces": ["value"],
-      "line": 101,
+      "line": 113,
       "column": 17,
       "declarations": [
         {
           "file": "src/frontend/thinkinglabs-ui/lib/glass-shader.ts",
           "kind": "function",
-          "line": 101,
+          "line": 113,
           "column": 17
+        }
+      ]
+    },
+    {
+      "note_id": "content.reeded-glass",
+      "ref": {
+        "file": "src/frontend/thinkinglabs-ui/lib/glass-title.ts",
+        "symbol": "GlassTitle",
+        "kind": "class",
+        "namespace": "value"
+      },
+      "kind": "class",
+      "namespaces": ["value", "type"],
+      "line": 20,
+      "column": 14,
+      "declarations": [
+        {
+          "file": "src/frontend/thinkinglabs-ui/lib/glass-title.ts",
+          "kind": "class",
+          "line": 20,
+          "column": 14
         }
       ]
     },
@@ -305,13 +326,13 @@
       },
       "kind": "function",
       "namespaces": ["value"],
-      "line": 30,
+      "line": 40,
       "column": 23,
       "declarations": [
         {
           "file": "src/frontend/thinkinglabs-ui/lib/reeded-glass.ts",
           "kind": "function",
-          "line": 30,
+          "line": 40,
           "column": 23
         }
       ]
@@ -326,13 +347,13 @@
       },
       "kind": "function",
       "namespaces": ["value"],
-      "line": 58,
+      "line": 64,
       "column": 23,
       "declarations": [
         {
           "file": "src/frontend/thinkinglabs-ui/lib/scenes.ts",
           "kind": "function",
-          "line": 58,
+          "line": 64,
           "column": 23
         }
       ]

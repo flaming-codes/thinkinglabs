@@ -13,6 +13,8 @@ export interface GlassScene {
   readonly key?: string | undefined;
   /** Focal point used when the frame crops the photo, from the top left. */
   readonly focus: readonly [number, number];
+  /** How far the photo is enlarged around its focal point. */
+  readonly zoom: number;
   /** Whether the title is set in ink instead of white over this photo. */
   readonly bright: boolean;
   /** Scales the light of the whole photo, so that the title stays readable on it. */
@@ -35,31 +37,35 @@ const keyBySource = new Map(
     return key ? [[module.default.src, key] as const] : [];
   }),
 );
-const known: Record<string, { focus: number[]; ink?: boolean; exposure?: number }> = sceneData;
+interface SceneSettings {
+  focus?: number[];
+  zoom?: number;
+  ink?: boolean;
+  exposure?: number;
+}
+const known: Record<string, SceneSettings & { wide?: SceneSettings }> = sceneData;
 const PHOTO_WIDTH = 1600;
+const WIDE_PHOTO_WIDTH = 2400;
 
 /** Asset path of a photo without its extension, such as `thoughts/my-slug`. */
 export function sceneId(image: ImageMetadata): string {
   return keyBySource.get(image.src) ?? image.src;
 }
 
-/** Focal point of a photo, from the top left. */
-export function sceneFocus(image: ImageMetadata): readonly [number, number] {
-  const [x = 0.5, y = 0.5] = known[sceneId(image)]?.focus ?? [];
-  return [x, y];
-}
-
-/** Whether ink reads better than white on the part of the photo that a title stands on. */
-export function sceneIsBright(image: ImageMetadata): boolean {
-  return known[sceneId(image)]?.ink ?? false;
+/** Crop and light of a photo. Across the whole screen some need other values than beside the paper. */
+export function sceneSettings(image: ImageMetadata, wide = false) {
+  const { wide: across, ...beside } = known[sceneId(image)] ?? {};
+  const { focus, zoom = 1, ink = false, exposure = 1 } = { ...beside, ...(wide ? across : {}) };
+  const [x = 0.5, y = 0.5] = focus ?? [];
+  return { focus: [x, y] as const, zoom, bright: ink, exposure };
 }
 
 /** Resolve the URLs the glass loads for a photo. Photos without layers are drawn flat. */
-export async function resolveScene(image: ImageMetadata): Promise<GlassScene> {
+export async function resolveScene(image: ImageMetadata, wide = false): Promise<GlassScene> {
   const id = sceneId(image);
   const { src } = await getImage({
     src: image,
-    width: Math.min(PHOTO_WIDTH, image.width),
+    width: Math.min(wide ? WIDE_PHOTO_WIDTH : PHOTO_WIDTH, image.width),
     format: "webp",
     quality: 78,
   });
@@ -67,8 +73,6 @@ export async function resolveScene(image: ImageMetadata): Promise<GlassScene> {
     photo: src,
     plate: layers[`${ASSET_PREFIX}scenes/${id}-plate.webp`],
     key: layers[`${ASSET_PREFIX}scenes/${id}-key.webp`],
-    focus: sceneFocus(image),
-    bright: sceneIsBright(image),
-    exposure: known[id]?.exposure ?? 1,
+    ...sceneSettings(image, wide),
   };
 }

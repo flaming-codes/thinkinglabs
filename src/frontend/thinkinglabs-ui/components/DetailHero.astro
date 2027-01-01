@@ -1,68 +1,16 @@
 ---
-import AgentAccess from "./AgentAccess.astro";
-import type { AgentAccessConfig } from "./AgentAccess.astro";
-import { describeMetadata } from "../lib/detail-metadata.ts";
-import type { DetailMetadataItem } from "../lib/detail-metadata.ts";
-import { parentSection } from "../lib/site-links.ts";
-
 interface Props {
   /** Document heading; passes through the edge of the glass. */
   title: string;
-  /** Introduction at the foot of the glass. */
+  /** Introduction at the foot of the first screen. */
   deck?: string | undefined;
-  /** Facts at the foot of the glass. The listing the page belongs to is added on its own. */
-  metadata?: DetailMetadataItem[] | undefined;
-  /** Optional tag list, shown as one more fact. */
-  tags?: string[] | undefined;
-  /** Optional clean Markdown/copy affordance for agent-readable context. */
-  agentAccess?: AgentAccessConfig | undefined;
 }
 
-const { title, deck, metadata = [], tags = [], agentAccess } = Astro.props;
-const parent = parentSection(Astro.url.pathname);
-const rows = metadata.map(describeMetadata);
-const hasMeta = Astro.slots.has("meta");
-const hasFacts = parent || rows.length > 0 || tags.length > 0 || hasMeta || agentAccess;
+const { title, deck } = Astro.props;
 const long = title.length > 130 ? "very" : title.length > 72 ? "" : undefined;
 ---
 
 <header class="tl-opening">
   <h1 class="tl-title" data-glass-title data-long={long}>{title}</h1>
-  <div class="tl-foot">
-    {deck && <p>{deck}</p>}
-    {
-      hasFacts && (
-        <div class="tl-facts-column">
-          {(parent || rows.length > 0) && (
-            <dl class="tl-facts">
-              {parent && (
-                <div>
-                  <dt>Section</dt>
-                  <dd>
-                    <a href={parent.href}>{parent.label}</a>
-                  </dd>
-                </div>
-              )}
-              {rows.map((row) => (
-                <div>
-                  <dt>{row.heading}</dt>
-                  <dd>{row.iso ? <time datetime={row.iso}>{row.value}</time> : row.value}</dd>
-                </div>
-              ))}
-            </dl>
-          )}
-          {hasMeta && <slot name="meta" />}
-          {tags.length > 0 && (
-            <dl class="tl-facts">
-              <div>
-                <dt>Tags</dt>
-                <dd>{tags.join(", ")}</dd>
-              </div>
-            </dl>
-          )}
-          {agentAccess && <AgentAccess access={agentAccess} />}
-        </div>
-      )
-    }
-  </div>
+  {deck && <div class="tl-foot"><p>{deck}</p></div>}
 </header>
