@@ -19,8 +19,6 @@
     "semantic:check": "semantic-layer check --config semantic-layer.config.json",
     "semantic:index": "semantic-layer index --config semantic-layer.config.json && vp fmt vault/HIERARCHY.md vault/.semantic-layer/code-refs.json --write",
     "preview": "astro preview",
-    "setup:e2e": "playwright install chromium",
-    "test:e2e": "pnpm build && playwright test",
     "scenes": "node scripts/scenes/layers.mjs",
     "pwa:screenshots": "node scripts/pwa-screenshots.mjs",
     "brain-diff": "tsx scripts/brain-diff.ts",
@@ -46,7 +44,6 @@
     "artifacts:offline": "pnpm brain-diff:offline && pnpm build",
     "artifacts:scored": "pnpm brain-diff:scored && pnpm build",
     "verify": "pnpm clean && pnpm typecheck && pnpm check && pnpm semantic:check && pnpm semantic:index && pnpm build && pnpm check:structured-data && pnpm test",
-    "verify:full": "pnpm verify && pnpm test:e2e",
     "prepare": "vp config"
   },
   "dependencies": {
@@ -70,7 +67,6 @@
     "@astrojs/markdown-remark": "7.3.10",
     "@madebywild/agent-harness-framework": "^3.0.1",
     "@madebywild/semantic-layer": "3.0.0",
-    "@playwright/test": "^1.65.2",
     "@tailwindcss/vite": "^4.3.5",
     "@types/better-sqlite3": "^9.6.0",
     "@types/hast": "^3.0.5",

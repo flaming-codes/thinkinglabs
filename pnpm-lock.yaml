@@ -70,9 +70,6 @@ importers:
       '@madebywild/semantic-layer':
         specifier: 3.0.0
         version: 3.0.0
-      '@playwright/test':
-        specifier: ^1.65.2
-        version: 1.65.2
       '@tailwindcss/vite':
         specifier: ^4.3.5
         version: 4.3.5(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.47.1)(tsx@4.23.15)(yaml@2.9.1))
@@ -1092,11 +1089,6 @@ packages:
   '@oxlint/plugins@1.97.0':
     resolution: {integrity: sha512-8gNwgIg89/v9asupdwKOOapwDbDBDsLO9h9YYGCbg7oUe6UECENHST/4r92L5kwOOR+y853P2SI190gWru4K4g==}
     engines: {node: ^12.22.0 || ^14.17.0 || >=16.0.0}
-
-  '@playwright/test@1.65.2':
-    resolution: {integrity: sha512-YCNiTHPXCL7V3SOXfjAW27WcmwhqtInvsSbz8by1nRKZ7n6/GGgZfXtEx2ALLs+yUpiMptPFCT9V4HskTVw8Tg==}
-    engines: {node: '>=20'}
-    hasBin: true
 
   '@polka/url@1.0.0-next.29':
     resolution: {integrity: sha512-wwQAWhWSuHaag8c4q/KN/vCoeOJYshAIvMQwD4GpSb3OiZklFfvAgmj0VCBBImRpuF/aFgIRzllXlVX93Jevww==}
@@ -4970,10 +4962,6 @@ snapshots:
 
   '@oxlint/plugins@1.97.0': {}
 
-  '@playwright/test@1.65.2':
-    dependencies:
-      playwright: 1.65.2
-
   '@polka/url@1.0.0-next.29': {}
 
   '@resvg/resvg-js-android-arm-eabi@2.6.2':
@@ -7294,11 +7282,13 @@ snapshots:
 
   pkce-challenge@5.0.2: {}
 
-  playwright-core@1.65.2: {}
+  playwright-core@1.65.2:
+    optional: true
 
   playwright@1.65.2:
     dependencies:
       playwright-core: 1.65.2
+    optional: true
 
   pngjs@7.0.0: {}
 
