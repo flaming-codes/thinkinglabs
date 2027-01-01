@@ -12,6 +12,7 @@ export interface LoadedScene {
   readonly aspect: number;
   readonly focus: readonly [number, number];
   readonly bright: boolean;
+  readonly exposure: number;
 }
 
 const RETRIES = 3;
@@ -69,6 +70,7 @@ async function build(id: string, scene: GlassScene, tiny: boolean): Promise<Load
     aspect: photo.naturalWidth / photo.naturalHeight,
     focus: scene.focus,
     bright: scene.bright,
+    exposure: scene.exposure,
   };
 }
 

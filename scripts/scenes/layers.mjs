@@ -6,7 +6,9 @@
 // Per photo it writes, next to each other under src/assets/scenes/:
 //   <photo>-plate.webp  the photo with its front layer filled in from the surroundings
 //   <photo>-key.webp    red: front layer mask, green: front depth, blue: back depth
-// and refreshes scene-data.json (focus, tone) and scene-previews.json (tiny copies for instant hovers).
+// and refreshes scene-data.json (focus, ink, exposure) and scene-previews.json (tiny copies for instant hovers).
+// `focus` picks the crop, `ink` sets the title in ink instead of white, and `exposure` scales
+// the light of the whole photo so that its title reads at 4.5:1; there is no patch behind the letters.
 // The masks come from Apple's Vision framework, so this step needs a Mac. Its output is committed.
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -253,41 +255,6 @@ async function buildLayers(key, recipe, masks) {
 const tiny = async (file, quality) =>
   (await sharp(file).resize(64).webp({ quality, effort: 6 }).toBuffer()).toString("base64");
 
-/** Where titles stand on the glass: shape of the pane, then the spot in it (left, right, top, bottom). */
-const TITLE_SPOTS = [
-  [0.8, 0.86, 1, 0.44, 0.56],
-  [1.2, 0.88, 1, 0.44, 0.56],
-  [0.8, 0, 0.12, 0.44, 0.56],
-  [0.85, 0.02, 0.4, 0.87, 0.97],
-  [0.53, 0.02, 0.75, 0.9, 0.98],
-];
-
-/** Average brightness (linear light) of the darkest spot of the photo that a title can stand on. */
-async function tone(key, [fx, fy]) {
-  const { data: p, info } = await sharp(photoPath(key))
-    .resize(480)
-    .removeAlpha()
-    .toColourspace("srgb")
-    .raw()
-    .toBuffer({ resolveWithObject: true });
-  const { width: w, height: h, channels } = info;
-  const linear = (v) => (v <= 10 ? v / 3294.6 : ((v / 255 + 0.055) / 1.055) ** 2.4);
-  const spots = TITLE_SPOTS.map(([aspect, x0, x1, y0, y1]) => {
-    const [cw, ch] = [Math.min(w, h * aspect), Math.min(h, w / aspect)];
-    const [left, top] = [(w - cw) * fx, (h - ch) * fy];
-    let sum = 0;
-    let count = 0;
-    for (let y = Math.floor(top + ch * y0); y < Math.min(h, top + ch * y1); y++)
-      for (let x = Math.floor(left + cw * x0); x < Math.min(w, left + cw * x1); x++) {
-        const i = (y * w + x) * channels;
-        sum += 0.2126 * linear(p[i]) + 0.7152 * linear(p[i + 1]) + 0.0722 * linear(p[i + 2]);
-        count++;
-      }
-    return sum / count;
-  });
-  return Number(Math.min(...spots).toFixed(3));
-}
-
 const wanted = Object.entries(recipes).filter(([key]) => !only.length || only.includes(key));
 const unknown = only.filter((key) => !(key in recipes));
 if (unknown.length) throw new Error(`No recipe for: ${unknown.join(", ")}`);
@@ -309,7 +276,7 @@ try {
     execFileSync("swift", [join(here, "masks.swift"), temporary, ...files], { stdio: "inherit" });
   }
   for (const [key, recipe] of wanted) {
-    // The first photo's layers were retouched by hand; only its tone and previews are refreshed.
+    // The first photo's layers were retouched by hand; only its settings and previews are refreshed.
     if (!recipe.handmade) await buildLayers(key, recipe, temporary);
     console.log(`scene ${key}`);
   }
@@ -323,7 +290,8 @@ const sceneData = existsSync(dataFile) ? JSON.parse(readFileSync(dataFile, "utf8
 const previews = existsSync(previewFile) ? JSON.parse(readFileSync(previewFile, "utf8")) : {};
 await Promise.all(
   wanted.map(async ([key, recipe]) => {
-    sceneData[key] = { focus: recipe.focus, tone: await tone(key, recipe.focus) };
+    const { focus, ink, exposure } = recipe;
+    sceneData[key] = { focus, ink, exposure };
     previews[key] = [
       await tiny(photoPath(key), 62),
       await tiny(join(out, `${key}-plate.webp`), 50),

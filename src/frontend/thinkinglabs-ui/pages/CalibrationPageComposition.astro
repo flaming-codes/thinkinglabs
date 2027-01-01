@@ -171,8 +171,12 @@ const outcomeLabel = (outcome: boolean | null) =>
 
   .tl-calibration-row {
     display: grid;
-    grid-template-columns: 3.5rem minmax(0, 1fr) 12.5rem;
-    gap: 0.25rem 1.25rem;
+    grid-template-columns: 3rem minmax(0, 1fr);
+    gap: 0 1rem;
+  }
+
+  .tl-calibration-row .is-sub {
+    grid-column: 2;
   }
 
   .tl-calibration-stated {
@@ -209,8 +213,7 @@ const outcomeLabel = (outcome: boolean | null) =>
   }
 
   .embedded-tool__fallback :is(th, td) {
-    padding: 0.75rem 0;
-    border-bottom: 1px solid var(--tl-line);
+    padding: 0.25rem 0;
     text-align: left;
   }
 
@@ -223,16 +226,6 @@ const outcomeLabel = (outcome: boolean | null) =>
   .embedded-tool__fallback :is(td, th):last-child {
     text-align: right;
     font-variant-numeric: tabular-nums;
-  }
-
-  @media (max-width: 63.999rem) {
-    .tl-calibration-row {
-      grid-template-columns: 3rem minmax(0, 1fr);
-    }
-
-    .tl-calibration-row .is-sub {
-      grid-column: 2;
-    }
   }
 
   @media (max-width: 47.999rem) {

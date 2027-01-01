@@ -34,7 +34,7 @@ Put hand-written `:hover` styles behind `@media (hover: hover)` (Tailwind's
 so unguarded opacity hovers leave links dimmed after navigation. Use the
 `[&_a]:hover:` variant order, not `[&_a:hover]:`, so Tailwind applies the guard.
 
-On phones text scrolls below the fixed "Menu" button. A sticky `::before` with the
+On phones text scrolls below the fixed menu button. A sticky `::before` with the
 page color fades it out first; the block it belongs to needs at least `--tl-fade`
 of empty space above its text, or the fade covers the first line at rest.
 

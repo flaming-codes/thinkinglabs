@@ -16,10 +16,8 @@
   --tl-color-code-bg: rgba(7, 9, 13, 0.035);
   --tl-color-soft: rgba(7, 9, 13, 0.08);
   --tl-color-line: rgba(7, 9, 13, 0.14);
-  --tl-color-line-strong: rgba(7, 9, 13, 0.3);
   --tl-color-line-field: rgba(7, 9, 13, 0.52);
   --tl-color-pane-bg: rgba(255, 255, 255, 0.22);
-  --tl-color-pane-border: rgba(7, 9, 13, 0.06);
   --tl-color-inverse-bg: #07090d;
   --tl-color-inverse-ink: #ffffff;
   --tl-color-media-bg: #000000;
@@ -27,6 +25,7 @@
   --tl-color-media-ink-dark: #07090d;
   --tl-color-scrim: rgba(7, 9, 13, 0.28);
   --tl-glass-gain: 1;
+  --tl-exposure: 1;
   /* Shading of one flute for the plain image that stands in for the live glass. */
   --tl-glass-flutes: linear-gradient(
     90deg,
@@ -67,11 +66,9 @@
   --tl-graph-line-opacity: 0.18;
   --tl-graph-node-fallback: #bbbbbb;
   --tl-graph-ambient: #ffffff;
-  --tl-shadow-pane: 0 22px 48px -36px rgba(7, 9, 13, 0.28);
   --tl-shadow-gallery:
     0 1px 1px rgba(7, 9, 13, 0.025), 0 10px 22px -16px rgba(7, 9, 13, 0.2),
     0 26px 54px -32px rgba(7, 9, 13, 0.18), 0 64px 112px -68px rgba(7, 9, 13, 0.16);
-  --tl-pane-shadow: var(--tl-shadow-pane);
   --tl-bg: var(--tl-color-bg);
   --tl-ink: var(--tl-color-ink);
   --tl-muted: var(--tl-color-muted);
@@ -82,11 +79,9 @@
   --tl-code-bg: var(--tl-color-code-bg);
   --tl-soft: var(--tl-color-soft);
   --tl-line: var(--tl-color-line);
-  --tl-line-strong: var(--tl-color-line-strong);
   --tl-line-field: var(--tl-color-line-field);
   --tl-scrim: var(--tl-color-scrim);
   --tl-pane-bg: var(--tl-color-pane-bg);
-  --tl-pane-border: var(--tl-color-pane-border);
   --tl-inverse-bg: var(--tl-color-inverse-bg);
   --tl-inverse-ink: var(--tl-color-inverse-ink);
   --tl-media-bg: var(--tl-color-media-bg);
@@ -292,13 +287,10 @@
     --tl-color-code-bg: rgba(243, 245, 247, 0.075);
     --tl-color-soft: rgba(243, 245, 247, 0.1);
     --tl-color-line: rgba(243, 245, 247, 0.16);
-    --tl-color-line-strong: rgba(243, 245, 247, 0.34);
     --tl-color-line-field: rgba(243, 245, 247, 0.46);
     --tl-color-scrim: rgba(0, 0, 0, 0.6);
     --tl-glass-gain: 0.84;
     --tl-color-pane-bg: rgba(12, 16, 22, 0.54);
-    --tl-color-pane-border: rgba(243, 245, 247, 0.1);
-    --tl-shadow-pane: 0 24px 56px -32px rgba(0, 0, 0, 0.74);
     --tl-graph-bg: var(--tl-color-bg);
     --tl-graph-line: var(--tl-color-ink);
     --tl-graph-line-opacity: 0.16;

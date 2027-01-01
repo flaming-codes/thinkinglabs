@@ -21,6 +21,8 @@ Claims include confidence estimates and links to their evidence. Predictions rec
 
 - [Read the claims](/claims)
 - [See prediction calibration](/predictions/calibration)
+- [Browse the inputs](/inputs)
+- [Explore the graph](/graph)
 
 ## Read and query the corpus
 
@@ -31,6 +33,7 @@ Start with the agent guide to find readable Markdown, JSON collections, and upda
 - [thinkinglabs MCP server](/docs/mcp)
 - [GitHub profile](https://github.com/flaming-codes)
 - [Source repository](https://github.com/flaming-codes/thinkinglabs)
+- [Privacy](/privacy)
 
 ---
 

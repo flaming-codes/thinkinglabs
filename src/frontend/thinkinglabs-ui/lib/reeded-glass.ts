@@ -14,16 +14,14 @@ export interface GlassConfig {
   readonly scenes: Record<string, GlassScene>;
 }
 
-const TURN_MS = 1150;
-const SHARPEN_MS = 380;
+const TURN_MS = 480;
+const SHARPEN_MS = 180;
 /** Matches the fade of the canvas in reeded.css. */
-const FADE_MS = 380;
-const HOVER_IN_MS = 60;
-const HOVER_OUT_MS = 260;
+const FADE_MS = 220;
+const HOVER_IN_MS = 20;
+const HOVER_OUT_MS = 120;
 const PHONE_WIDTH = 768;
 const MAX_PIXEL_RATIO = 2;
-/** Far enough to the side to be off any canvas. */
-const AWAY = 9000;
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
 /** Share of a distance to cover this frame so that motion looks the same at any frame rate. */
 const follow = (rate: number, dt: number) => 1 - Math.exp(-dt * rate);
@@ -86,31 +84,11 @@ export async function mountReededGlass(root: HTMLElement, config: GlassConfig): 
     titleCanvas.width = Math.round(width * scale);
     titleCanvas.height = Math.round(height * scale);
     context.setTransform(scale, 0, 0, scale, 0, 0);
-    context.globalCompositeOperation = "source-over";
     context.fillStyle = "black";
     context.fillRect(0, 0, width, height);
     const frame = canvas.getBoundingClientRect();
     const top = frame.top + (fixed ? -scrollY : 0);
     const range = document.createRange();
-    for (const { element } of texts) {
-      /* Only the shadow of these blocks lands on the canvas: a soft patch around each run of lines. */
-      const size = Number.parseFloat(getComputedStyle(element).fontSize);
-      range.selectNodeContents(element);
-      context.beginPath();
-      for (const line of range.getClientRects())
-        context.rect(
-          line.left - frame.left - size / 2 - AWAY,
-          line.top - top - size / 4,
-          line.width + size,
-          line.height + size / 2,
-        );
-      context.shadowColor = "blue";
-      context.shadowBlur = size * 0.9 * scale;
-      context.shadowOffsetX = AWAY * scale;
-      context.fill();
-    }
-    context.shadowColor = "transparent";
-    context.globalCompositeOperation = "lighter";
     for (const item of texts) {
       const style = getComputedStyle(item.element);
       context.fillStyle = item.bends ? "red" : "lime";
@@ -237,7 +215,7 @@ export async function mountReededGlass(root: HTMLElement, config: GlassConfig): 
       moving = true;
     }
     const ink = shown.bright ? 1 : 0;
-    u.ink.value += (ink - u.ink.value) * (u.turn.value === 1 ? 1 : follow(6, dt));
+    u.ink.value += (ink - u.ink.value) * (u.turn.value === 1 ? 1 : follow(14, dt));
     if (sharper && u.turn.value === 1) startTurn(sharper, true, now);
 
     const visible = canvas.getBoundingClientRect().bottom > 0;

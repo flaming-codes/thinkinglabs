@@ -6,7 +6,8 @@
   "posts/prompting-disciplines": {
     "focus": [0.3, 0.5],
     "masks": ["object"],
-    "horizon": 0.33
+    "horizon": 0.33,
+    "exposure": 0.6
   },
   "now-hero": {
     "focus": [0.5, 0.3],
@@ -46,17 +47,20 @@
     "soft": 2
   },
   "claims-hero": {
-    "focus": [0.55, 0.35],
+    "focus": [0.62, 0.35],
     "masks": ["person"],
-    "horizon": 0.55
+    "horizon": 0.55,
+    "exposure": 0.8
   },
   "predictions-hero": {
     "focus": [0.5, 0.45],
     "masks": ["person", "object"],
-    "horizon": 0.72
+    "horizon": 0.72,
+    "ink": true,
+    "exposure": 1.5
   },
   "decisions-hero": {
-    "focus": [0.6, 0.5],
+    "focus": [0.05, 0.5],
     "line": [
       [0, 0.665],
       [0.06, 0.668],
@@ -67,27 +71,32 @@
       [0.8, 0.51],
       [1, 0.565]
     ],
-    "soft": 16
+    "soft": 16,
+    "exposure": 0.33
   },
   "observations-hero": {
-    "focus": [0.5, 0.4],
+    "focus": [0.42, 0.4],
     "masks": ["person"],
-    "horizon": 0.7
+    "horizon": 0.7,
+    "exposure": 0.66
   },
   "changed-my-mind-hero": {
-    "focus": [0.35, 0.4],
+    "focus": [0.45, 0.4],
     "masks": ["person"],
-    "horizon": 0.9
+    "horizon": 0.9,
+    "exposure": 0.72
   },
   "hero": {
-    "focus": [0.45, 0.42],
+    "focus": [0.7, 0.42],
     "dark": [0.375, 0.405, 0.525, 0.69],
-    "horizon": 0.9
+    "horizon": 0.9,
+    "exposure": 0.72
   },
   "projects-hero": {
-    "focus": [0.8, 0.1],
+    "focus": [0.2, 0.8],
     "masks": ["person"],
-    "horizon": 0.6
+    "horizon": 0.6,
+    "exposure": 0.4
   },
   "posts-hero": {
     "focus": [0.4, 0.12],
@@ -129,28 +138,30 @@
     "soft": 2
   },
   "thoughts/agent-harnesses-are-state-machines": {
-    "focus": [0.6, 0.5],
+    "focus": [0.95, 0.5],
     "masks": ["object-lifted"],
     "horizon": 0.6
   },
   "thoughts/agent-harnesses-will-move-onto-the-shelf": {
-    "focus": [0.5, 0.5],
+    "focus": [0.8, 0.5],
     "line": [
       [0, 0.52],
       [0.5, 0.52],
       [1, 0.52]
     ],
-    "soft": 9
+    "soft": 9,
+    "exposure": 0.88
   },
   "thoughts/agents-enable-radical-simplicity": {
-    "focus": [0.7, 0.5],
+    "focus": [0.9, 0.5],
     "masks": ["object-lifted"],
     "horizon": 0.6
   },
   "thoughts/agents-make-forensic-journalism-more-ordinary": {
-    "focus": [0.35, 0.2],
+    "focus": [0.15, 0.2],
     "masks": ["person"],
-    "horizon": 0.6
+    "horizon": 0.6,
+    "exposure": 0.54
   },
   "thoughts/ai-code-output-is-not-software-progress": {
     "focus": [0.45, 0.25],
@@ -163,14 +174,15 @@
     "horizon": 0.55
   },
   "thoughts/design-will-be-seed-driven": {
-    "focus": [0.5, 0.62],
+    "focus": [0.7, 0.62],
     "masks": ["object-lifted"],
     "line": [
       [0, 0.455],
       [0.5, 0.45],
       [1, 0.447]
     ],
-    "soft": 5
+    "soft": 5,
+    "exposure": 0.92
   },
   "thoughts/expensive-ai-code-review-is-not-insane": {
     "focus": [0.6, 0.3],
@@ -190,7 +202,7 @@
     "soft": 14
   },
   "thoughts/the-work-should-not-stop-when-i-sleep": {
-    "focus": [0.7, 0.5],
+    "focus": [0.8, 0.5],
     "ridge": [
       [0, 0.09],
       [0.099, 0.1],
@@ -210,17 +222,19 @@
       [1, 0]
     ],
     "band": 0.035,
-    "soft": 1
+    "soft": 1,
+    "exposure": 0.78
   },
   "about/portrait-dark": {
-    "focus": [0.4, 0.4],
+    "focus": [0.88, 0.4],
     "masks": ["person"],
     "horizon": 0.95
   },
   "about/portrait-light": {
-    "focus": [0.4, 0.4],
+    "focus": [0.88, 0.4],
     "masks": ["person"],
-    "horizon": 0.95
+    "horizon": 0.95,
+    "ink": true
   },
   "privacy-hero": {
     "focus": [0.45, 0.45],
@@ -235,10 +249,11 @@
   "error": {
     "focus": [0.42, 0.45],
     "masks": ["object"],
-    "horizon": 0.7
+    "horizon": 0.7,
+    "exposure": 0.64
   },
   "thoughts/agent-surfaces-are-feedback-loop-shaped": {
-    "focus": [0.5, 0.3],
+    "focus": [0.9, 0.3],
     "ridge": [
       [0, 0.335],
       [0.2, 0.345],

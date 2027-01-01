@@ -28,6 +28,8 @@ const config: GlassConfig = {
 const first = config.scenes[config.first]!;
 const dark = config.dark ? config.scenes[config.dark] : undefined;
 const [x, y] = sceneFocus(image);
+/* CSS filters work on encoded values, the live glass on light. */
+const exposure = first.exposure ** (1 / 2.2);
 ---
 
 {/*
@@ -46,7 +48,7 @@ const [x, y] = sceneFocus(image);
         loading="eager"
         decoding="async"
         fetchpriority="high"
-        style={`object-position:${x * 100}% ${y * 100}%`}
+        style={`object-position:${x * 100}% ${y * 100}%;--tl-exposure:${exposure.toFixed(3)}`}
       />
     </picture>
     <canvas aria-hidden="true"></canvas>

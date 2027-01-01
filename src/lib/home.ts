@@ -19,6 +19,8 @@ export const HOME_SECTIONS = [
     links: [
       { label: "Read the claims", href: "/claims" },
       { label: "See prediction calibration", href: "/predictions/calibration" },
+      { label: "Browse the inputs", href: "/inputs" },
+      { label: "Explore the graph", href: "/graph" },
     ],
   },
   {
@@ -32,6 +34,7 @@ export const HOME_SECTIONS = [
       { label: "thinkinglabs MCP server", href: "/docs/mcp" },
       { label: "GitHub profile", href: GITHUB_PROFILE_URL },
       { label: "Source repository", href: GITHUB_URL },
+      { label: "Privacy", href: "/privacy" },
     ],
   },
 ] as const;

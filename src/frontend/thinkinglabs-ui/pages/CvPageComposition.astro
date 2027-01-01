@@ -236,7 +236,7 @@ const experience = [
   .cv-opening-copy {
     display: grid;
     min-height: calc(100vh - 1rem);
-    padding: 0.5rem 0.5rem 0;
+    padding: 0.5rem 0.5rem 0 12px;
     grid-template-rows: 1fr auto 1fr;
   }
 
@@ -406,7 +406,40 @@ const experience = [
     font-size: var(--tl-type-metadata-size-sm);
   }
 
-  @media (max-width: 767px) {
+  /* On screen each part runs on below the last one, in the column of the introduction. The printed
+     version further down keeps one part per page, with its title beside the text. */
+  @media screen {
+    .cv-editorial {
+      display: block;
+      min-height: 0;
+      margin-left: calc(50vw + 12px);
+      width: auto;
+      padding: 5rem 1rem 0 0;
+    }
+
+    .cv-editorial:last-child {
+      padding-bottom: 8rem;
+    }
+
+    .cv-editorial-title {
+      padding: 0;
+    }
+
+    .cv-editorial-title h2 {
+      font-size: var(--tl-type-body-sm);
+      line-height: 1.25;
+    }
+
+    .cv-editorial-body {
+      padding: 2rem 0 0;
+    }
+
+    .cv-page-mark {
+      display: none;
+    }
+  }
+
+  @media screen and (max-width: 767px) {
     /* Text fades out before it runs below the menu button. */
     .cv-opening-copy > * {
       grid-column: 1;
@@ -427,12 +460,19 @@ const experience = [
       pointer-events: none;
     }
 
-    .cv-opening,
-    .cv-editorial {
+    .cv-opening {
       display: flex;
       min-height: 0;
-      padding: 0.5rem;
       flex-direction: column;
+    }
+
+    .cv-editorial {
+      margin-left: 1rem;
+      padding-top: 0;
+    }
+
+    .cv-editorial-title {
+      padding-top: 5.75rem;
     }
 
     .cv-opening-portrait {
@@ -441,26 +481,11 @@ const experience = [
 
     .cv-opening-copy {
       min-height: 70vh;
-      padding-top: 2rem;
-    }
-
-    .cv-editorial-title {
-      min-height: 55vh;
-      padding-top: 5rem;
+      padding: 2rem 0.5rem 0;
     }
 
     .cv-editorial-body {
       max-width: 30rem;
-      padding: 4rem 0.5rem 8rem;
-      justify-content: flex-start;
-    }
-
-    .cv-trajectory {
-      gap: 4.5rem;
-    }
-
-    .cv-practice {
-      gap: 5rem;
     }
   }
 

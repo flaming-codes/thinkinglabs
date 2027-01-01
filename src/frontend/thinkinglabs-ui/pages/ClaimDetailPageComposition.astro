@@ -38,8 +38,9 @@ const hasOpposing = claim.opposing.length > 0;
       {claim.history.map((item) => (
         <div class="is-columns">
           <span>{item.conf.toFixed(2)}</span>
-          <span class="is-sub">{item.date}</span>
-          <span>{item.note}</span>
+          <span>
+            {item.note} <span class="is-sub">{item.date}</span>
+          </span>
         </div>
       ))}
     </EntitySection>

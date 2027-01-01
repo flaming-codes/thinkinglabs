@@ -2,10 +2,9 @@
 import type { ImageMetadata } from "astro";
 import PageShell from "./PageShell.astro";
 import DetailHero from "./DetailHero.astro";
-import DetailBody from "./DetailBody.astro";
 import DetailFooter from "./DetailFooter.astro";
 import SiteNav from "./SiteNav.astro";
-import type { DetailMetadataItem } from "./DetailBody.astro";
+import type { DetailMetadataItem } from "../lib/detail-metadata.ts";
 import type { DetailLink, DetailLinkGroup } from "./DetailFooter.astro";
 import type { AgentAccessConfig } from "./AgentAccess.astro";
 
@@ -14,11 +13,9 @@ export type { AgentAccessConfig, DetailMetadataItem, DetailLink, DetailLinkGroup
 interface Props {
   /** Page title; the document heading that passes through the glass. */
   title: string;
-  /** Short line beside the title, for pages that introduce themselves. */
+  /** Introduction at the foot of the glass. */
   deck?: string | undefined;
-  /** Dates or labels shown beside the title. The listing the page belongs to is linked on its own. */
-  kicker?: DetailMetadataItem | undefined;
-  /** Facts beside the text. Empty/omitted hides them. */
+  /** Facts at the foot of the glass. Empty/omitted hides them. */
   metadata?: DetailMetadataItem[] | undefined;
   /** Optional tag list, shown as one more fact. */
   tags?: string[] | undefined;
@@ -29,8 +26,8 @@ interface Props {
   /** Alternative text for the photo; leave out when it is only atmosphere. */
   heroAlt?: string | undefined;
   /**
-   * `article` sets the slot as one text column beside the facts. `sections` leaves the rows to the
-   * page: each is a `.tl-row` with its heading in the left column. `wide` is the same with more room.
+   * `article` sets the slot as one column of text. `sections` leaves the rows to the page: each is a
+   * `.tl-row` with its heading on top. `wide` is the same with more room.
    */
   body?: "article" | "sections" | "wide" | undefined;
   /** Resolved link groups; the footer is omitted when empty and no `aside` slot is present. */
@@ -42,7 +39,6 @@ interface Props {
 const {
   title,
   deck,
-  kicker,
   metadata = [],
   tags = [],
   heroImage,
@@ -60,20 +56,21 @@ const hasMeta = Astro.slots.has("meta");
 const hasAside = Astro.slots.has("aside");
 ---
 
-<PageShell
-  layout={deck ? "side" : "read"}
-  image={heroImage} darkImage={heroDarkImage} imageAlt={heroAlt}>
+<PageShell image={heroImage} darkImage={heroDarkImage} imageAlt={heroAlt}>
   {hasNav ? <slot name="nav" slot="nav" /> : <SiteNav slot="nav" />}
 
-  <DetailHero title={title} deck={deck} kicker={kicker} />
+  <DetailHero title={title} deck={deck} metadata={metadata} tags={tags} agentAccess={agentAccess}>
+    {hasMeta && <slot name="meta" slot="meta" />}
+  </DetailHero>
 
   <div class:list={["tl-document", { "is-wide": body === "wide" }]}>
     {
       body === "article" ? (
-        <DetailBody metadata={metadata} tags={tags} agentAccess={agentAccess}>
-          {hasMeta && <slot name="meta" slot="meta" />}
-          <slot />
-        </DetailBody>
+        <div class="tl-row">
+          <article class="detail-prose">
+            <slot />
+          </article>
+        </div>
       ) : (
         <slot />
       )

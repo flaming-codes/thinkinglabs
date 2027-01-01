@@ -14,7 +14,7 @@ export type { EntityRelationGroup, EntityRelationLink };
 interface Props {
   /** Entity title; the document heading that passes through the glass. */
   title: string;
-  /** Dates, listed first among the facts. The first one also stands beside the title. */
+  /** Dates, listed first among the facts. */
   dates?: EntityDate[] | undefined;
   /** Optional tag list, shown as one more fact. */
   tags?: string[] | undefined;
@@ -59,7 +59,6 @@ const resolvedAgentAccess =
 
 <DetailPage
   title={title}
-  kicker={dates[0]}
   metadata={dates}
   tags={tags}
   heroImage={heroImage}

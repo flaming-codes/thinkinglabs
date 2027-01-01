@@ -15,6 +15,8 @@ export interface GlassScene {
   readonly focus: readonly [number, number];
   /** Whether the title is set in ink instead of white over this photo. */
   readonly bright: boolean;
+  /** Scales the light of the whole photo, so that the title stays readable on it. */
+  readonly exposure: number;
 }
 
 const ASSET_PREFIX = "../../../assets/";
@@ -33,7 +35,7 @@ const keyBySource = new Map(
     return key ? [[module.default.src, key] as const] : [];
   }),
 );
-const known: Record<string, { focus: number[]; tone: number }> = sceneData;
+const known: Record<string, { focus: number[]; ink?: boolean; exposure?: number }> = sceneData;
 const PHOTO_WIDTH = 1600;
 
 /** Asset path of a photo without its extension, such as `thoughts/my-slug`. */
@@ -47,9 +49,9 @@ export function sceneFocus(image: ImageMetadata): readonly [number, number] {
   return [x, y];
 }
 
-/** Whether ink reads better than white wherever a title can stand on the photo. */
+/** Whether ink reads better than white on the part of the photo that a title stands on. */
 export function sceneIsBright(image: ImageMetadata): boolean {
-  return (known[sceneId(image)]?.tone ?? 0) > 0.2;
+  return known[sceneId(image)]?.ink ?? false;
 }
 
 /** Resolve the URLs the glass loads for a photo. Photos without layers are drawn flat. */
@@ -67,5 +69,6 @@ export async function resolveScene(image: ImageMetadata): Promise<GlassScene> {
     key: layers[`${ASSET_PREFIX}scenes/${id}-key.webp`],
     focus: sceneFocus(image),
     bright: sceneIsBright(image),
+    exposure: known[id]?.exposure ?? 1,
   };
 }

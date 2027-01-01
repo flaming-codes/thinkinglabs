@@ -28,9 +28,6 @@ type Vec2 = THREE.Node<"vec2">;
 type Vec3 = THREE.Node<"vec3">;
 type Vec4 = THREE.Node<"vec4">;
 
-const softLevel = ({ photo }: LoadedScene) =>
-  Math.log2(Math.max(20, (photo.image as { width: number }).width) / 20);
-
 /** Photo slot: textures and crop of the scene on show. */
 function createSlot(scene: LoadedScene) {
   return {
@@ -39,8 +36,7 @@ function createSlot(scene: LoadedScene) {
     key: texture(scene.key),
     aspect: uniform(scene.aspect),
     focus: uniform(new THREE.Vector2(...scene.focus)),
-    /** Mip level at which the photo is about 20 pixels wide. */
-    softLevel: uniform(softLevel(scene)),
+    exposure: uniform(scene.exposure),
   };
 }
 
@@ -49,7 +45,7 @@ export function createGlassUniforms(scene: LoadedScene, titleTexture: THREE.Text
   const blank = new THREE.Texture();
   return {
     slot: createSlot(scene),
-    /** Text at its place on the page: the title in red, small print in green, a soft patch behind both in blue. */
+    /** Text at its place on the page: the title in red, small print in green. */
     title: texture(titleTexture),
     /** Last finished frame, and the frame before the current change of scene. */
     current: texture(blank),
@@ -84,18 +80,13 @@ export function fillSlot({ slot }: GlassUniforms, scene: LoadedScene): void {
   slot.key.value = scene.key;
   slot.aspect.value = scene.aspect;
   slot.focus.value.set(...scene.focus);
-  slot.softLevel.value = softLevel(scene);
+  slot.exposure.value = scene.exposure;
 }
 
 const PARALLAX = [-0.035, -0.022] as const;
 const OVERSCAN = 0.94;
 /** How far a flute shifts distant parts of the photo, in flute widths. Near parts move less. */
 const BEND = 2.1;
-const LUMINANCE = [0.2126, 0.7152, 0.0722] as const;
-/** Linear brightness allowed right behind the title: at most for white letters, at least for ink. */
-const BRIGHTEST_UNDER_WHITE = 0.085;
-const DARKEST_UNDER_INK = 0.36;
-
 function fullscreen(fragment: () => Vec4): THREE.Mesh {
   const material = new THREE.NodeMaterial();
   material.fragmentNode = Fn(fragment)();
@@ -150,8 +141,8 @@ export function createGlassPasses(u: GlassUniforms): { behind: THREE.Mesh; finis
       smoothstep(0, 0.06, covered),
     ).rgb;
 
-  /** Photo seen through the glass, with its brightness around the pixel in alpha. */
-  const view = (p: Vec2, middle: Float, bent: Float): Vec4 => {
+  /** Photo seen through the glass. */
+  const view = (p: Vec2, middle: Float, bent: Float): Vec3 => {
     const at = (x: Float) => place(vec2(x.div(u.size.x), p.y), u.size.x.div(u.size.y));
     const through = (strength: number, spread: number) =>
       split(at(middle.add(bent.mul(u.flute.mul(strength)).mul(spread))));
@@ -163,11 +154,9 @@ export function createGlassPasses(u: GlassUniforms): { behind: THREE.Mesh; finis
     const b = backColor(blue.back, blue.covered);
     const back = vec3(a.r, a.g.add(b.g).mul(0.5), b.b);
     const front = u.slot.photo.sample(near.front).rgb;
-    const around = u.slot.photo.sample(at(middle)).level(u.slot.softLevel).rgb;
-    return vec4(
-      mix(back, front, smoothstep(0.12, 0.88, near.mask)).mul(u.gain),
-      around.dot(vec3(...LUMINANCE)).mul(u.gain),
-    );
+    return mix(back, front, smoothstep(0.12, 0.88, near.mask))
+      .mul(u.gain)
+      .mul(u.slot.exposure);
   };
   const flip = (p: Vec2) => vec2(p.x, p.y.oneMinus());
 
@@ -191,14 +180,14 @@ export function createGlassPasses(u: GlassUniforms): { behind: THREE.Mesh; finis
     const seen = view(p, mix(x, g.centre, power), bend(t, power)).toVar();
 
     /* Light on the glass: a bright crest left of the middle, darker valleys between flutes. */
-    const color = seen.rgb.mul(1.12).toVar();
+    const color = seen.mul(1.12).toVar();
     const crest = exp(t.add(0.34).mul(t.add(0.34)).mul(-16));
     const valley = smoothstep(0.7, 1, abs(t));
     const relief = power.mul(0.85).add(0.15);
     color.mulAssign(float(1.06).sub(valley.mul(0.3).mul(relief)));
     const shine = crest.mul(0.05).mul(relief).mul(color.g.sqrt().mul(1.5).add(0.25));
     color.addAssign(vec3(0.75, 0.86, 1).mul(shine).mul(u.gain));
-    out.assign(vec4(color, seen.a));
+    out.assign(vec4(color, 1));
 
     If(u.turn.lessThan(1), () => {
       const oldX = g.centre.add(oldT.mul(u.flute).mul(0.5)).div(u.size.x);
@@ -211,7 +200,7 @@ export function createGlassPasses(u: GlassUniforms): { behind: THREE.Mesh; finis
         color.mul(s.mul(0.45).add(0.55)),
         isNew,
       ).add(exp(rim.mul(rim).negate()).mul(side).mul(0.1).mul(u.gain));
-      const turning = vec4(face, mix(same.a, seen.a, s));
+      const turning = vec4(face, 1);
       const fading = mix(same, out, smoothstep(0, 1, u.turn));
       out.assign(mix(turning, fading, u.sharpen));
     });
@@ -231,14 +220,6 @@ export function createGlassPasses(u: GlassUniforms): { behind: THREE.Mesh; finis
     const print = max(bent, u.title.sample(vec2(p.x, titleY)).g);
     const even = mix(print.mul(print), print.oneMinus().mul(print.oneMinus()).oneMinus(), u.ink);
     const letters = even.mul(step(0, titleY));
-    /* Where the photo is too close to the letters it steps back softly around them. */
-    const place = vec2(titleX.div(u.size.x), titleY.clamp(0, 1));
-    const halo = smoothstep(0, 0.8, u.title.sample(place).b);
-    const light = max(seen.a, color.dot(vec3(...LUMINANCE)).mul(0.75));
-    const dimmed = color.mul(float(BRIGHTEST_UNDER_WHITE).div(light.max(0.001)).min(1));
-    const lift = float(DARKEST_UNDER_INK).sub(light).div(light.oneMinus().max(0.001)).max(0);
-    const lifted = mix(color, vec3(1), lift);
-    color.assign(mix(color, mix(dimmed, lifted, u.ink), halo));
     color.assign(mix(color, mix(vec3(1), vec3(0.004, 0.005, 0.007), u.ink), letters));
     return vec4(color, 1);
   });

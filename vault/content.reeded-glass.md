@@ -26,23 +26,24 @@ tags: [content, rendering, images, accessibility]
 
 # Reeded glass layouts
 
-Every page is one photo behind fluted glass in an 8px frame of paper, small type
-and much empty space. The small page heading stands on the edge of the glass,
-half in front of the photo and half on the paper. `PageShell`'s `layout` decides
-where the pane stands:
+Every page opens the same way: one photo behind fluted glass fills the left half of
+the screen in an 8px frame of paper, and the small page heading stands on the edge
+of the glass, half in front of the photo and half on the paper. What belongs to the
+page (links, an introduction, facts) stands at the foot of the glass, right of it.
 
-- `home`, `list`: left half of the screen. A listing starts below the first
-  screen and scrolls beside the pane, which stays in place.
-- `read`: left three quarters, for documents. Facts and text follow below it.
-- `side`: right half, for pages with an introduction (`deck`), which stands on the
-  left. `DetailPage` picks it whenever it gets a `deck`.
+All other text shares one column, `--tl-column`, that starts just right of the glass
+and carries on below the first screen. Headings stand on top of their text in that
+column, never in a column of their own. There are no divider lines anywhere: use
+space and `--tl-muted` instead. `PageShell`'s `layout` sets the rest:
 
-On phones the pane spans the screen with the heading in its lower left corner;
-only the landing page keeps its edge in the middle.
+- `home`: the landing page, with one type size for everything but the heading.
+- `list`: the pane stays in place while the entries scroll beside it.
+- `read`: every document; the pane leaves with the first screen.
+- `canvas`: full-screen tools without a photo.
 
-`reeded.css` hangs all columns off `--tl-page-margin`, `--tl-text-left` (running
-text) and `--tl-edge` (the side of the pane that the heading crosses). Reading
-text stays at `--tl-measure` (34rem, 16px). Nothing is set below 13px.
+On phones the first screen keeps the edge in the middle, and the column below it is
+as wide as the screen. Reading text stays at `--tl-measure` (34rem, 16px). Nothing
+is set below 13px.
 
 ## Two versions of the glass
 
@@ -57,11 +58,11 @@ The heading is always real text. Once the live version has faded in, the page
 clips the heading at the edge and the glass draws the covered part
 (`data-glass-title` bends with the flutes, less so the smaller it is; small print
 marked `data-glass-note`, such as the landing tagline, is drawn straight). It must
-stay readable there: letters are white, or ink where the photo is bright at every
-spot a heading can stand (`sceneIsBright`, measured by `tone` in
-`scripts/scenes/layers.mjs`), and a soft patch dims or lifts the photo behind
-them. The plain version uses `--tl-title-veil` for the same job. Headings are
-small, so keep at least 4.5:1 when changing either.
+stay readable there without any shadow or patch behind the letters. Three settings
+per photo in `scripts/scenes/recipes.json` see to that: `focus` picks a crop that is
+calm at the right edge, halfway down; `ink` sets the letters in ink instead of white;
+`exposure` scales the light of the whole photo. Headings are small, so check that
+they reach 4.5:1 at desktop, tablet and phone size in both themes.
 
 Links with `data-glass-scene="<sceneId>"` turn the flutes to that page's photo on
 hover and focus. The page must list the photo in `scenes`.
@@ -71,6 +72,6 @@ hover and focus. The page must list the photo in `scenes`.
 A photo works without layers. For depth, add it to `scripts/scenes/recipes.json`
 and run `pnpm scenes <photo>` on a Mac (it uses Apple's Vision framework). It
 writes `-plate.webp` and `-key.webp` under `src/assets/scenes/` and refreshes
-`scene-data.json` (focus, tone) and `scene-previews.json`. Commit the output.
+`scene-data.json` (focus, ink, exposure) and `scene-previews.json`. Commit the output.
 See [[content.hero-images]] for where photos live and [[content.mobile]] for
 phone rules.

@@ -34,6 +34,18 @@ test.describe("site menu", () => {
     expect(background).toBe("rgb(255, 255, 255)");
   });
 
+  test("covers the whole page with solid paper", async ({ page }) => {
+    await page.goto("/posts/prompting-disciplines");
+    await page.getByRole("button", { name: "Menu", exact: true }).click();
+    const menu = page.getByRole("dialog", { name: "Site menu" });
+    await expect(menu).toHaveCSS("opacity", "1");
+    await expect(menu).toHaveCSS("background-color", "rgb(255, 255, 255)");
+    await expect(menu).toHaveCSS("border-top-width", "0px");
+    const box = await menu.boundingBox();
+    const size = page.viewportSize()!;
+    expect(box).toEqual({ x: 0, y: 0, width: size.width, height: size.height });
+  });
+
   test("leads home", async ({ page }) => {
     await page.goto("/thoughts");
     await page.getByRole("button", { name: "Menu", exact: true }).click();
