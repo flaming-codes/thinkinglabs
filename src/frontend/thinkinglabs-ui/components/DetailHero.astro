@@ -7,10 +7,12 @@ interface Props {
 }
 
 const { title, deck } = Astro.props;
+/* Short enough to fit on one line of a phone when it is set a little smaller. */
+const fits = title.length <= 46;
 const long = title.length > 130 ? "very" : title.length > 72 ? "" : undefined;
 ---
 
 <header class="tl-opening">
-  <h1 class="tl-title" data-glass-title data-long={long}>{title}</h1>
+  <h1 class="tl-title" data-glass-title data-long={long} style={fits ? `--tl-title-length:${title.length}` : undefined}>{title}</h1>
   {deck && <div class="tl-foot"><p>{deck}</p></div>}
 </header>

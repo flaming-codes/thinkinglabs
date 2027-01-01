@@ -83,3 +83,18 @@ test.describe("one text column on a wide screen", () => {
     expect(await glass.evaluate((node) => Boolean(node.closest(".tl-glass")))).toBe(false);
   });
 });
+
+test("a thought of average length keeps its title on one line on phones", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/thoughts/agent-harnesses-will-move-onto-the-shelf");
+  const { lines, size } = await page.locator("h1").evaluate((node) => {
+    const range = document.createRange();
+    range.selectNodeContents(node);
+    return {
+      lines: new Set([...range.getClientRects()].map((box) => Math.round(box.top))).size,
+      size: Number.parseFloat(getComputedStyle(node).fontSize),
+    };
+  });
+  expect(lines).toBe(1);
+  expect(size).toBeGreaterThanOrEqual(16);
+});

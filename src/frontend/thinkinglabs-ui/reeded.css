@@ -27,6 +27,7 @@
   --tl-label: 8rem;
   --tl-title-size: clamp(21px, 1.7vw, 28px);
   --tl-title-over: var(--tl-media-ink);
+  --tl-title-length: 1;
   --tl-title-split: 90deg, var(--tl-title-over) 50%, var(--tl-ink) 0;
 
   position: relative;
@@ -247,7 +248,16 @@
 .tl-page[data-hero="wide"] .tl-title {
   grid-row: 1;
   align-self: end;
+  max-width: calc(100vw - 2 * var(--tl-page-edge));
   transform: translate(-50%, calc(50% - 0.2em - var(--tl-frame)));
+}
+
+/* A letter is about half as wide as it is tall. Phones set the title smaller to keep it on one line. */
+.tl-page[data-hero="wide"] .tl-title:not([data-long]) {
+  font-size: min(
+    var(--tl-title-size),
+    max(16px, (100vw - 2 * var(--tl-page-edge)) / (var(--tl-title-length) * 0.5))
+  );
 }
 
 .tl-page[data-hero="wide"] .tl-foot {
@@ -857,22 +867,36 @@ dl.tl-facts:not(.tl-facts-block) {
     display: none !important;
   }
 
-  .tl-page {
+  /* Both attributes are always there; naming them outweighs the screen layouts above. */
+  .tl-page[data-layout][data-hero] {
     --tl-stage-height: auto;
+    --tl-edge: 0px;
+    --tl-column: 0px;
+    --tl-space-block: 2rem;
   }
 
-  .tl-page .tl-title {
+  .tl-page[data-layout][data-hero] :is(.tl-opening, .tl-landing) {
+    display: block;
+    min-height: 0;
+    padding-top: 2rem;
+  }
+
+  .tl-page[data-layout][data-hero] .tl-title {
     background: none;
     color: var(--tl-ink);
     clip-path: none !important;
+    text-align: left;
+    transform: none;
   }
 
-  .tl-opening,
-  .tl-document {
-    padding-block: 2rem;
+  .tl-page .tl-foot {
+    padding-block: 1rem 0;
   }
 
-  .tl-page {
-    --tl-column: 0px;
+  .tl-page .tl-tagline {
+    background: none;
+    color: var(--tl-muted);
+    text-align: left;
+    transform: none;
   }
 }

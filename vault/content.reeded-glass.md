@@ -39,7 +39,8 @@ and below them.
 
 Thoughts try another shape, `hero="wide"`: the photo runs across the screen for about
 two thirds of its height, the title is centered on its lower edge (half in front of the
-photo, half on the paper), and the rest of the first screen stays empty. To go back, drop `hero: "wide"` in `ThoughtsListingPageComposition`
+photo, half on the paper), and the rest of the first screen stays empty.
+Titles of up to 46 characters shrink on phones, to 16px at the least, to stay on one line. To go back, drop `hero: "wide"` in `ThoughtsListingPageComposition`
 and `hero="wide"` in `ThoughtDetailPageComposition`.
 
 All other text shares one column, `--tl-column`, that starts just right of the glass
