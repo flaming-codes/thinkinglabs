@@ -42,9 +42,28 @@ async function getTargetServer() {
   }
 
   const server = http.createServer((req, res) => {
-    let reqPath = decodeURIComponent(new URL(req.url, "http://127.0.0.1").pathname);
+    let reqPath;
+    try {
+      reqPath = decodeURIComponent(new URL(req.url, "http://127.0.0.1").pathname);
+    } catch {
+      res.writeHead(400, { "Content-Type": "text/plain" });
+      res.end("Bad request");
+      return;
+    }
+    if (reqPath.includes("\0")) {
+      res.writeHead(400, { "Content-Type": "text/plain" });
+      res.end("Bad request");
+      return;
+    }
     if (reqPath.endsWith("/")) reqPath += "index.html";
-    let filePath = path.join(distDir, reqPath);
+    // Resolve inside distDir and refuse anything that escapes it (dot segments,
+    // encoded or not, are neutralized by the containment check below).
+    let filePath = path.resolve(distDir, `.${reqPath}`);
+    if (filePath !== distDir && !filePath.startsWith(distDir + path.sep)) {
+      res.writeHead(403, { "Content-Type": "text/plain" });
+      res.end("Forbidden");
+      return;
+    }
     if (existsSync(filePath) && statSync(filePath).isDirectory()) {
       filePath = path.join(filePath, "index.html");
     }

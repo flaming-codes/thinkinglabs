@@ -14,6 +14,7 @@ import {
   handleQuestionSubmit,
   handleSubscribeBrainDiff,
   queryViewInputSchema,
+  subscribeBrainDiffInputSchema,
 } from "../../servers/thinkinglabs-mcp/handlers.ts";
 import { createThinkinglabsMcpServer } from "../../servers/thinkinglabs-mcp/server.ts";
 import { getObject } from "../../servers/thinkinglabs-mcp/store.ts";
@@ -242,6 +243,77 @@ describe("thinkinglabs-mcp handlers", () => {
     const data = result.structuredContent as { accepted: boolean; file: string };
     expect(data.accepted).toBe(true);
     expect(existsSync(data.file)).toBe(true);
+  });
+
+  it("rejects responder names that could inject markdown into the published answer", () => {
+    for (const name of [
+      "Eve\n## Injected heading",
+      "Eve <script>alert(1)</script>",
+      "Eve](https://evil.example)",
+      "",
+    ]) {
+      const result = handleQuestionSubmit(
+        { repoRoot: root },
+        {
+          questionSlug: "mcp-question",
+          responder: { name },
+          body: "attempt",
+          pointers: [],
+        },
+      );
+      const data = result.structuredContent as { accepted: boolean };
+      expect(result.isError).toBe(true);
+      expect(data.accepted).toBe(false);
+    }
+  });
+
+  it("rejects pointers containing newlines or angle brackets", () => {
+    for (const pointer of [
+      "https://example.com\n## injected",
+      "<img src=x onerror=alert(1)>",
+      "https://example.com/`tick`",
+    ]) {
+      const result = handleQuestionSubmit(
+        { repoRoot: root },
+        {
+          questionSlug: "mcp-question",
+          responder: { name: "Alice" },
+          body: "attempt",
+          pointers: [pointer],
+        },
+      );
+      const data = result.structuredContent as { accepted: boolean };
+      expect(result.isError).toBe(true);
+      expect(data.accepted).toBe(false);
+    }
+  });
+
+  it("rejects unsupported since expressions in subscribe_brain_diff input", () => {
+    for (const since of [
+      ";; rm -rf /",
+      "--output=/tmp/x",
+      "last week-ish",
+      "HEAD; touch /tmp/pwned",
+    ]) {
+      const parsed = subscribeBrainDiffInputSchema.since.safeParse(since);
+      expect(parsed.success).toBe(false);
+    }
+    for (const since of ["HEAD~20", "HEAD", "abc123", "2026-01-01", "30 days ago"]) {
+      const parsed = subscribeBrainDiffInputSchema.since.safeParse(since);
+      expect(parsed.success).toBe(true);
+    }
+  });
+
+  it("returns a structured error when subscribe_brain_diff gets an unparseable since", () => {
+    const result = handleSubscribeBrainDiff(
+      { repoRoot: root },
+      // Direct handler call bypasses the tool schema; walkCommits must still refuse it.
+      { since: ";; rm -rf /", include_recent: true, site_url: "https://example.com" },
+    );
+    const data = result.structuredContent as { subscribed: boolean; reason?: string };
+    expect(result.isError).toBe(true);
+    expect(data.subscribed).toBe(false);
+    expect(data.reason).toMatch(/unsupported since/);
   });
 
   it("rejects path-traversal slugs in question submissions", () => {

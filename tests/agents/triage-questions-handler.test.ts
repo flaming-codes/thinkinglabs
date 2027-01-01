@@ -107,6 +107,55 @@ describe("triage-questions handler — apply", () => {
     expect(existsSync(submissionPath)).toBe(false);
     expect(existsSync(join(dir(), "submissions", "_accepted", "foo", "bar.json"))).toBe(true);
   });
+
+  it("neutralizes markdown breakout attempts in pointers when applying", async () => {
+    vi.doMock("../../src/lib/llm.ts", () => ({ runToolCall: vi.fn() }));
+    const { QuestionAnswerCuratePayload } =
+      await import("../../src/lib/agents/triage-questions.ts");
+    const { getHandler } = await import("../../src/lib/proposal-dispatch.ts");
+    const questionPath = join(dir(), "content", "questions", "foo.md");
+    const submissionPath = join(dir(), "submissions", "questions", "foo", "bar.json");
+    writeFileSync(questionPath, QUESTION_MD);
+    writeFileSync(submissionPath, JSON.stringify({ questionSlug: "foo" }));
+    const handler = getHandler("question-answer-curate");
+    const typed = {
+      id: "test-id",
+      source: "triage-questions" as const,
+      type: "question-answer-curate" as const,
+      createdAt: "2026-04-30T00:00:00.000Z",
+      target: questionPath,
+      title: "test",
+      preview: "test",
+      payload: QuestionAnswerCuratePayload.parse(
+        makePayload({
+          pointers: ["https://evil.example/a](https://b)", "plain *text* [link](x)"],
+        }),
+      ),
+    };
+    await handler.apply(typed, { cwd: dir() });
+    const updated = readFileSync(questionPath, "utf8");
+    // The URL's breakout characters are percent-encoded inside the link target...
+    expect(updated).toContain("https://evil.example/a%5D%28https://b%29");
+    // ...and plain-text pointers render escaped, not as live markdown.
+    expect(updated).toContain("plain \\*text\\* \\[link\\]\\(x\\)");
+    expect(updated).not.toContain(
+      "[https://evil.example/a](https://b)](https://evil.example/a](https://b))",
+    );
+  });
+
+  it("rejects responder names with markup at payload parse time", async () => {
+    vi.doMock("../../src/lib/llm.ts", () => ({ runToolCall: vi.fn() }));
+    const { QuestionAnswerCuratePayload } =
+      await import("../../src/lib/agents/triage-questions.ts");
+    expect(() =>
+      QuestionAnswerCuratePayload.parse(makePayload({ responder: { name: "Eve\n## Injected" } })),
+    ).toThrow();
+    expect(() =>
+      QuestionAnswerCuratePayload.parse(
+        makePayload({ responder: { name: "Eve <script>alert(1)</script>" } }),
+      ),
+    ).toThrow();
+  });
 });
 
 describe("triage-questions handler — edit", () => {

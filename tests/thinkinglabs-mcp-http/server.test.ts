@@ -1,4 +1,5 @@
 import type { AddressInfo } from "node:net";
+import { request as httpRequest } from "node:http";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -92,13 +93,122 @@ describe("startMcpHttpServer", () => {
     expect((await res.json()) as { error: string }).toEqual({ error: "not found" });
   });
 
-  it("answers an OPTIONS preflight with 204 and CORS headers", async () => {
+  it("answers an OPTIONS preflight with 204 and no CORS headers when no Origin is allowlisted", async () => {
     const h = await start();
     const res = await fetch(`${origin(h)}/mcp`, { method: "OPTIONS" });
     expect(res.status).toBe(204);
-    expect(res.headers.get("access-control-allow-methods")).toBe("POST, OPTIONS");
-    // No allowlist configured, so CORS is fully open.
-    expect(res.headers.get("access-control-allow-origin")).toBe("*");
+    // No Origin header and no allowlist: non-browser preflight, no CORS headers emitted.
+    expect(res.headers.get("access-control-allow-origin")).toBeNull();
+    expect(res.headers.get("access-control-allow-methods")).toBeNull();
+  });
+
+  it("rejects a preflight whose Origin is not allowlisted, even with no allowlist configured", async () => {
+    const h = await start();
+    const res = await fetch(`${origin(h)}/mcp`, {
+      method: "OPTIONS",
+      headers: { origin: "https://evil.example.com" },
+    });
+    expect(res.status).toBe(403);
+    expect(res.headers.get("access-control-allow-origin")).toBeNull();
+  });
+
+  it("rejects a POST carrying any Origin header when no origin allowlist is configured", async () => {
+    const h = await start();
+    const res = await fetch(`${origin(h)}/mcp`, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        accept: "application/json, text/event-stream",
+        origin: "https://evil.example.com",
+      },
+      body: initializeBody(),
+    });
+    expect(res.status).toBe(403);
+    expect((await res.json()) as { error: string }).toEqual({ error: "forbidden" });
+  });
+
+  it("rejects a DNS-rebound Host header under the implicit loopback allowlist", async () => {
+    const h = await start();
+    // fetch cannot set Host, so use a raw request with an attacker-chosen Host header.
+    const address = h.server.address() as AddressInfo;
+    const status = await new Promise<number>((resolve, reject) => {
+      const req = httpRequest(
+        {
+          host: "127.0.0.1",
+          port: address.port,
+          path: "/mcp",
+          method: "POST",
+          headers: {
+            host: "attacker.example.com",
+            "content-type": "application/json",
+          },
+        },
+        (res) => {
+          res.resume();
+          res.on("end", () => resolve(res.statusCode ?? 0));
+        },
+      );
+      req.on("error", reject);
+      req.end(initializeBody());
+    });
+    expect(status).toBe(403);
+  });
+
+  it("accepts the localhost name under the implicit loopback allowlist", async () => {
+    const h = await start();
+    const address = h.server.address() as AddressInfo;
+    const status = await new Promise<number>((resolve, reject) => {
+      const req = httpRequest(
+        {
+          host: "127.0.0.1",
+          port: address.port,
+          path: "/healthz",
+          method: "GET",
+          headers: { host: "localhost" },
+        },
+        (res) => {
+          res.resume();
+          res.on("end", () => resolve(res.statusCode ?? 0));
+        },
+      );
+      req.on("error", reject);
+      req.end();
+    });
+    expect(status).toBe(200);
+  });
+
+  it("refuses to start on a wildcard bind without an explicit host allowlist", async () => {
+    await expect(startMcpHttpServer({ repoRoot: root, host: "0.0.0.0", port: 0 })).rejects.toThrow(
+      /allowedHosts|ALLOWED_HOSTS/,
+    );
+  });
+
+  it("keys the rate limit on the last X-Forwarded-For entry, not the spoofable first one", async () => {
+    const h = await start({
+      rateLimit: { capacity: 1, refillPerSecond: 0 },
+      trustForwardedFor: true,
+    });
+    const post = (xff: string) =>
+      fetch(`${origin(h)}/mcp`, {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          accept: "application/json, text/event-stream",
+          "x-forwarded-for": xff,
+        },
+        body: initializeBody(),
+      });
+    // Same proxy-appended (last) entry with different spoofed first entries shares one bucket.
+    const first = await post("1.2.3.4, 5.6.7.8");
+    expect(first.status).toBe(200);
+    await first.body?.cancel();
+    const second = await post("9.9.9.9, 5.6.7.8");
+    expect(second.status).toBe(429);
+    await second.body?.cancel();
+    // A different last entry is a different client and gets its own bucket.
+    const third = await post("1.2.3.4, 6.7.8.9");
+    expect(third.status).toBe(200);
+    await third.body?.cancel();
   });
 
   it("completes an initialize POST and returns the server info as JSON", async () => {
@@ -258,13 +368,13 @@ describe("startMcpHttpServer", () => {
     expect(res.headers.get("vary")).toBe("origin");
   });
 
-  it("does not echo a disallowed Origin in the CORS header", async () => {
+  it("returns 403 for a disallowed Origin instead of answering without CORS headers", async () => {
     const h = await start({ allowedOrigins: ["https://app.example.com"] });
     const res = await fetch(`${origin(h)}/mcp`, {
       method: "OPTIONS",
       headers: { origin: "https://evil.example.com" },
     });
-    expect(res.status).toBe(204);
+    expect(res.status).toBe(403);
     expect(res.headers.get("access-control-allow-origin")).toBeNull();
   });
 });

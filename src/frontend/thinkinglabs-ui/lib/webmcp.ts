@@ -116,13 +116,37 @@ const TOOLS: ToolRegistrationDef[] = [
       if (!path || typeof path !== "string") {
         return { error: "Path parameter is required" };
       }
-      let cleanPath = path.trim().replace(/\/$/, "");
+      let cleanPath = path.trim().replace(/\/+$/, "");
       if (!cleanPath.startsWith("/")) cleanPath = `/${cleanPath}`;
       if (cleanPath === "/" || cleanPath === "") cleanPath = "/index";
       const mdUrl = cleanPath.endsWith(".md") ? cleanPath : `${cleanPath}.md`;
 
+      //! Resolve against the page origin and refuse anything that would leave it.
+      //! Protocol-relative (//host), backslash (\\host) and absolute-URL inputs all
+      //! resolve off-origin here, so the origin check catches every bypass class.
+      const base = typeof location !== "undefined" && location.origin ? location.origin : undefined;
+      let target: string;
+      if (base !== undefined) {
+        let resolved: URL;
+        try {
+          resolved = new URL(mdUrl, base);
+        } catch {
+          return { error: `Invalid path: ${path}` };
+        }
+        if (resolved.origin !== base) {
+          return { error: "Path must stay on this site" };
+        }
+        target = `${resolved.pathname}${resolved.search}`;
+      } else {
+        //! Non-browser runtime (tests): only plain absolute paths are allowed.
+        if (!/^\/[A-Za-z0-9._~!$&'()*+,;=:@%/-]*$/.test(mdUrl)) {
+          return { error: "Path must stay on this site" };
+        }
+        target = mdUrl;
+      }
+
       try {
-        const res = await fetch(mdUrl);
+        const res = await fetch(target);
         if (!res.ok) {
           return { error: `HTTP ${res.status}: Markdown route not found for ${path}` };
         }
@@ -130,7 +154,7 @@ const TOOLS: ToolRegistrationDef[] = [
         const tokenEstimate = res.headers.get("x-agent-token-estimate");
         return {
           path,
-          markdownUrl: mdUrl,
+          markdownUrl: target,
           approx_token_count: tokenEstimate
             ? parseInt(tokenEstimate, 10)
             : Math.ceil(text.length / 4),

@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vite-plus/test";
+import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { initWebMcp, ModelContextPolyfill } from "../src/frontend/thinkinglabs-ui/lib/webmcp.ts";
 
 describe("WebMCP client registration", () => {
@@ -111,5 +111,83 @@ describe("WebMCP client registration", () => {
 
     const result = await polyfill.executeTool("echo", { text: "hello" });
     expect(result).toBe("Echo: hello");
+  });
+});
+
+describe("get_page_markdown tool origin validation", () => {
+  const originalFetch = globalThis.fetch;
+  const originalLocation = (globalThis as any).location;
+  const originalDoc = globalThis.document;
+  const navDescriptor = Object.getOwnPropertyDescriptor(globalThis, "navigator");
+
+  function setup() {
+    const fetchMock = vi.fn(
+      async () =>
+        new Response("# hi", {
+          status: 200,
+          headers: { "x-agent-token-estimate": "2" },
+        }),
+    );
+    (globalThis as any).fetch = fetchMock;
+    (globalThis as any).location = { origin: "https://thinkinglabs.run" };
+    (globalThis as any).document = {};
+    Object.defineProperty(globalThis, "navigator", {
+      value: {},
+      configurable: true,
+      writable: true,
+    });
+    initWebMcp();
+    const ctx = (globalThis as any).document.modelContext as ModelContextPolyfill;
+    return { fetchMock, ctx };
+  }
+
+  async function getTool(ctx: ModelContextPolyfill) {
+    const tools = await ctx.getTools();
+    const tool = tools.find((t: any) => t.name === "get_page_markdown");
+    expect(tool).toBeDefined();
+    return tool;
+  }
+
+  afterEach(() => {
+    (globalThis as any).fetch = originalFetch;
+    (globalThis as any).location = originalLocation;
+    (globalThis as any).document = originalDoc;
+    if (navDescriptor) {
+      Object.defineProperty(globalThis, "navigator", navDescriptor);
+    }
+  });
+
+  it("fetches same-origin markdown paths", async () => {
+    const { fetchMock, ctx } = setup();
+    const tool = await getTool(ctx);
+    const result = (await tool.execute({ path: "/claims/abc" })) as any;
+    expect(fetchMock).toHaveBeenCalledWith("/claims/abc.md");
+    expect(result.content).toBe("# hi");
+    expect(result.markdownUrl).toBe("/claims/abc.md");
+  });
+
+  it("rejects protocol-relative URLs without fetching", async () => {
+    const { fetchMock, ctx } = setup();
+    const tool = await getTool(ctx);
+    const result = (await tool.execute({ path: "//evil.example.com/x" })) as any;
+    expect(result.error).toMatch(/stay on this site/);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("rejects backslash bypasses without fetching", async () => {
+    const { fetchMock, ctx } = setup();
+    const tool = await getTool(ctx);
+    const result = (await tool.execute({ path: "/\\evil.example.com/x" })) as any;
+    expect(result.error).toMatch(/stay on this site/);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("neutralizes absolute URLs into same-origin paths", async () => {
+    const { fetchMock, ctx } = setup();
+    const tool = await getTool(ctx);
+    const result = (await tool.execute({ path: "https://evil.example.com/x" })) as any;
+    // Becomes the same-origin path /https://evil.example.com/x.md — never a cross-origin fetch.
+    expect(fetchMock).toHaveBeenCalledWith("/https://evil.example.com/x.md");
+    expect(result.error).toBeUndefined();
   });
 });

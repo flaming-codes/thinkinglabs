@@ -27,8 +27,8 @@ export const queryViewInputSchema = {
 export const questionSubmitInputSchema = {
   questionSlug: z.string().min(1),
   responder: submissionSchema.shape.responder,
-  body: z.string().min(1),
-  pointers: z.array(z.string()).default([]),
+  body: z.string().min(1).max(20_000),
+  pointers: submissionSchema.shape.pointers,
 };
 
 /** Zod raw-shape for contact precheck input. */
@@ -48,9 +48,19 @@ export const contactSendInputSchema = {
   language: z.string().optional(),
 };
 
+/** Accepted `since` shapes for subscribe_brain_diff: a git ref (HEAD, HEAD~N, HEAD^N or a hex sha), an ISO-8601 date, or a relative age ("30 days ago"); anything else is rejected so an unauthenticated caller cannot make git parse arbitrary strings, and walkCommits additionally caps the number of commits it reads. */
+const SINCE_PATTERN =
+  /^(HEAD(\^+|~\d*)?|[0-9a-f]{4,40}|\d{4}-\d{2}-\d{2}([T ][0-9:.+\-Z]+)?|\d{1,4} (second|minute|hour|day|week|month|year)s? ago)$/;
+
 /** Zod raw-shape for brain-diff subscription input. */
 export const subscribeBrainDiffInputSchema = {
-  since: z.string().default("HEAD~20"),
+  since: z
+    .string()
+    .default("HEAD~20")
+    .refine(
+      (s) => SINCE_PATTERN.test(s),
+      "since must be a git ref (HEAD~N or sha), an ISO date, or a relative age like '30 days ago'",
+    ),
   include_recent: z.boolean().default(false),
   site_url: z.url().default(env().SITE_URL),
 };
@@ -147,7 +157,7 @@ export function handleSubscribeBrainDiff(
   if (!args.include_recent) return jsonToolResult({ subscribed: true, feeds });
   try {
     const recent = applyGenericGate(
-      buildEntries(walkCommits({ since: args.since, cwd: ctx.repoRoot })),
+      buildEntries(walkCommits({ since: args.since, cwd: ctx.repoRoot, maxCommits: 200 })),
     );
     return jsonToolResult({ subscribed: true, feeds, since: args.since, recent });
   } catch (error) {

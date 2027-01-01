@@ -17,14 +17,14 @@ The server reuses `createThinkinglabsMcpServer` from the stdio entrypoint, so th
 
 All knobs are optional. Read from `process.env` via the validated schema in `src/lib/env.ts`.
 
-| Var                          | Default         | Purpose                                                                                                            |
-| ---------------------------- | --------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `MCP_HTTP_HOST`              | `127.0.0.1`     | Bind address. Set to `0.0.0.0` only behind a reverse proxy.                                                        |
-| `MCP_HTTP_PORT`              | `8787`          | TCP port.                                                                                                          |
-| `MCP_HTTP_ALLOWED_HOSTS`     | _(empty)_       | Comma-separated `Host`-header allowlist for DNS-rebinding protection.                                              |
-| `MCP_HTTP_ALLOWED_ORIGINS`   | _(empty)_       | Comma-separated `Origin` allowlist for CORS + DNS-rebinding protection.                                            |
-| `MCP_HTTP_TRUST_PROXY`       | `0`             | Set to `1` to use the first `X-Forwarded-For` entry as the rate-limit key. Only enable behind a proxy you control. |
-| `THINKINGLABS_MCP_REPO_ROOT` | `process.cwd()` | Repo root the underlying MCP server reads from.                                                                    |
+| Var                          | Default         | Purpose                                                                                                                     |
+| ---------------------------- | --------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `MCP_HTTP_HOST`              | `127.0.0.1`     | Bind address. A wildcard bind (`0.0.0.0`) refuses to start unless `MCP_HTTP_ALLOWED_HOSTS` is set.                          |
+| `MCP_HTTP_PORT`              | `8787`          | TCP port.                                                                                                                   |
+| `MCP_HTTP_ALLOWED_HOSTS`     | _(empty)_       | Comma-separated `Host`-header allowlist. Empty on a loopback bind implicitly allows `localhost`/`127.0.0.1`/`::1`.          |
+| `MCP_HTTP_ALLOWED_ORIGINS`   | _(empty)_       | Comma-separated `Origin` allowlist. Empty means any request carrying an `Origin` header is rejected with `403`.             |
+| `MCP_HTTP_TRUST_PROXY`       | `0`             | Set to `1` to use the last (proxy-appended) `X-Forwarded-For` entry as the rate-limit key. Only behind a proxy you control. |
+| `THINKINGLABS_MCP_REPO_ROOT` | `process.cwd()` | Repo root the underlying MCP server reads from.                                                                             |
 
 CLI flags `--repo-root <path>`, `--host <addr>`, and `--port <n>` override the corresponding env vars.
 
@@ -39,18 +39,22 @@ MCP_HTTP_TRUST_PROXY=1 \
 pnpm mcp:thinkinglabs:http
 ```
 
-When either allowlist is non-empty, `enableDnsRebindingProtection` is turned on inside the SDK transport. CORS responses always set:
+Both allowlists are enforced on every request, by default:
 
+- **Host validation** runs against `MCP_HTTP_ALLOWED_HOSTS`, or — when it is empty — an implicit loopback allowlist derived from the bind address. A wildcard bind without an explicit allowlist refuses to start. This blocks DNS-rebinding attacks even in the default local configuration.
+- **Origin validation** rejects any request whose `Origin` header is not in `MCP_HTTP_ALLOWED_ORIGINS` with `403`. Requests without an `Origin` header (CLIs, server-to-server clients) pass through. Browser-based MCP clients must therefore be allowlisted explicitly.
+
+CORS headers are emitted only for allowlisted origins, and the wildcard `Access-Control-Allow-Origin: *` is never used. Allowlisted origins receive:
+
+- `Access-Control-Allow-Origin: <the allowlisted origin>` (+ `Vary: Origin`)
 - `Access-Control-Allow-Methods: POST, OPTIONS`
 - `Access-Control-Allow-Headers: content-type, mcp-session-id, mcp-protocol-version`
 - `Access-Control-Expose-Headers: mcp-session-id, mcp-protocol-version`
 - `Access-Control-Max-Age: 600`
 
-When `MCP_HTTP_ALLOWED_ORIGINS` is empty, the server returns `Access-Control-Allow-Origin: *` for ergonomics. Behind a public hostname it should not stay empty in production.
-
 ## Rate limiting
 
-A per-key in-memory token bucket limits abuse. Defaults: `capacity=30`, `refillPerSecond=1` — i.e. a 30-request burst then ~1 RPS sustained per IP. The key is `req.socket.remoteAddress` by default; with `MCP_HTTP_TRUST_PROXY=1` it switches to the first `X-Forwarded-For` entry. Idle keys age out after 10 minutes. Replace with a CDN-level limiter (Cloudflare, nginx) for anything load-bearing.
+A per-key in-memory token bucket limits abuse. Defaults: `capacity=30`, `refillPerSecond=1` — i.e. a 30-request burst then ~1 RPS sustained per IP. The key is `req.socket.remoteAddress` by default; with `MCP_HTTP_TRUST_PROXY=1` it switches to the **last** `X-Forwarded-For` entry — the one appended by the closest trusted proxy. Earlier entries are client-supplied and spoofable, so keying on the first entry allowed rate-limit evasion by rotating a fake header value. Idle keys age out after 10 minutes. Replace with a CDN-level limiter (Cloudflare, nginx) for anything load-bearing.
 
 `429` responses include a `Retry-After: 1` header.
 

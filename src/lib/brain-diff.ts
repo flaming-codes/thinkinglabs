@@ -164,17 +164,42 @@ function isRefLike(s: string): boolean {
   return /^(HEAD(\^+|~\d*)?|[0-9a-f]{4,40})$/.test(s);
 }
 
+/** True iff `s` is a date expression git accepts and we allow: an ISO-8601 date or a relative age ("30 days ago"); arbitrary strings are refused so callers cannot make git parse unexpected input. */
+function isDateLike(s: string): boolean {
+  return /^(\d{4}-\d{2}-\d{2}([T ][0-9:.+\-Z]+)?|\d{1,4} (second|minute|hour|day|week|month|year)s? ago)$/.test(
+    s,
+  );
+}
+
+/** Upper bound on commits one walk reads; caps the work an unauthenticated caller can trigger through subscribe_brain_diff, independent of how old `since` is. */
+export const DEFAULT_MAX_COMMITS = 1000;
+
 /** Walks commits since `since` (a ref or date), yielding only tracked-content changes. */
 export function walkCommits({
   since,
   cwd = process.cwd(),
+  maxCommits = DEFAULT_MAX_COMMITS,
 }: {
   since: string;
   cwd?: string;
+  maxCommits?: number;
 }): CommitDiff[] {
+  if (!isRefLike(since) && !isDateLike(since)) {
+    throw new Error(
+      `walkCommits: unsupported since expression ${JSON.stringify(since)} (expected a git ref, an ISO date, or a relative age)`,
+    );
+  }
+  const cap = Math.max(1, Math.trunc(maxCommits));
   const args = isRefLike(since) ? [`${since}..HEAD`] : [`--since=${since}`];
   const log = git(
-    ["log", ...args, "--pretty=format:%H\t%cI\t%s", "--name-status", "--reverse"],
+    [
+      "log",
+      ...args,
+      `--max-count=${cap}`,
+      "--pretty=format:%H\t%cI\t%s",
+      "--name-status",
+      "--reverse",
+    ],
     cwd,
   );
   const lines = log.split("\n");

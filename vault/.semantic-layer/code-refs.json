@@ -109,6 +109,27 @@
     {
       "note_id": "architecture.mcp",
       "ref": {
+        "file": "servers/thinkinglabs-mcp-http/server.ts",
+        "symbol": "startMcpHttpServer",
+        "kind": "function",
+        "namespace": "value"
+      },
+      "kind": "function",
+      "namespaces": ["value"],
+      "line": 69,
+      "column": 23,
+      "declarations": [
+        {
+          "file": "servers/thinkinglabs-mcp-http/server.ts",
+          "kind": "function",
+          "line": 69,
+          "column": 23
+        }
+      ]
+    },
+    {
+      "note_id": "architecture.mcp",
+      "ref": {
         "file": "servers/thinkinglabs-mcp/server.ts",
         "symbol": "createThinkinglabsMcpServer",
         "kind": "function",
@@ -389,13 +410,13 @@
       },
       "kind": "function",
       "namespaces": ["value"],
-      "line": 272,
+      "line": 296,
       "column": 17,
       "declarations": [
         {
           "file": "src/frontend/thinkinglabs-ui/lib/webmcp.ts",
           "kind": "function",
-          "line": 272,
+          "line": 296,
           "column": 17
         }
       ]

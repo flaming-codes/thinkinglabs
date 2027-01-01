@@ -14,13 +14,13 @@ export interface McpHttpServerOptions {
   readonly port?: number;
   /** URL path the MCP endpoint lives at. Default `/mcp`. */
   readonly path?: string;
-  /** Hostnames allowed in the `Host` header (DNS-rebinding protection). Empty means accept all. */
+  /** Hostnames allowed in the `Host` header (DNS-rebinding protection). When empty, a loopback bind implicitly allows the loopback names; a wildcard bind refuses to start until an explicit allowlist is configured. */
   readonly allowedHosts?: ReadonlyArray<string>;
-  /** Origins allowed for CORS and DNS-rebinding protection. Empty means accept all. */
+  /** Origins allowed for CORS and browser-request validation. When empty, any request carrying an `Origin` header is rejected (non-browser clients send none), and no CORS headers are emitted — the wildcard is never used. */
   readonly allowedOrigins?: ReadonlyArray<string>;
   /** Rate-limit knobs: `capacity` is the burst, `refillPerSecond` is steady-state RPS per IP. */
   readonly rateLimit?: { readonly capacity: number; readonly refillPerSecond: number };
-  /** Trust `X-Forwarded-For` when computing the rate-limit key. Only enable behind a known proxy. */
+  /** Trust `X-Forwarded-For` when computing the rate-limit key. Only enable behind a known proxy that appends the client IP; the last (proxy-appended) entry is used because earlier entries are client-supplied and spoofable. */
   readonly trustForwardedFor?: boolean;
 }
 
@@ -37,6 +37,34 @@ const DEFAULT_PATH = "/mcp";
 const MAX_BODY_BYTES = 1 << 20;
 const REQUEST_TIMEOUT_MS = 30_000;
 
+/** Host names that are always loopback; implicit allowlist members for loopback binds. */
+const LOOPBACK_HOST_NAMES: ReadonlySet<string> = new Set(["localhost", "127.0.0.1", "::1"]);
+
+/** Normalize a Host header value or allowlist entry: lowercase, port and brackets stripped. */
+function normalizeHost(value: string): string {
+  const trimmed = value.trim().toLowerCase();
+  if (trimmed.startsWith("[")) {
+    const end = trimmed.indexOf("]");
+    return end === -1 ? trimmed : trimmed.slice(1, end);
+  }
+  return trimmed.split(":")[0] ?? "";
+}
+
+/** The Host allowlist actually enforced on every request. With no configured allowlist, a loopback bind implicitly allows the loopback names (local clients keep working, rebound attacker domains do not match), and a wildcard bind refuses to start: a network-reachable MCP server without an explicit Host allowlist is open to DNS-rebinding attacks from any website. */
+function resolveHostAllowlist(
+  configured: ReadonlyArray<string>,
+  host: string,
+): ReadonlySet<string> {
+  if (configured.length > 0) return new Set(configured.map(normalizeHost));
+  const bind = normalizeHost(host);
+  if (bind === "" || bind === "0.0.0.0" || bind === "::") {
+    throw new Error(
+      "mcp-http: refusing to bind a wildcard address without an explicit allowedHosts allowlist (DNS-rebinding protection); set MCP_HTTP_ALLOWED_HOSTS",
+    );
+  }
+  return new Set([bind, ...LOOPBACK_HOST_NAMES]);
+}
+
 /** Build and start a stateless Streamable-HTTP MCP server. */
 export async function startMcpHttpServer(
   options: McpHttpServerOptions,
@@ -44,8 +72,11 @@ export async function startMcpHttpServer(
   const host = options.host ?? DEFAULT_HOST;
   const port = options.port ?? DEFAULT_PORT;
   const path = options.path ?? DEFAULT_PATH;
-  const allowedHosts = (options.allowedHosts ?? []).filter((h) => h.length > 0);
   const allowedOrigins = (options.allowedOrigins ?? []).filter((o) => o.length > 0);
+  const hostAllowlist = resolveHostAllowlist(
+    (options.allowedHosts ?? []).filter((h) => h.length > 0),
+    host,
+  );
   const rateLimit = options.rateLimit ?? { capacity: 30, refillPerSecond: 1 };
   const bucket = createTokenBucket(rateLimit);
 
@@ -53,7 +84,7 @@ export async function startMcpHttpServer(
     handle(req, res, {
       repoRoot: options.repoRoot,
       path,
-      allowedHosts,
+      hostAllowlist,
       allowedOrigins,
       bucket,
       trustForwardedFor: options.trustForwardedFor === true,
@@ -100,7 +131,7 @@ export async function startMcpHttpServer(
 interface HandleContext {
   readonly repoRoot: string;
   readonly path: string;
-  readonly allowedHosts: ReadonlyArray<string>;
+  readonly hostAllowlist: ReadonlySet<string>;
   readonly allowedOrigins: ReadonlyArray<string>;
   readonly bucket: TokenBucket;
   readonly trustForwardedFor: boolean;
@@ -111,15 +142,25 @@ async function handle(
   res: ServerResponse,
   ctx: HandleContext,
 ): Promise<void> {
-  applyCorsHeaders(res, req, ctx.allowedOrigins);
+  const origin = headerString(req, "origin");
 
-  if (ctx.allowedHosts.length > 0) {
-    const host = (headerString(req, "host") ?? "").split(":")[0] ?? "";
-    if (!ctx.allowedHosts.includes(host)) {
-      res.writeHead(403, { "content-type": "application/json" });
-      res.end(JSON.stringify({ error: "forbidden" }));
-      return;
-    }
+  //! Origin validation (cross-site / DNS-rebinding protection): any browser-supplied
+  //! Origin must be explicitly allowlisted. Requests without an Origin header come from
+  //! non-browser clients (CLIs, server-to-server) and pass through.
+  if (origin !== undefined && !ctx.allowedOrigins.includes(origin)) {
+    res.writeHead(403, { "content-type": "application/json" });
+    res.end(JSON.stringify({ error: "forbidden" }));
+    return;
+  }
+  applyCorsHeaders(res, origin, ctx.allowedOrigins);
+
+  //! Host validation is always enforced against the allowlist (an implicit loopback
+  //! allowlist when unconfigured), so DNS rebinding is blocked by default.
+  const host = normalizeHost(headerString(req, "host") ?? "");
+  if (!ctx.hostAllowlist.has(host)) {
+    res.writeHead(403, { "content-type": "application/json" });
+    res.end(JSON.stringify({ error: "forbidden" }));
+    return;
   }
 
   if (req.method === "OPTIONS") {
@@ -153,15 +194,6 @@ async function handle(
     return;
   }
 
-  if (ctx.allowedOrigins.length > 0) {
-    const origin = headerString(req, "origin");
-    if (origin && !ctx.allowedOrigins.includes(origin)) {
-      res.writeHead(403, { "content-type": "application/json" });
-      res.end(JSON.stringify({ error: "forbidden" }));
-      return;
-    }
-  }
-
   const rateKey = clientKey(req, ctx.trustForwardedFor);
   if (!ctx.bucket.consume(rateKey)) {
     res.setHeader("retry-after", "1");
@@ -193,22 +225,15 @@ async function handle(
   await transport.handleRequest(req, res, body);
 }
 
+/** Emit CORS headers only for an explicitly allowlisted Origin; the wildcard is never used, so a site that is not on the allowlist cannot read responses cross-origin. */
 function applyCorsHeaders(
   res: ServerResponse,
-  req: IncomingMessage,
+  origin: string | undefined,
   allowedOrigins: ReadonlyArray<string>,
 ): void {
-  const origin = headerString(req, "origin");
-  const allowed =
-    allowedOrigins.length === 0 || (origin !== undefined && allowedOrigins.includes(origin));
-  if (allowed) {
-    if (allowedOrigins.length === 0) {
-      res.setHeader("access-control-allow-origin", "*");
-    } else {
-      res.setHeader("access-control-allow-origin", origin ?? "*");
-      res.setHeader("vary", "origin");
-    }
-  }
+  if (origin === undefined || !allowedOrigins.includes(origin)) return;
+  res.setHeader("access-control-allow-origin", origin);
+  res.setHeader("vary", "origin");
   res.setHeader("access-control-allow-methods", "POST, OPTIONS");
   res.setHeader(
     "access-control-allow-headers",
@@ -249,8 +274,15 @@ function clientKey(req: IncomingMessage, trustForwardedFor: boolean): string {
   if (trustForwardedFor) {
     const forwarded = headerString(req, "x-forwarded-for");
     if (forwarded !== undefined && forwarded.length > 0) {
-      const first = forwarded.split(",")[0]?.trim();
-      if (first !== undefined && first.length > 0) return first;
+      //! Use the LAST entry: the one appended by the closest trusted proxy. Earlier
+      //! entries are supplied by the client and spoofable, so keying on the first entry
+      //! let callers evade the rate limit by rotating a fake header value.
+      const entries = forwarded
+        .split(",")
+        .map((entry) => entry.trim())
+        .filter((entry) => entry.length > 0);
+      const last = entries[entries.length - 1];
+      if (last !== undefined) return last;
     }
   }
   return req.socket.remoteAddress ?? "unknown";

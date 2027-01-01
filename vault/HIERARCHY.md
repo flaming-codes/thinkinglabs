@@ -12,7 +12,7 @@ Sizes are rough token estimates (chars/4). For large notes, prefer
   - **agents.harness** - Agent Harness source of truth. Agent-facing configuration changes must start in .harness/src and be applied. (~108 tok)
   - **agents.proposals** - Proposal confirmation workflows. Background agents enqueue proposals and review-proposals applies accepted mutations. (~259 tok)
 - **architecture** - Architecture map. High-level system architecture for the source-backed thinking surface. (~109 tok)
-  - **architecture.mcp** - MCP architecture. The stdio and HTTP transports share one MCP server factory and store. (~272 tok)
+  - **architecture.mcp** - MCP architecture. The stdio and HTTP transports share one MCP server factory and store. (~465 tok)
   - **architecture.source-index** - Source and index split. Content markdown is canonical and dist/index.sqlite is derived for agents. (~155 tok)
 - **content** - Content model. Schema-driven public objects rendered into site, API, feed, and MCP surfaces. (~117 tok)
   - **content.hero-images** - Entity hero images. Convention-based local assets for content detail heroes and OG detail cards. (~202 tok)

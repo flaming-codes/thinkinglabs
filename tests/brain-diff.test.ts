@@ -297,3 +297,22 @@ describe("specialized predicates and gate", () => {
     expect(applyGenericGate(noScores)).toHaveLength(noScores.length);
   });
 });
+
+describe("walkCommits input validation", () => {
+  it("rejects unsupported since expressions before touching git", async () => {
+    const { walkCommits } = await import("../src/lib/brain-diff.ts");
+    for (const since of [";; rm -rf /", "--output=/tmp/x", "last week-ish", "HEAD; id"]) {
+      expect(() => walkCommits({ since, cwd: "/nonexistent-repo" })).toThrow(/unsupported since/);
+    }
+  });
+
+  it("accepts ref-like, ISO date and relative-age since expressions", async () => {
+    const { walkCommits } = await import("../src/lib/brain-diff.ts");
+    // These pass validation and fail later only because the repo does not exist.
+    for (const since of ["HEAD~20", "abc123", "2026-01-01", "30 days ago"]) {
+      expect(() => walkCommits({ since, cwd: "/nonexistent-repo" })).not.toThrow(
+        /unsupported since/,
+      );
+    }
+  });
+});
