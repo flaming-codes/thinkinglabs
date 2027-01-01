@@ -36,10 +36,11 @@ const hasOpposing = claim.opposing.length > 0;
   <Fragment slot="aside">
     <EntitySection label="Confidence over time">
       {claim.history.map((item) => (
-        <div class="tl-tuple">
-          <span class="tl-tuple-value">{item.conf.toFixed(2)}</span>
-          <span class="opacity-50">{item.date}</span>
-          <span>{item.note}</span>
+        <div class="is-columns">
+          <span>{item.conf.toFixed(2)}</span>
+          <span>
+            {item.note} <span class="is-sub">{item.date}</span>
+          </span>
         </div>
       ))}
     </EntitySection>
@@ -47,11 +48,11 @@ const hasOpposing = claim.opposing.length > 0;
     {hasEvidence && (
       <EntitySection label="Evidence" note={`${claim.evidence.length} linked`}>
         {claim.evidence.map((item) => (
-          <div class="tl-rel">
-            <span class="opacity-50">{item.kind}</span>
+          <div class="is-columns">
+            <span class="is-sub">{item.kind}</span>
             <span>
               {item.href ? (
-                <a class="tl-hover-link is-bright no-underline opacity-90" href={item.href}>
+                <a href={item.href}>
                   {item.title}
                 </a>
               ) : (
@@ -66,42 +67,9 @@ const hasOpposing = claim.opposing.length > 0;
     {hasOpposing && (
       <EntitySection label="Opposing views">
         {claim.opposing.map((item) => (
-          <p class="tl-quote">“{item.title}”</p>
+          <p>“{item.title}”</p>
         ))}
       </EntitySection>
     )}
   </Fragment>
 </EntityDetail>
-
-<style>
-  .tl-tuple {
-    display: grid;
-    grid-template-columns: 3.5rem 8rem minmax(0, 1fr);
-    gap: 1rem;
-    align-items: baseline;
-  }
-
-  .tl-tuple-value {
-    font-weight: 600;
-  }
-
-  .tl-rel {
-    display: grid;
-    grid-template-columns: 6rem minmax(0, 1fr);
-    gap: 1rem;
-    align-items: baseline;
-  }
-
-  .tl-quote {
-    margin: 0;
-    font-style: italic;
-  }
-
-  @media (max-width: 640px) {
-    .tl-tuple,
-    .tl-rel {
-      grid-template-columns: 1fr;
-      gap: 0.25rem;
-    }
-  }
-</style>

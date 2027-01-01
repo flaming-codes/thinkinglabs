@@ -5,7 +5,7 @@ desc: Astro pages and machine-readable surfaces render from typed content collec
 status: active
 owner: Tom Wild
 audience: [agents, engineering]
-last_verified: 2026-11-21
+last_verified: 2026-12-31
 ttl_days: 180
 layer: content
 code_refs:
@@ -68,10 +68,11 @@ loads and remain compatible with Astro lifecycle events if a router is ever
 introduced behind a matching CSP strategy.
 
 The noindex `/cv` route is a purpose-built, three-chapter editorial composition.
-Its opening borrows the landing page's half-screen image/counter-column grammar;
-the Trajectory and Practice chapters use the About page's fixed-title and narrow
-reading-column rhythm. Each screen chapter becomes one A4 page in print, and the
+Its opening sets a half-screen portrait beside a short statement; the Trajectory
+and Practice chapters pair a large title with a narrow reading column. It keeps
+light paper in the dark theme. Each screen chapter becomes one A4 page in print, and the
 print action removes site navigation and screen controls.
 
-Phone and iOS Safari layout rules (safe areas, `svh`, touch hover, nav
+The layouts and the glass behind the page titles are described in
+[[content.reeded-glass]]. Phone and iOS Safari layout rules (safe areas, `svh`, touch hover, nav
 behavior) live in [[content.mobile]].

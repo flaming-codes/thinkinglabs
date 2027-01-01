@@ -1,0 +1,59 @@
+---
+import AgentAccess from "./AgentAccess.astro";
+import type { AgentAccessConfig } from "./AgentAccess.astro";
+import { describeMetadata } from "../lib/detail-metadata.ts";
+import type { DetailMetadataItem } from "../lib/detail-metadata.ts";
+import { parentSection } from "../lib/site-links.ts";
+
+/** Facts about a page, first thing below the first screen. Renders nothing when there are none. */
+interface Props {
+  /** The listing the page belongs to is added on its own. */
+  metadata?: DetailMetadataItem[] | undefined;
+  /** Optional tag list, shown as one more fact. */
+  tags?: string[] | undefined;
+  /** Optional clean Markdown/copy affordance for agent-readable context. */
+  agentAccess?: AgentAccessConfig | undefined;
+}
+
+const { metadata = [], tags = [], agentAccess } = Astro.props;
+const parent = parentSection(Astro.url.pathname);
+const rows = metadata.map(describeMetadata);
+/* A slot that is passed on counts as present even when it is empty. */
+const hasMeta = Boolean((await Astro.slots.render("meta"))?.trim());
+const hasFacts = parent || rows.length > 0 || tags.length > 0 || hasMeta || agentAccess;
+---
+
+{
+  hasFacts && (
+    <div class="tl-facts-block">
+      {(parent || rows.length > 0) && (
+        <dl class="tl-facts">
+          {parent && (
+            <div>
+              <dt>Section</dt>
+              <dd>
+                <a href={parent.href}>{parent.label}</a>
+              </dd>
+            </div>
+          )}
+          {rows.map((row) => (
+            <div>
+              <dt>{row.heading}</dt>
+              <dd>{row.iso ? <time datetime={row.iso}>{row.value}</time> : row.value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      {hasMeta && <slot name="meta" />}
+      {tags.length > 0 && (
+        <dl class="tl-facts">
+          <div>
+            <dt>Tags</dt>
+            <dd>{tags.join(", ")}</dd>
+          </div>
+        </dl>
+      )}
+      {agentAccess && <AgentAccess access={agentAccess} />}
+    </div>
+  )
+}

@@ -12,9 +12,8 @@ import ThinkinglabsUiPage from "../layouts/ThinkinglabsUiPage.astro";
 >
   <DetailPage
     title="Offline"
-    heroAlt="Thinking Labs offline view"
     heroImage={heroImage}
-    metadata={[{ label: "PWA Offline Mode" }]}
+    metadata={[{ label: "offline", heading: "Status" }]}
   >
     <p>
       You are currently browsing without an active network connection. Thinking Labs is an
@@ -25,15 +24,15 @@ import ThinkinglabsUiPage from "../layouts/ThinkinglabsUiPage.astro";
       When your connection is restored, the page will automatically reconnect.
     </p>
     <section aria-labelledby="offline-cached-heading">
-      <h2 id="offline-cached-heading" class="text-sm font-semibold tracking-wide uppercase opacity-70">
+      <h2 id="offline-cached-heading">
         Cached entrypoints
       </h2>
-      <ul class="flex flex-col gap-2 mt-2 list-none p-0">
-        <li><a class="underline decoration-[var(--tl-link-underline)] underline-offset-[3px] hover:decoration-[var(--tl-ink)]" href="/">Home</a></li>
-        <li><a class="underline decoration-[var(--tl-link-underline)] underline-offset-[3px] hover:decoration-[var(--tl-ink)]" href="/thoughts">Thoughts</a></li>
-        <li><a class="underline decoration-[var(--tl-link-underline)] underline-offset-[3px] hover:decoration-[var(--tl-ink)]" href="/claims">Claims</a></li>
-        <li><a class="underline decoration-[var(--tl-link-underline)] underline-offset-[3px] hover:decoration-[var(--tl-ink)]" href="/now">Now</a></li>
-        <li><a class="underline decoration-[var(--tl-link-underline)] underline-offset-[3px] hover:decoration-[var(--tl-ink)]" href="/agents">For agents</a></li>
+      <ul>
+        <li><a href="/">Home</a></li>
+        <li><a href="/thoughts">Thoughts</a></li>
+        <li><a href="/claims">Claims</a></li>
+        <li><a href="/now">Now</a></li>
+        <li><a href="/agents">For agents</a></li>
       </ul>
     </section>
   </DetailPage>

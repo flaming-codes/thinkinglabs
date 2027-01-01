@@ -59,7 +59,7 @@ const ticks = [0, 0.25, 0.5, 0.75, 1];
     ))
   }
   <text x={padLeft + innerWidth / 2} y={height - 10} class="tl-calibration-axis-label" text-anchor="middle">
-    STATED CONFIDENCE →
+    Stated confidence →
   </text>
   <text
     x={16}
@@ -69,7 +69,7 @@ const ticks = [0, 0.25, 0.5, 0.75, 1];
     dominant-baseline="middle"
     transform={`rotate(-90, 16, ${padTop + innerHeight / 2})`}
   >
-    ← REALISED ACCURACY
+    Realised accuracy →
   </text>
 </svg>
 
@@ -99,14 +99,7 @@ const ticks = [0, 0.25, 0.5, 0.75, 1];
   .tl-calibration-axis-label {
     fill: var(--tl-muted);
     font-family: var(--tl-font);
-    font-size: 13px;
-    letter-spacing: 0.08em;
-  }
-
-  .tl-calibration-axis-label {
-    font-size: 11px;
-    font-weight: var(--tl-type-metadata-weight);
-    letter-spacing: 0.18em;
+    font-size: 14px;
   }
 
   .tl-calibration-diagonal {
@@ -134,13 +127,11 @@ const ticks = [0, 0.25, 0.5, 0.75, 1];
      sizes (in viewBox units) are doubled to stay legible. */
   @media (max-width: 767px) {
     .tl-calibration-axis {
-      font-size: 24px;
-      letter-spacing: 0.02em;
+      font-size: 25px;
     }
 
     .tl-calibration-axis-label {
-      font-size: 19px;
-      letter-spacing: 0.12em;
+      font-size: 25px;
     }
   }
 </style>

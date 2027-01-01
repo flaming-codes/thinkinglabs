@@ -42,14 +42,14 @@ const hasLinks = project.links.length > 0;
 >
   <EntityFacts slot="meta" facts={[{ label: "Status", value: project.status }]} />
 
-  <div class="tl-lede">
-    <p class="tl-eyebrow">Current question</p>
-    <p class="tl-lede-text">{project.currentQuestion}</p>
-  </div>
-  <div class="tl-lede">
-    <p class="tl-eyebrow">Help welcome</p>
-    <p class="tl-lede-text">{project.helpWelcome}</p>
-  </div>
+  <section class="tl-note">
+    <h2 class="tl-note-label">Current question</h2>
+    <p>{project.currentQuestion}</p>
+  </section>
+  <section class="tl-note">
+    <h2 class="tl-note-label">Help welcome</h2>
+    <p>{project.helpWelcome}</p>
+  </section>
 
   <slot />
 
@@ -58,11 +58,11 @@ const hasLinks = project.links.length > 0;
       <Fragment slot="aside">
         <EntitySection label="Links">
           {project.links.map((link) => (
-            <div class="tl-rel">
-              <span class="opacity-50">{link.kind}</span>
+            <div class="is-columns">
+              <span class="is-sub">{link.kind}</span>
               <span>
                 {link.href ? (
-                  <a class="tl-hover-link is-bright no-underline opacity-90" href={link.href}>
+                  <a href={link.href}>
                     {link.title}
                   </a>
                 ) : (
@@ -76,40 +76,3 @@ const hasLinks = project.links.length > 0;
     )
   }
 </EntityDetail>
-
-<style>
-  .tl-lede {
-    display: flex;
-    flex-direction: column;
-    gap: 0.4rem;
-    margin-block: 1.5em;
-  }
-
-  .tl-eyebrow {
-    margin: 0;
-    font-size: 0.75rem;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    opacity: 0.5;
-  }
-
-  .tl-lede-text {
-    margin: 0;
-    font-size: 1.15rem;
-    line-height: 1.4;
-  }
-
-  .tl-rel {
-    display: grid;
-    grid-template-columns: 6rem minmax(0, 1fr);
-    gap: 1rem;
-    align-items: baseline;
-  }
-
-  @media (max-width: 640px) {
-    .tl-rel {
-      grid-template-columns: 1fr;
-      gap: 0.25rem;
-    }
-  }
-</style>

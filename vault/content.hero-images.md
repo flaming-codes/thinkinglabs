@@ -5,7 +5,7 @@ desc: Convention-based local assets for content detail heroes and OG detail card
 status: active
 owner: Tom Wild
 audience: [agents, engineering]
-last_verified: 2026-10-24
+last_verified: 2026-12-31
 ttl_days: 180
 layer: content
 code_refs:
@@ -39,3 +39,6 @@ and extension order.
 Generated OG detail cards keep the hero-photo composition but set the title in a
 large responsive type scale over a dark left-side wash so social thumbnails stay
 legible for modestly long titles.
+
+Photos on the site sit behind reeded glass and can carry depth layers; see
+[[content.reeded-glass]].

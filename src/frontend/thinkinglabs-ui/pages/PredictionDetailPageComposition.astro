@@ -83,10 +83,10 @@ const relations: EntityRelationGroup[] =
 
   {
     prediction.resolutionNote && (
-      <div class="tl-lede">
-        <p class="tl-eyebrow">Resolution note</p>
-        <p class="tl-lede-text">{prediction.resolutionNote}</p>
-      </div>
+      <section class="tl-note">
+        <h2 class="tl-note-label">Resolution note</h2>
+        <p>{prediction.resolutionNote}</p>
+      </section>
     )
   }
 
@@ -96,32 +96,9 @@ const relations: EntityRelationGroup[] =
     prediction.daysSinceMade !== null && prediction.daysSinceMade > 0 && (
       <Fragment slot="aside">
         <EntitySection label="Timeline">
-          <p class="m-0">Held for {prediction.daysSinceMade} days since it was made.</p>
+          <p>Held for {prediction.daysSinceMade} days since it was made.</p>
         </EntitySection>
       </Fragment>
     )
   }
 </EntityDetail>
-
-<style>
-  .tl-lede {
-    display: flex;
-    flex-direction: column;
-    gap: 0.4rem;
-    margin-block: 1.5em;
-  }
-
-  .tl-eyebrow {
-    margin: 0;
-    font-size: 0.75rem;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    opacity: 0.5;
-  }
-
-  .tl-lede-text {
-    margin: 0;
-    font-size: 1.15rem;
-    line-height: 1.4;
-  }
-</style>

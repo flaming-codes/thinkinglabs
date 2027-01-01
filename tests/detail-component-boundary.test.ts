@@ -35,13 +35,13 @@ describe("detail component boundaries", () => {
 
   it("keeps generic detail props domain-neutral", () => {
     const page = source("src/frontend/thinkinglabs-ui/components/DetailPage.astro");
-    const body = source("src/frontend/thinkinglabs-ui/components/DetailBody.astro");
+    const facts = source("src/frontend/thinkinglabs-ui/components/DetailFacts.astro");
     const footer = source("src/frontend/thinkinglabs-ui/components/DetailFooter.astro");
 
     expect(page).toContain("metadata?: DetailMetadataItem[]");
     expect(page).not.toContain("dates?:");
-    expect(body).toContain("metadata?: DetailMetadataItem[]");
-    expect(body).not.toContain("DetailDate");
+    expect(facts).toContain("metadata?: DetailMetadataItem[]");
+    expect(facts).not.toContain("DetailDate");
     expect(footer).toContain("label: string");
     expect(footer).not.toContain("title: string");
   });

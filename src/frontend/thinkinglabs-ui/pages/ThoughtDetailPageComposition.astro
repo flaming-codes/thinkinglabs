@@ -16,8 +16,8 @@ const heroImage = resolveEntityHero("thoughts", thought.slug);
 
 const dates =
   thought.touched === thought.started
-    ? [{ label: thought.started }]
-    : [{ label: thought.started }, { label: `updated ${thought.touched}` }];
+    ? [{ label: thought.started, heading: "Started" }]
+    : [{ label: thought.started, heading: "Started" }, { label: `updated ${thought.touched}` }];
 
 const facts: EntityFact[] = [
   { label: "State", value: thought.state },
@@ -53,7 +53,7 @@ const hasQuestions = thought.questions.length > 0;
 const hasHistory = thought.history.length > 1;
 ---
 
-<EntityDetail title={thought.title} dates={dates} heroImage={heroImage} relations={relations}>
+<EntityDetail title={thought.title} dates={dates} heroImage={heroImage} hero="wide" relations={relations}>
   <EntityFacts slot="meta" facts={facts} />
 
   {thought.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
@@ -62,7 +62,7 @@ const hasHistory = thought.history.length > 1;
     {hasQuestions && (
       <EntitySection label="Open questions">
         {thought.questions.map((question) => (
-          <p class="tl-quote">“{question}”</p>
+          <p>“{question}”</p>
         ))}
       </EntitySection>
     )}
@@ -70,8 +70,8 @@ const hasHistory = thought.history.length > 1;
     {hasHistory && (
       <EntitySection label="How it got here">
         {thought.history.map((item) => (
-          <div class="tl-history-row">
-            <span class="opacity-50">{item.date}</span>
+          <div class="is-columns">
+            <span class="is-sub">{item.date}</span>
             <span>{item.note}</span>
           </div>
         ))}
@@ -79,24 +79,3 @@ const hasHistory = thought.history.length > 1;
     )}
   </Fragment>
 </EntityDetail>
-
-<style>
-  .tl-quote {
-    margin: 0;
-    font-style: italic;
-  }
-
-  .tl-history-row {
-    display: grid;
-    grid-template-columns: 8rem minmax(0, 1fr);
-    gap: 1rem;
-    align-items: baseline;
-  }
-
-  @media (max-width: 640px) {
-    .tl-history-row {
-      grid-template-columns: 1fr;
-      gap: 0.25rem;
-    }
-  }
-</style>

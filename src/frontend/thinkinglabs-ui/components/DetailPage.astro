@@ -2,26 +2,37 @@
 import type { ImageMetadata } from "astro";
 import PageShell from "./PageShell.astro";
 import DetailHero from "./DetailHero.astro";
-import DetailBody from "./DetailBody.astro";
+import DetailFacts from "./DetailFacts.astro";
 import DetailFooter from "./DetailFooter.astro";
 import SiteNav from "./SiteNav.astro";
-import type { DetailMetadataItem } from "./DetailBody.astro";
+import type { DetailMetadataItem } from "../lib/detail-metadata.ts";
 import type { DetailLink, DetailLinkGroup } from "./DetailFooter.astro";
 import type { AgentAccessConfig } from "./AgentAccess.astro";
 
 export type { AgentAccessConfig, DetailMetadataItem, DetailLink, DetailLinkGroup };
 
 interface Props {
-  /** Page title; rendered in the hero overlay and as the document heading. */
+  /** Page title; the document heading that passes through the glass. */
   title: string;
-  /** Header metadata entries, joined with "·". Empty/omitted hides the line. */
+  /** Introduction at the foot of the first screen. */
+  deck?: string | undefined;
+  /** Facts below the first screen. Empty/omitted hides them. */
   metadata?: DetailMetadataItem[] | undefined;
-  /** Optional tag list rendered under the metadata line. */
+  /** Optional tag list, shown as one more fact. */
   tags?: string[] | undefined;
-  /** Hero artwork; the scroll-driven nav badge reveal is timed against this image. */
+  /** `half` stands beside the paper; `wide` runs across the whole screen with paper below it. */
+  hero?: "half" | "wide" | undefined;
+  /** Photo behind the glass. */
   heroImage: ImageMetadata;
-  /** Hero image alt text; defaults to the title. */
+  /** Photo for the dark theme, when it differs. */
+  heroDarkImage?: ImageMetadata | undefined;
+  /** Alternative text for the photo; leave out when it is only atmosphere. */
   heroAlt?: string | undefined;
+  /**
+   * `article` sets the slot as one column of text. `sections` leaves the rows to the page: each is a
+   * `.tl-row` with its heading on top. `wide` is the same with more room.
+   */
+  body?: "article" | "sections" | "wide" | undefined;
   /** Resolved link groups; the footer is omitted when empty and no `aside` slot is present. */
   linkGroups?: DetailLinkGroup[] | undefined;
   /** Optional clean Markdown/copy affordance for agent-readable context. */
@@ -30,10 +41,14 @@ interface Props {
 
 const {
   title,
+  deck,
   metadata = [],
   tags = [],
   heroImage,
+  heroDarkImage,
   heroAlt,
+  hero,
+  body = "article",
   linkGroups = [],
   agentAccess,
 } = Astro.props;
@@ -45,17 +60,30 @@ const hasMeta = Astro.slots.has("meta");
 const hasAside = Astro.slots.has("aside");
 ---
 
-<PageShell>
-  <DetailHero title={title} heroImage={heroImage} heroAlt={heroAlt}>
-    {hasNav ? <slot name="nav" slot="nav" /> : <SiteNav slot="nav" />}
-  </DetailHero>
+<PageShell image={heroImage} darkImage={heroDarkImage} imageAlt={heroAlt} hero={hero}>
+  {hasNav ? <slot name="nav" slot="nav" /> : <SiteNav slot="nav" />}
 
-  <DetailBody metadata={metadata} tags={tags} agentAccess={agentAccess}>
-    {hasMeta && <slot name="meta" slot="meta" />}
-    <slot />
-  </DetailBody>
+  <DetailHero title={title} deck={deck} />
 
-  <DetailFooter linkGroups={linkGroups}>
-    {hasAside && <slot name="aside" slot="aside" />}
-  </DetailFooter>
+  <div class:list={["tl-document", { "is-wide": body === "wide" }]}>
+    <DetailFacts metadata={metadata} tags={tags} agentAccess={agentAccess}>
+      {hasMeta && <slot name="meta" slot="meta" />}
+    </DetailFacts>
+
+    {
+      body === "article" ? (
+        <div class="tl-row">
+          <article class="detail-prose">
+            <slot />
+          </article>
+        </div>
+      ) : (
+        <slot />
+      )
+    }
+
+    <DetailFooter linkGroups={linkGroups}>
+      {hasAside && <slot name="aside" slot="aside" />}
+    </DetailFooter>
+  </div>
 </PageShell>

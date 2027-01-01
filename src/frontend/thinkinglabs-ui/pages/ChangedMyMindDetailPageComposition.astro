@@ -33,49 +33,18 @@ const relations: EntityRelationGroup[] =
   heroImage={heroImage}
   relations={relations}
 >
-  <div class="tl-triptych">
-    <div class="tl-lede">
-      <p class="tl-eyebrow">Used to believe</p>
-      <p class="tl-lede-text">{flip.usedToBelieve}</p>
-    </div>
-    <div class="tl-lede">
-      <p class="tl-eyebrow">What changed</p>
-      <p class="tl-lede-text">{flip.whatChanged}</p>
-    </div>
-    <div class="tl-lede">
-      <p class="tl-eyebrow">Now believe</p>
-      <p class="tl-lede-text">{flip.nowBelieve}</p>
-    </div>
-  </div>
+  <section class="tl-note">
+    <h2 class="tl-note-label">Used to believe</h2>
+    <p>{flip.usedToBelieve}</p>
+  </section>
+  <section class="tl-note">
+    <h2 class="tl-note-label">What changed</h2>
+    <p>{flip.whatChanged}</p>
+  </section>
+  <section class="tl-note">
+    <h2 class="tl-note-label">Now believe</h2>
+    <p>{flip.nowBelieve}</p>
+  </section>
 
   <slot />
 </EntityDetail>
-
-<style>
-  .tl-triptych {
-    display: flex;
-    flex-direction: column;
-    gap: 1.5rem;
-    margin-block: 1.5em;
-  }
-
-  .tl-lede {
-    display: flex;
-    flex-direction: column;
-    gap: 0.4rem;
-  }
-
-  .tl-eyebrow {
-    margin: 0;
-    font-size: 0.75rem;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    opacity: 0.5;
-  }
-
-  .tl-lede-text {
-    margin: 0;
-    font-size: 1.15rem;
-    line-height: 1.4;
-  }
-</style>

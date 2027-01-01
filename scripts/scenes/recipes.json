@@ -1,0 +1,302 @@
+{
+  "index": {
+    "focus": [0.5, 0.5],
+    "handmade": true
+  },
+  "posts/prompting-disciplines": {
+    "focus": [0.3, 0.5],
+    "masks": ["object"],
+    "horizon": 0.33,
+    "exposure": 0.6
+  },
+  "now-hero": {
+    "focus": [0.5, 0.3],
+    "ridge": [
+      [0, 0.335],
+      [0.2, 0.345],
+      [0.38, 0.355],
+      [0.5, 0.345],
+      [0.6, 0.34],
+      [0.75, 0.35],
+      [1, 0.33]
+    ],
+    "band": 0.035,
+    "soft": 2
+  },
+  "thoughts-hero": {
+    "focus": [0.62, 0.35],
+    "masks": ["object"],
+    "ridge": [
+      [0, 0.75],
+      [0.08, 0.72],
+      [0.14, 0.68],
+      [0.25, 0.585],
+      [0.38, 0.52],
+      [0.385, 0.38],
+      [0.47, 0.33],
+      [0.5, 0.37],
+      [0.525, 0.36],
+      [0.53, 0.14],
+      [0.6, 0.05],
+      [0.66, 0.012],
+      [0.93, 0.11],
+      [0.94, 0.27],
+      [1, 0.25]
+    ],
+    "band": 0.03,
+    "soft": 2
+  },
+  "claims-hero": {
+    "focus": [0.62, 0.35],
+    "masks": ["person"],
+    "horizon": 0.55,
+    "exposure": 0.8
+  },
+  "predictions-hero": {
+    "focus": [0.5, 0.45],
+    "masks": ["person", "object"],
+    "horizon": 0.72,
+    "ink": true,
+    "exposure": 1.5
+  },
+  "decisions-hero": {
+    "focus": [0.05, 0.5],
+    "line": [
+      [0, 0.665],
+      [0.06, 0.668],
+      [0.3, 0.645],
+      [0.45, 0.625],
+      [0.6, 0.6],
+      [0.68, 0.55],
+      [0.8, 0.51],
+      [1, 0.565]
+    ],
+    "soft": 16,
+    "exposure": 0.33
+  },
+  "observations-hero": {
+    "focus": [0.42, 0.4],
+    "masks": ["person"],
+    "horizon": 0.7,
+    "exposure": 0.66
+  },
+  "changed-my-mind-hero": {
+    "focus": [0.45, 0.4],
+    "masks": ["person"],
+    "horizon": 0.9,
+    "exposure": 0.72
+  },
+  "hero": {
+    "focus": [0.7, 0.42],
+    "dark": [0.375, 0.405, 0.525, 0.69],
+    "horizon": 0.9,
+    "exposure": 0.72
+  },
+  "projects-hero": {
+    "focus": [0.2, 0.8],
+    "masks": ["person"],
+    "horizon": 0.6,
+    "exposure": 0.4
+  },
+  "posts-hero": {
+    "focus": [0.4, 0.12],
+    "masks": ["object"],
+    "horizon": 0.62
+  },
+  "thoughts/agent-harness-is-the-new-ide": {
+    "focus": [0.6, 0.4],
+    "masks": ["object"],
+    "ridge": [
+      [0, 0.27],
+      [0.08, 0.25],
+      [0.13, 0.3],
+      [0.2, 0.28],
+      [0.3, 0.33],
+      [0.45, 0.29],
+      [0.55, 0.33],
+      [0.68, 0.28],
+      [0.8, 0.32],
+      [0.9, 0.27],
+      [1, 0.24]
+    ],
+    "band": 0.05,
+    "soft": 1
+  },
+  "contact-hero": {
+    "focus": [0.35, 0.5],
+    "masks": ["object-lifted"],
+    "ridge": [
+      [0, 0.405],
+      [0.55, 0.405],
+      [0.6, 0.37],
+      [0.72, 0.335],
+      [0.82, 0.355],
+      [0.88, 0.395],
+      [1, 0.4]
+    ],
+    "band": 0.02,
+    "soft": 2
+  },
+  "thoughts/agent-harnesses-are-state-machines": {
+    "focus": [0.95, 0.5],
+    "masks": ["object-lifted"],
+    "horizon": 0.6,
+    "wide": {
+      "focus": [0.95, 0.5],
+      "exposure": 0.6
+    }
+  },
+  "thoughts/agent-harnesses-will-move-onto-the-shelf": {
+    "focus": [0.8, 0.5],
+    "line": [
+      [0, 0.52],
+      [0.5, 0.52],
+      [1, 0.52]
+    ],
+    "soft": 9,
+    "exposure": 0.88,
+    "wide": {
+      "focus": [0.8, 0.6],
+      "exposure": 1
+    }
+  },
+  "thoughts/agents-enable-radical-simplicity": {
+    "focus": [0.9, 0.5],
+    "masks": ["object-lifted"],
+    "horizon": 0.6,
+    "wide": {
+      "focus": [0.75, 0.5],
+      "exposure": 1
+    }
+  },
+  "thoughts/agents-make-forensic-journalism-more-ordinary": {
+    "focus": [0.15, 0.2],
+    "masks": ["person"],
+    "horizon": 0.6,
+    "exposure": 0.54,
+    "wide": {
+      "focus": [0.15, 0.2],
+      "exposure": 0.75
+    }
+  },
+  "thoughts/ai-code-output-is-not-software-progress": {
+    "focus": [0.45, 0.25],
+    "masks": ["person"],
+    "horizon": 0.6,
+    "wide": {
+      "focus": [0.45, 0.3],
+      "exposure": 1
+    }
+  },
+  "thoughts/app-stores-will-evolve-into-agent-markets": {
+    "focus": [0.4, 0.5],
+    "masks": ["object"],
+    "horizon": 0.55
+  },
+  "thoughts/design-will-be-seed-driven": {
+    "focus": [0.7, 0.62],
+    "masks": ["object-lifted"],
+    "line": [
+      [0, 0.455],
+      [0.5, 0.45],
+      [1, 0.447]
+    ],
+    "soft": 5,
+    "exposure": 0.92,
+    "wide": {
+      "focus": [0.6, 0.6],
+      "zoom": 1.2,
+      "exposure": 1
+    }
+  },
+  "thoughts/expensive-ai-code-review-is-not-insane": {
+    "focus": [0.6, 0.3],
+    "masks": ["person"],
+    "horizon": 0.9,
+    "wide": {
+      "focus": [0.5, 0.35],
+      "exposure": 1
+    }
+  },
+  "thoughts/openai-hybrid-human-agent-social-infrastructure": {
+    "focus": [0.6, 0.4],
+    "line": [
+      [0, 0.56],
+      [0.15, 0.48],
+      [0.3, 0.42],
+      [0.5, 0.355],
+      [0.75, 0.31],
+      [1, 0.4]
+    ],
+    "soft": 14
+  },
+  "thoughts/the-work-should-not-stop-when-i-sleep": {
+    "focus": [0.8, 0.5],
+    "ridge": [
+      [0, 0.09],
+      [0.099, 0.1],
+      [0.146, 0.15],
+      [0.258, 0.19],
+      [0.314, 0.16],
+      [0.37, 0.14],
+      [0.481, 0.23],
+      [0.593, 0.28],
+      [0.668, 0.25],
+      [0.714, 0.32],
+      [0.747, 0.32],
+      [0.752, 0.2],
+      [0.798, 0.2],
+      [0.808, 0.02],
+      [0.836, 0],
+      [1, 0]
+    ],
+    "band": 0.035,
+    "soft": 1,
+    "exposure": 0.78,
+    "wide": {
+      "focus": [0.75, 0.5],
+      "exposure": 1
+    }
+  },
+  "about/portrait-dark": {
+    "focus": [0.88, 0.4],
+    "masks": ["person"],
+    "horizon": 0.95
+  },
+  "about/portrait-light": {
+    "focus": [0.88, 0.4],
+    "masks": ["person"],
+    "horizon": 0.95,
+    "ink": true
+  },
+  "privacy-hero": {
+    "focus": [0.45, 0.45],
+    "line": [
+      [0, 0.8],
+      [0.3, 0.74],
+      [0.55, 0.84],
+      [1, 0.78]
+    ],
+    "soft": 14
+  },
+  "error": {
+    "focus": [0.42, 0.45],
+    "masks": ["object"],
+    "horizon": 0.7,
+    "exposure": 0.64
+  },
+  "thoughts/agent-surfaces-are-feedback-loop-shaped": {
+    "focus": [0.9, 0.3],
+    "ridge": [
+      [0, 0.335],
+      [0.2, 0.345],
+      [0.38, 0.355],
+      [0.5, 0.345],
+      [0.6, 0.34],
+      [0.75, 0.35],
+      [1, 0.33]
+    ],
+    "band": 0.035,
+    "soft": 2
+  }
+}

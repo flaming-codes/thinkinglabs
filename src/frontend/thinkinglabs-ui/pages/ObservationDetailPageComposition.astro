@@ -51,33 +51,10 @@ const relations: EntityRelationGroup[] = [
 >
   <EntityFacts slot="meta" facts={[{ label: "Source", value: observation.source }]} />
 
-  <div class="tl-lede">
-    <p class="tl-eyebrow">Context</p>
-    <p class="tl-lede-text">{observation.context}</p>
-  </div>
+  <section class="tl-note">
+    <h2 class="tl-note-label">Context</h2>
+    <p>{observation.context}</p>
+  </section>
 
   {observation.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
 </EntityDetail>
-
-<style>
-  .tl-lede {
-    display: flex;
-    flex-direction: column;
-    gap: 0.4rem;
-    margin-block: 1.5em;
-  }
-
-  .tl-eyebrow {
-    margin: 0;
-    font-size: 0.75rem;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    opacity: 0.5;
-  }
-
-  .tl-lede-text {
-    margin: 0;
-    font-size: 1.15rem;
-    line-height: 1.4;
-  }
-</style>

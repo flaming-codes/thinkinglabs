@@ -2,7 +2,6 @@
 import { Image } from "astro:assets";
 import portrait from "../../../assets/about/portrait-light.webp";
 import PageShell from "../components/PageShell.astro";
-import SiteNav from "../components/SiteNav.astro";
 
 const experience = [
   {
@@ -56,9 +55,7 @@ const experience = [
 ] as const;
 ---
 
-<PageShell class="cv-root">
-  <div class="cv-screen-only"><SiteNav revealBadge={false} /></div>
-
+<PageShell layout="canvas">
   <article class="cv-document" aria-labelledby="cv-name">
     <section class="cv-sheet cv-opening" aria-label="Introduction">
       <figure class="cv-opening-portrait">
@@ -177,17 +174,14 @@ const experience = [
     --tl-bg: var(--tl-cv-paper);
     --tl-ink: var(--tl-cv-ink);
     --tl-muted: var(--tl-cv-ink-58);
+    --tl-line: var(--tl-cv-ink-24);
     background: var(--tl-cv-paper);
-    overflow-x: hidden;
-    overflow-y: auto;
-  }
-
-  :global(.cv-root) {
-    gap: 0;
-    padding: 0;
   }
 
   .cv-document {
+    --tl-type-body-sm: 17px;
+    --tl-type-body-xs: 15px;
+    --tl-type-heading-weight-strong: 500;
     margin: 0;
   }
 
@@ -242,7 +236,7 @@ const experience = [
   .cv-opening-copy {
     display: grid;
     min-height: calc(100vh - 1rem);
-    padding: 0.5rem 0.5rem 0;
+    padding: 0.5rem 0.5rem 0 12px;
     grid-template-rows: 1fr auto 1fr;
   }
 
@@ -253,7 +247,6 @@ const experience = [
     font-weight: var(--tl-type-metadata-weight);
     line-height: 1.25;
     letter-spacing: var(--tl-type-metadata-track-loose);
-    text-transform: uppercase;
   }
 
   .cv-opening-statement {
@@ -287,16 +280,13 @@ const experience = [
   }
 
   .cv-opening-index a {
-    transition: opacity var(--tl-motion-fast) var(--tl-ease-standard);
-  }
-
-  .cv-opening-index a:focus-visible {
-    opacity: 0.5;
+    padding: 0.2rem 0;
   }
 
   @media (hover: hover) {
     .cv-opening-index a:hover {
-      opacity: 0.5;
+      text-decoration: underline;
+      text-underline-offset: 0.2rem;
     }
   }
 
@@ -401,6 +391,7 @@ const experience = [
 
   .cv-practice address a {
     width: fit-content;
+    padding-block: 2px;
     text-decoration: underline;
     text-decoration-color: var(--tl-cv-ink-24);
     text-underline-offset: 0.2rem;
@@ -415,13 +406,73 @@ const experience = [
     font-size: var(--tl-type-metadata-size-sm);
   }
 
-  @media (max-width: 767px) {
-    .cv-opening,
+  /* On screen each part runs on below the last one, in the column of the introduction. The printed
+     version further down keeps one part per page, with its title beside the text. */
+  @media screen {
     .cv-editorial {
+      display: block;
+      min-height: 0;
+      margin-left: calc(50vw + 12px);
+      width: auto;
+      padding: 5rem 1rem 0 0;
+    }
+
+    .cv-editorial:last-child {
+      padding-bottom: 8rem;
+    }
+
+    .cv-editorial-title {
+      padding: 0;
+    }
+
+    .cv-editorial-title h2 {
+      font-size: var(--tl-type-body-sm);
+      line-height: 1.25;
+    }
+
+    .cv-editorial-body {
+      padding: 2rem 0 0;
+    }
+
+    .cv-page-mark {
+      display: none;
+    }
+  }
+
+  @media screen and (max-width: 767px) {
+    /* Text fades out before it runs below the menu button. */
+    .cv-opening-copy > * {
+      grid-column: 1;
+    }
+
+    .cv-opening-copy::before,
+    .cv-editorial::before {
+      content: "";
+      position: sticky;
+      z-index: 1;
+      top: 0;
+      grid-row: 1 / -1;
+      grid-column: 1;
+      flex: none;
+      height: 5.75rem;
+      margin-bottom: -5.75rem;
+      background: linear-gradient(var(--tl-cv-paper) 62%, transparent);
+      pointer-events: none;
+    }
+
+    .cv-opening {
       display: flex;
       min-height: 0;
-      padding: 0.5rem;
       flex-direction: column;
+    }
+
+    .cv-editorial {
+      margin-left: 1rem;
+      padding-top: 0;
+    }
+
+    .cv-editorial-title {
+      padding-top: 5.75rem;
     }
 
     .cv-opening-portrait {
@@ -430,26 +481,11 @@ const experience = [
 
     .cv-opening-copy {
       min-height: 70vh;
-      padding-top: 2rem;
-    }
-
-    .cv-editorial-title {
-      min-height: 55vh;
-      padding-top: 5rem;
+      padding: 2rem 0.5rem 0;
     }
 
     .cv-editorial-body {
       max-width: 30rem;
-      padding: 4rem 0.5rem 8rem;
-      justify-content: flex-start;
-    }
-
-    .cv-trajectory {
-      gap: 4.5rem;
-    }
-
-    .cv-practice {
-      gap: 5rem;
     }
   }
 
@@ -470,12 +506,10 @@ const experience = [
       overflow: visible !important;
     }
 
-    :global(.tl-skip-link),
-    .cv-screen-only {
-      display: none !important;
-    }
-
     .cv-document {
+      --tl-type-body-sm: 14px;
+      --tl-type-body-xs: 12px;
+      --tl-type-metadata-size-sm: 10px;
       width: 210mm;
     }
 

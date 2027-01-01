@@ -1,11 +1,18 @@
 ---
-import { Picture } from "astro:assets";
 import homeHeroImage from "../assets/index.webp";
+import portraitDark from "../assets/about/portrait-dark.jpg";
 import ThinkinglabsUiPage from "../layouts/ThinkinglabsUiPage.astro";
 import PageShell from "../frontend/thinkinglabs-ui/components/PageShell.astro";
-import SiteNav from "../frontend/thinkinglabs-ui/components/SiteNav.astro";
+import { resolvePageHero } from "../frontend/thinkinglabs-ui/lib/entity-hero.ts";
+import { sceneId } from "../frontend/thinkinglabs-ui/lib/scenes.ts";
 import { HOME_DESCRIPTION, HOME_SECTIONS, HOME_TITLE } from "../lib/home.ts";
 import { PRIMARY_SITE_LINKS } from "../frontend/thinkinglabs-ui/lib/site-links";
+
+// Every section link shows the photo of the page it leads to.
+const links = PRIMARY_SITE_LINKS.map((link) => ({
+  ...link,
+  photo: link.href === "/about" ? portraitDark : resolvePageHero(link.href.slice(1)),
+}));
 ---
 
 <ThinkinglabsUiPage
@@ -13,71 +20,46 @@ import { PRIMARY_SITE_LINKS } from "../frontend/thinkinglabs-ui/lib/site-links";
   description={HOME_DESCRIPTION}
   allowScroll
 >
-  <PageShell class="pb-0!">
-    <SiteNav revealBadge={false} />
-
-    {
-      /*
-      Fixed hero: the image and the title stay pinned to the viewport while the
-      link column scrolls past. On desktop (md+) the image is the left half and
-      the column sits on the image-free right half. On mobile the image is
-      full-bleed and the column overlays it, so the column carries a bottom
-      scrim and white ink for legibility over the photo. pointer-events-none
-      lets clicks reach the column underneath.
-    */
-    }
-    <div class="fixed inset-y-0 left-(--tl-safe-left) right-(--tl-safe-right) p-2 pointer-events-none">
-      <Picture
-        src={homeHeroImage}
-        formats={["avif", "webp"]}
-        alt="Screenshot of thinkinglabs home page"
-        widths={[480, 768, 1024, 1280, 1600, 2048, 2752]}
-        sizes="(min-width: 768px) 50vw, 100vw"
-        quality={80}
-        priority
-        class="h-full w-full object-cover md:w-1/2"
-      />
-      <h1
-        class="absolute left-4 top-14 text-white md:top-1/2 md:-translate-y-1/2"
-      >
-        thinkinglabs
-      </h1>
-    </div>
-
-    <div
-      class="relative ml-auto flex h-svh w-full flex-col justify-end p-2 pb-[calc(0.5rem+var(--tl-safe-bottom))] text-xs text-white md:w-1/2 md:bg-none md:text-inherit"
-    >
-      <p
-        class="absolute right-2 top-1/2 hidden max-w-xs -translate-y-1/2 opacity-60 md:[@media(min-height:36rem)]:block"
-      >
+  <PageShell layout="home" image={homeHeroImage} scenes={links.map(({ photo }) => photo)}>
+    <div class="tl-landing">
+      <h1 class="tl-title" data-glass-title>thinkinglabs</h1>
+      <p class="tl-tagline">
         Personal thinking surface and structured public operating layer.
       </p>
       <nav aria-label="Site sections">
-        <ul>
+        <ul role="list">
           {
-            PRIMARY_SITE_LINKS.map((entry) => (
+            links.map(({ href, label, photo }) => (
               <li>
-                <a class="tl-hover-link is-soft pointer-coarse:inline-block pointer-coarse:py-1" href={entry.href}>
-                  {entry.label}
-                </a>
+                <a href={href} data-glass-scene={sceneId(photo)}>{label}</a>
               </li>
             ))
           }
         </ul>
       </nav>
     </div>
-    <div class="relative ml-auto flex w-full flex-col gap-10 bg-(--tl-bg) px-4 pt-10 pb-24 text-(--tl-ink) md:w-1/2 md:px-8">
-      {HOME_SECTIONS.map((section) => (
-        <section class="flex max-w-prose flex-col gap-4 text-base">
-          <h2 class="text-lg font-semibold">{section.heading}</h2>
-          {section.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
-          <ul class="flex flex-wrap gap-x-5 gap-y-2">
-            {section.links.map(({ label, href }) => (
-              <li><a class="tl-token-link" href={href}>{label}</a></li>
-            ))}
-          </ul>
-        </section>
-      ))}
+    <div class="tl-document">
+      {
+        HOME_SECTIONS.map((section) => (
+          <section class="tl-row">
+            <h2>{section.heading}</h2>
+            <div class="detail-prose">
+              {section.paragraphs.map((paragraph) => (
+                <p>{paragraph}</p>
+              ))}
+              <ul class="tl-lines" role="list">
+                {section.links.map(({ label, href }) => (
+                  <li class="has-link">
+                    <a class="tl-line-link" href={href}>
+                      <span>{label}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </section>
+        ))
+      }
     </div>
   </PageShell>
 </ThinkinglabsUiPage>

@@ -21,38 +21,35 @@ interface Props {
 const { linkGroups = [] } = Astro.props;
 
 const hasAside = Astro.slots.has("aside");
-const hasLinkGroups = linkGroups.length > 0;
-const hasFooter = hasLinkGroups || hasAside;
+const hasFooter = linkGroups.length > 0 || hasAside;
 ---
 
-{/* Footer addendum: link groups plus an open-ended `aside` slot (history,
-   evidence, ...). Shares DetailBody's right-aligned 3/4 measure on lg+. */}
+{/* Link groups plus an open-ended `aside` slot (history, evidence, ...), on the same columns as the text. */}
 {
   hasFooter && (
-    <footer class="px-2 flex flex-col pb-28 md:pr-8 lg:max-w-3/4 lg:flex-row lg:justify-end lg:gap-28 lg:pr-2 lg:pb-36">
-      <div class="detail-links flex w-full flex-col gap-10 pt-6 md:pl-16 lg:max-w-prose lg:pl-0">
-        {hasLinkGroups && (
-          <dl class="flex w-full flex-col gap-6">
-            {linkGroups.map((group) => (
-              <div class="flex flex-col gap-1">
-                <dt class="text-sm opacity-50">{group.label}</dt>
-                {group.links.map((link) => (
-                  <dd class="m-0">
-                    <a
-                      class="tl-hover-link is-bright text-sm no-underline opacity-80"
-                      href={link.href}
-                    >
-                      {link.label}
-                    </a>
-                    {link.value && <span class="text-sm opacity-40"> {link.value}</span>}
-                  </dd>
-                ))}
-              </div>
+    <footer class="tl-document-footer">
+      {linkGroups.map((group) => (
+        <section class="tl-row">
+          <h2>{group.label}</h2>
+          <ul class="tl-lines">
+            {group.links.map((link) => (
+              <li class="has-link">
+                <a class="tl-line-link" href={link.href}>
+                  <span>{link.label}</span>
+                  {link.value && <span>{link.value}</span>}
+                </a>
+              </li>
             ))}
-          </dl>
-        )}
-        {hasAside && <slot name="aside" />}
-      </div>
+          </ul>
+        </section>
+      ))}
+      {hasAside && <slot name="aside" />}
     </footer>
   )
 }
+
+<style>
+  .tl-document-footer {
+    margin-top: clamp(5rem, 14svh, 8rem);
+  }
+</style>

@@ -221,6 +221,8 @@ interface EntityIndexSection {
 
 interface EntityIndexPage {
   slug: string;
+  /** Shape of the photo; `half` unless set. */
+  hero?: "half" | "wide" | undefined;
   eyebrow: string;
   title: string;
   deck: string;

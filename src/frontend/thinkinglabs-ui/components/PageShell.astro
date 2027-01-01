@@ -1,27 +1,41 @@
 ---
+import type { ImageMetadata } from "astro";
+import { sceneSettings } from "../lib/scenes.ts";
+import GlassStage from "./GlassStage.astro";
+import SiteNav from "./SiteNav.astro";
+
 /**
- * Base document column. The outermost container every page/detail view sits in,
- * setting the shared font, vertical rhythm, and trailing padding. Kept free of
- * any entity- or hero-specific concerns so listings, index, and detail layouts
- * can all compose against the same shell.
+ * Outermost frame of every page: the site header with its menu, the photo behind reeded glass,
+ * and the main landmark. `layout` decides where the glass stands (see `reeded.css`):
+ * `read` for documents, `list` for listings, `home` for the landing page, and `canvas` for
+ * full-screen tools without a photo.
  */
 interface Props {
-  /** Extra classes appended to the wrapper (escape hatch for one-off layouts). */
-  class?: string | undefined;
+  layout?: "read" | "list" | "home" | "canvas" | undefined;
+  image?: ImageMetadata | undefined;
+  darkImage?: ImageMetadata | undefined;
+  /** Alternative text for the photo; leave empty when it is only atmosphere. */
+  imageAlt?: string | undefined;
+  /** `half` stands beside the paper; `wide` runs across the whole screen with paper below it. */
+  hero?: "half" | "wide" | undefined;
+  /** Photos of linked pages, shown while their link is pointed at. */
+  scenes?: readonly ImageMetadata[] | undefined;
 }
 
-const { class: className } = Astro.props;
+const { layout = "read", hero = "half", image, darkImage, imageAlt, scenes } = Astro.props;
+const tone = (photo: ImageMetadata | undefined) => photo && (sceneSettings(photo, hero === "wide").bright ? "bright" : "dim");
 ---
 
-<main id="main-content" tabindex="-1" class:list={["font-sans flex flex-col gap-y-2 pb-2 pl-(--tl-safe-left) pr-(--tl-safe-right)", className]}>
-  <slot />
-</main>
-
-<style>
-  /* The main landmark is a skip-link target (tabindex="-1"); suppress the
-     programmatic-focus outline so jumping to it does not paint a ring. */
-  main:focus,
-  main:focus-visible {
-    outline: none;
-  }
-</style>
+<div
+  class="tl-page"
+  data-layout={layout}
+  data-hero={hero}
+  data-tone={tone(image)}
+  data-dark-tone={tone(darkImage ?? image)}
+>
+  <slot name="nav"><SiteNav /></slot>
+  {image && <GlassStage image={image} darkImage={darkImage} alt={imageAlt} scenes={scenes} wide={hero === "wide"} />}
+  <main id="main-content" tabindex="-1">
+    <slot />
+  </main>
+</div>

@@ -12,15 +12,17 @@ export type EntityDate = DetailMetadataItem;
 export type { EntityRelationGroup, EntityRelationLink };
 
 interface Props {
-  /** Entity title; rendered in the hero overlay and as the document heading. */
+  /** Entity title; the document heading that passes through the glass. */
   title: string;
-  /** Dateline entries, joined with "·". Empty/omitted hides the dateline. */
+  /** Dates, listed first among the facts. */
   dates?: EntityDate[] | undefined;
-  /** Optional tag list rendered under the dateline. */
+  /** Optional tag list, shown as one more fact. */
   tags?: string[] | undefined;
-  /** Hero artwork; the scroll-driven nav badge reveal is timed against this image. */
+  /** `half` stands beside the paper; `wide` runs across the whole screen with paper below it. */
+  hero?: "half" | "wide" | undefined;
+  /** Photo behind the glass. */
   heroImage: ImageMetadata;
-  /** Hero image alt text; defaults to the title. */
+  /** Alternative text for the photo; leave out when it is only atmosphere. */
   heroAlt?: string | undefined;
   /** Resolved relation groups; the footer is omitted when empty and no `aside` slot is present. */
   relations?: EntityRelationGroup[] | undefined;
@@ -34,6 +36,7 @@ const {
   tags = [],
   heroImage,
   heroAlt,
+  hero,
   relations = [],
   agentAccess,
 } = Astro.props;
@@ -63,6 +66,7 @@ const resolvedAgentAccess =
   tags={tags}
   heroImage={heroImage}
   heroAlt={heroAlt}
+  hero={hero}
   linkGroups={linkGroups}
   agentAccess={resolvedAgentAccess}
 >

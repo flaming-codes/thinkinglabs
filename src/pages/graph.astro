@@ -1,6 +1,6 @@
 ---
 import { getCollection } from "astro:content";
-import AppShell from "../frontend/thinkinglabs-ui/components/AppShell.astro";
+import PageShell from "../frontend/thinkinglabs-ui/components/PageShell.astro";
 import NetworkGraph3D from "../frontend/thinkinglabs-ui/components/NetworkGraph3D.astro";
 import ThinkinglabsUiPage from "../layouts/ThinkinglabsUiPage.astro";
 import { buildNetworkGraph } from "../lib/network-graph.ts";
@@ -54,7 +54,8 @@ const layout = layoutNetworkGraph(graph, { ticks: 320 });
   title="Graph — thinkinglabs"
   description="A full-screen 3D rendering of the knowledge network: claims, thoughts, projects, predictions, decisions, questions, posts, inputs, observations, and provenance."
 >
-  <AppShell activeNav="Index">
+  <PageShell layout="canvas">
+    <h1 class="sr-only">Graph</h1>
     <NetworkGraph3D layout={layout} nodes={graph.nodes} />
-  </AppShell>
+  </PageShell>
 </ThinkinglabsUiPage>
